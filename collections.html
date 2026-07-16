@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GameNexus — Collections</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#020609;--card:#0b1825;--b:rgba(0,229,255,.13);
+  --cyan:#00e5ff;--green:#00ff88;--purple:#a855f7;
+  --gold:#ffd700;--red:#ff3d3d;--orange:#ff8c00;
+  --t1:#ddeef5;--t2:#5a8ba8;--t3:#1e3d52;
+  --f1:'Orbitron',monospace;--f2:'Rajdhani',sans-serif;--f3:'Share Tech Mono',monospace;
+  --r:12px;--ease:cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:var(--f2);overflow-x:hidden;}
+button{cursor:pointer;font-family:var(--f2);border:none;outline:none;background:none;}
+img{display:block;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.2);border-radius:3px;}
+
+/* SCAN LINE */
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.035) 2px,rgba(0,0,0,.035) 4px);}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav{position:fixed;inset:0 0 auto 0;z-index:900;display:flex;align-items:center;gap:1rem;
+  padding:.82rem 5vw;background:rgba(2,6,9,.94);backdrop-filter:blur(22px);
+  border-bottom:1px solid var(--b);transition:border-color .3s,box-shadow .3s;}
+.nav.lit{border-bottom-color:rgba(0,229,255,.28);box-shadow:0 4px 40px rgba(0,229,255,.06);}
+.brand{display:flex;align-items:center;gap:.45rem;font-family:var(--f1);font-size:1.05rem;
+  font-weight:900;letter-spacing:.08em;color:var(--t1);text-decoration:none;flex-shrink:0;}
+.hex{color:var(--cyan);animation:hexglow 3s ease-in-out infinite;}
+@keyframes hexglow{0%,100%{text-shadow:0 0 8px var(--cyan);}50%{text-shadow:0 0 22px var(--cyan),0 0 44px var(--cyan);}}
+.c{color:var(--cyan);}
+.nav-links{display:flex;gap:0;list-style:none;margin-left:auto;}
+.nav-links a{padding:.38rem .72rem;border-radius:var(--r);font-size:.84rem;font-weight:500;
+  letter-spacing:.03em;color:var(--t2);transition:color .2s,background .2s;text-decoration:none;}
+.nav-links a:hover,.nav-links a.on{color:var(--cyan);background:rgba(0,229,255,.07);}
+.nav-links a.on{border-bottom:2px solid var(--cyan);}
+.nav-right{display:flex;align-items:center;gap:.6rem;}
+.cart-btn{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--b);
+  color:var(--t1);font-size:1.1rem;display:flex;align-items:center;justify-content:center;
+  transition:all .22s;}
+.cart-btn:hover{border-color:rgba(0,229,255,.35);color:var(--cyan);background:rgba(0,229,255,.07);}
+.cart-badge{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;
+  background:var(--cyan);color:var(--bg);font-family:var(--f1);font-size:.55rem;font-weight:900;
+  display:none;align-items:center;justify-content:center;}
+.cart-badge.show{display:flex;animation:badgePop .3s var(--ease);}
+@keyframes badgePop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.nav-cta{padding:.44rem 1.1rem;background:linear-gradient(135deg,var(--cyan),#0088aa);
+  color:var(--bg);font-weight:700;font-size:.82rem;letter-spacing:.06em;border-radius:var(--r);
+  transition:transform .22s,box-shadow .22s;text-decoration:none;flex-shrink:0;}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,229,255,.4);}
+.hbg{display:none;flex-direction:column;gap:5px;padding:.3rem;flex-shrink:0;}
+.hbg span{display:block;width:22px;height:2px;background:var(--cyan);}
+
+/* ============================================================
+   PAGE HERO  — minimal, the grid IS the hero
+   ============================================================ */
+.page-hero{position:relative;z-index:10;padding:6.5rem 5vw 3rem;
+  background:linear-gradient(180deg,rgba(0,229,255,.03) 0%,transparent 100%);
+  border-bottom:1px solid var(--b);}
+.ph-inner{max-width:1400px;margin:0 auto;display:flex;align-items:flex-end;
+  justify-content:space-between;flex-wrap:wrap;gap:1.2rem;}
+.ph-left{}
+.ph-kicker{font-family:var(--f3);font-size:.68rem;color:var(--cyan);letter-spacing:.18em;
+  opacity:.75;margin-bottom:.45rem;}
+.ph-title{font-family:var(--f1);font-size:clamp(2rem,5vw,3.6rem);font-weight:900;
+  letter-spacing:.04em;line-height:1.05;}
+.ph-title em{font-style:normal;color:var(--cyan);}
+.ph-sub{font-size:.94rem;color:var(--t2);margin-top:.5rem;line-height:1.6;max-width:420px;}
+.ph-meta{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;}
+.ph-stat{text-align:right;}
+.ph-num{font-family:var(--f1);font-size:1.7rem;font-weight:900;color:var(--cyan);
+  text-shadow:0 0 20px rgba(0,229,255,.35);line-height:1;}
+.ph-label{font-family:var(--f3);font-size:.6rem;color:var(--t2);letter-spacing:.06em;margin-top:.2rem;}
+.ph-divider{width:1px;height:40px;background:var(--b);}
+.ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 7px var(--green);animation:blink 1.5s ease-in-out infinite;margin-right:.4rem;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* ============================================================
+   GAMES GRID  — portrait cards, no filters, pure catalog
+   ============================================================ */
+.catalog-wrap{position:relative;z-index:10;padding:2.5rem 5vw 5rem;max-width:1400px;margin:0 auto;}
+.games-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:1.3rem;
+}
+
+/* ============================================================
+   GAME CARD
+   ============================================================ */
+.gc{
+  position:relative;
+  border-radius:var(--r);
+  overflow:hidden;
+  aspect-ratio:2/3;
+  cursor:pointer;
+  border:1px solid rgba(255,255,255,.06);
+  transition:border-color .4s var(--ease),box-shadow .4s var(--ease);
+  background:var(--card);
+}
+.gc:hover{
+  border-color:rgba(0,229,255,.32);
+  box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px rgba(0,229,255,.15),
+             0 0 40px rgba(0,229,255,.05);
+}
+
+/* Cover image */
+.gc-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center top;
+  transition:transform .6s var(--ease),filter .4s;
+  transform-origin:center center;
+}
+.gc:hover .gc-img{transform:scale(1.07);filter:brightness(.75);}
+
+/* Skeleton placeholder while loading */
+.gc-img-placeholder{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--card),#0d2030 60%,var(--card));
+}
+
+/* Persistent bottom gradient + name (default visible state) */
+.gc-base{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(2,6,9,.96) 0%,rgba(2,6,9,.55) 40%,transparent 68%);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:.9rem .85rem .8rem;
+  transition:opacity .35s;
+}
+.gc:hover .gc-base{opacity:0;}
+.gc-base-name{font-family:var(--f1);font-size:.78rem;font-weight:700;letter-spacing:.03em;
+  color:var(--t1);line-height:1.2;margin-bottom:.35rem;}
+.gc-base-foot{display:flex;align-items:center;justify-content:space-between;}
+.gc-base-genre{font-family:var(--f3);font-size:.58rem;color:var(--cyan);letter-spacing:.07em;opacity:.8;}
+.gc-base-price{font-family:var(--f1);font-size:.8rem;font-weight:700;color:var(--green);}
+.gc-base-price.discounted{color:var(--red);}
+
+/* BADGE (always visible) */
+.gc-badge{position:absolute;top:.65rem;left:.65rem;z-index:10;padding:.15rem .52rem;
+  border-radius:50px;font-family:var(--f1);font-size:.55rem;font-weight:700;letter-spacing:.06em;
+  pointer-events:none;}
+.badge-sale{background:var(--red);color:#fff;}
+.badge-new{background:var(--green);color:#001a08;}
+.badge-pick{background:var(--gold);color:#1a1000;}
+.badge-exc{background:var(--purple);color:#fff;}
+
+/* Wishlist heart — appears on hover */
+.gc-wish{
+  position:absolute;top:.6rem;right:.6rem;z-index:10;
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(2,6,9,.7);border:1px solid rgba(255,255,255,.15);
+  color:var(--t2);font-size:.9rem;display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:scale(.7);
+  transition:opacity .25s .05s,transform .25s .05s,color .2s,background .2s,border-color .2s;
+  backdrop-filter:blur(4px);
+}
+.gc:hover .gc-wish{opacity:1;transform:scale(1);}
+.gc-wish.active{color:#ff4d6a;border-color:rgba(255,77,106,.35);background:rgba(255,77,106,.1);}
+.gc-wish:hover{transform:scale(1.12)!important;}
+
+/* ---- HOVER OVERLAY ---- */
+.gc-hover{
+  position:absolute;inset:0;
+  background:linear-gradient(160deg,
+    rgba(2,6,9,.6) 0%,
+    rgba(2,6,9,.88) 45%,
+    rgba(2,6,9,.97) 100%);
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:.85rem .9rem .85rem;
+  opacity:0;
+  transition:opacity .35s var(--ease);
+}
+.gc:hover .gc-hover{opacity:1;}
+
+/* hover: top row */
+.gc-h-top{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:.3rem;
+  transform:translateY(-8px);
+  transition:transform .38s var(--ease);
+  opacity:0;
+}
+.gc:hover .gc-h-top{transform:translateY(0);opacity:1;transition:transform .38s .05s var(--ease),opacity .38s .05s;}
+
+.gc-h-genre{padding:.2rem .55rem;border-radius:50px;font-family:var(--f3);font-size:.58rem;
+  letter-spacing:.07em;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);color:var(--cyan);}
+.gc-h-rating{display:flex;align-items:center;gap:.25rem;font-family:var(--f3);font-size:.64rem;}
+.gc-h-stars{color:var(--gold);letter-spacing:-.5px;}
+.gc-h-rval{color:var(--gold);font-weight:700;}
+
+/* hover: middle */
+.gc-h-mid{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:.5rem 0;
+  transform:translateY(8px);opacity:0;
+  transition:transform .38s .08s var(--ease),opacity .38s .08s;
+}
+.gc:hover .gc-h-mid{transform:translateY(0);opacity:1;}
+.gc-h-name{font-family:var(--f1);font-size:.9rem;font-weight:900;letter-spacing:.03em;
+  color:var(--t1);line-height:1.2;margin-bottom:.5rem;}
+.gc-h-tagline{font-size:.78rem;color:var(--t2);line-height:1.55;margin-bottom:.65rem;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.gc-h-plats{display:flex;gap:.28rem;flex-wrap:wrap;}
+.gc-h-plat{padding:.12rem .42rem;border-radius:3px;font-family:var(--f3);font-size:.55rem;
+  font-weight:700;letter-spacing:.03em;}
+.plat-pc{background:rgba(100,100,100,.25);border:1px solid rgba(150,150,150,.3);color:#aaa;}
+.plat-ps{background:rgba(0,112,204,.2);border:1px solid rgba(0,112,204,.35);color:#4da6ff;}
+.plat-xbox{background:rgba(16,124,16,.2);border:1px solid rgba(16,124,16,.35);color:#5dca5d;}
+.plat-ns{background:rgba(230,0,18,.18);border:1px solid rgba(230,0,18,.3);color:#ff6670;}
+.plat-mobile{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:var(--purple);}
+
+/* hover: bottom */
+.gc-h-bot{
+  display:flex;align-items:center;gap:.6rem;
+  transform:translateY(8px);opacity:0;
+  transition:transform .38s .12s var(--ease),opacity .38s .12s;
+}
+.gc:hover .gc-h-bot{transform:translateY(0);opacity:1;}
+.gc-h-price-wrap{flex:1;}
+.gc-h-price{font-family:var(--f1);font-size:1rem;font-weight:900;color:var(--green);line-height:1;}
+.gc-h-was{font-size:.7rem;color:var(--t3);text-decoration:line-through;margin-top:.1rem;font-family:var(--f3);}
+.gc-h-disc{display:inline-block;padding:.08rem .35rem;background:rgba(255,61,61,.15);
+  border:1px solid rgba(255,61,61,.28);border-radius:3px;
+  font-family:var(--f3);font-size:.56rem;color:var(--red);margin-left:.3rem;vertical-align:middle;}
+.gc-add{padding:.5rem .9rem;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--cyan),#007799);
+  color:var(--bg);font-family:var(--f1);font-weight:700;font-size:.65rem;letter-spacing:.07em;
+  white-space:nowrap;transition:transform .2s,box-shadow .2s,background .25s;flex-shrink:0;}
+.gc-add:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,229,255,.5);}
+.gc-add.added{background:linear-gradient(135deg,var(--green),#008844);color:#001a08;}
+
+/* ============================================================
+   CART SIDEBAR
+   ============================================================ */
+.cart-dimmer{position:fixed;inset:0;z-index:9500;background:rgba(2,6,9,.6);
+  display:none;backdrop-filter:blur(6px);cursor:pointer;}
+.cart-dimmer.open{display:block;animation:fadeIn .22s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.cart-side{position:fixed;top:0;right:-430px;width:100%;max-width:420px;height:100vh;
+  z-index:9600;background:var(--card);border-left:1px solid rgba(0,229,255,.2);
+  display:flex;flex-direction:column;transition:right .35s var(--ease);
+  box-shadow:-20px 0 60px rgba(0,0,0,.6);}
+.cart-side.open{right:0;}
+.cs-hd{display:flex;align-items:center;padding:1.2rem 1.4rem;border-bottom:1px solid var(--b);}
+.cs-title{font-family:var(--f1);font-size:.92rem;font-weight:700;letter-spacing:.06em;}
+.cs-cnt{padding:.14rem .48rem;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.25);
+  border-radius:50px;font-family:var(--f3);font-size:.6rem;color:var(--cyan);margin-left:.55rem;}
+.cs-close{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--b);
+  color:var(--t2);display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.cs-close:hover{color:var(--red);border-color:rgba(255,61,61,.3);}
+.cs-list{flex:1;overflow-y:auto;padding:.75rem 1.1rem;display:flex;flex-direction:column;gap:.6rem;}
+.cs-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.65rem;color:var(--t2);padding:2rem;}
+.cs-empty-icon{font-size:2.5rem;opacity:.3;}
+.cs-empty h3{font-family:var(--f1);font-size:.85rem;color:var(--t1);}
+.ci{display:flex;gap:.7rem;align-items:center;padding:.7rem .85rem;
+  background:rgba(255,255,255,.025);border:1px solid var(--b);border-radius:10px;}
+.ci-cover{width:54px;height:40px;border-radius:5px;overflow:hidden;flex-shrink:0;background:#0a1a28;}
+.ci-cover img{width:100%;height:100%;object-fit:cover;}
+.ci-info{flex:1;min-width:0;}
+.ci-name{font-family:var(--f1);font-size:.68rem;font-weight:700;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;}
+.ci-price{font-family:var(--f3);font-size:.68rem;color:var(--green);margin-top:.12rem;}
+.ci-qty{display:flex;align-items:center;gap:.3rem;margin-top:.35rem;}
+.ci-qbtn{width:20px;height:20px;border-radius:4px;border:1px solid var(--b);color:var(--t1);
+  font-size:.8rem;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.ci-qbtn:hover{border-color:rgba(0,229,255,.35);color:var(--cyan);}
+.ci-qv{font-family:var(--f1);font-size:.68rem;min-width:16px;text-align:center;}
+.ci-rm{font-size:.82rem;color:var(--t2);padding:.2rem;transition:color .18s;margin-left:auto;align-self:flex-start;}
+.ci-rm:hover{color:var(--red);}
+.cs-foot{border-top:1px solid var(--b);padding:1.2rem 1.4rem;background:rgba(0,0,0,.18);}
+.cs-rows{margin-bottom:.9rem;}
+.cs-row{display:flex;justify-content:space-between;font-size:.84rem;color:var(--t2);margin-bottom:.28rem;}
+.cs-row.total{font-family:var(--f1);font-size:1rem;color:var(--t1);font-weight:700;
+  padding-top:.5rem;border-top:1px solid var(--b);margin-top:.4rem;}
+.cs-row.total span:last-child{color:var(--green);}
+.cs-checkout{width:100%;padding:.82rem;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--green),#008844);color:#001a08;
+  font-family:var(--f1);font-weight:700;font-size:.85rem;letter-spacing:.1em;
+  transition:transform .2s,box-shadow .2s;margin-bottom:.45rem;}
+.cs-checkout:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,255,136,.4);}
+.cs-cont{width:100%;padding:.6rem;border-radius:var(--r);border:1px solid var(--b);
+  color:var(--t2);font-size:.8rem;transition:all .2s;}
+.cs-cont:hover{color:var(--cyan);border-color:rgba(0,229,255,.3);}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);z-index:99999;
+  padding:.7rem 1.4rem;border-radius:var(--r);font-family:var(--f3);font-size:.8rem;
+  backdrop-filter:blur(14px);display:none;white-space:nowrap;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);}
+#toast.ok{background:rgba(0,255,136,.11);border:1px solid rgba(0,255,136,.32);color:var(--green);}
+#toast.info{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.32);color:var(--cyan);}
+#toast.show{display:block;animation:toastIn .3s var(--ease);}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%)translateY(14px)}to{opacity:1;transform:translateX(-50%)translateY(0)}}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{position:relative;z-index:10;border-top:1px solid var(--b);padding:2.5rem 5vw 1.8rem;
+  background:rgba(2,6,9,.98);}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;max-width:1400px;margin:0 auto 1.8rem;}
+.ftb{font-family:var(--f1);font-size:1rem;font-weight:900;margin-bottom:.4rem;}
+.ftb-s{color:var(--t2);font-size:.8rem;max-width:220px;line-height:1.55;}
+.fg h4{font-family:var(--f1);font-size:.7rem;letter-spacing:.1em;color:var(--t1);margin-bottom:.55rem;}
+.fg a{display:block;font-size:.8rem;color:var(--t2);margin-bottom:.28rem;transition:color .2s;text-decoration:none;}
+.fg a:hover{color:var(--cyan);}
+.ft-bot{display:flex;justify-content:space-between;align-items:center;padding-top:1.2rem;
+  border-top:1px solid var(--b);font-size:.73rem;color:var(--t2);flex-wrap:wrap;gap:.5rem;
+  max-width:1400px;margin:0 auto;}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:1200px){.games-grid{grid-template-columns:repeat(4,1fr);}}
+@media(max-width:900px){
+  .nav-links{display:none;}.hbg{display:flex;}
+  .games-grid{grid-template-columns:repeat(3,1fr);}
+  .ft{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:640px){
+  .games-grid{grid-template-columns:repeat(2,1fr);gap:.9rem;}
+  .ph-meta{display:none;}
+}
+@media(max-width:400px){
+  .games-grid{grid-template-columns:repeat(2,1fr);gap:.6rem;}
+  .catalog-wrap{padding:1.5rem 3vw 4rem;}
+}
+
+/* ============================================================
+   SVG HEART WISHLIST BUTTON
+   ============================================================ */
+/* always visible on card — not hidden until hover */
+.gc-wish{
+  position:absolute;top:.62rem;right:.62rem;z-index:10;
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(2,6,9,.68);
+  border:1px solid rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .22s,border-color .22s,transform .18s;
+  backdrop-filter:blur(6px);
+  opacity:1 !important;transform:none !important; /* override old hover-only rules */
+}
+.gc-wish:hover{background:rgba(255,77,106,.16);border-color:rgba(255,77,106,.4);transform:scale(1.1) !important;}
+.gc-wish.active{background:rgba(255,77,106,.2);border-color:rgba(255,77,106,.5);}
+/* heartbeat on click */
+.gc-wish.beat{animation:hBeat .46s var(--ease) forwards;}
+@keyframes hBeat{
+  0%  {transform:scale(1);}
+  22% {transform:scale(1.52);}
+  48% {transform:scale(.86);}
+  72% {transform:scale(1.2);}
+  100%{transform:scale(1);}
+}
+/* SVG path inside the button */
+.wish-heart{width:15px;height:15px;display:block;overflow:visible;}
+.wish-heart .hp{
+  fill:none;
+  stroke:rgba(255,255,255,.5);
+  stroke-width:2;stroke-linejoin:round;stroke-linecap:round;
+  transition:fill .28s,stroke .28s;
+}
+.gc-wish:hover .hp{stroke:rgba(255,77,106,.9);}
+.gc-wish.active .hp{fill:#ff4d6a;stroke:#ff4d6a;}
+
+/* Sparkle dots burst */
+.wish-spark{
+  position:absolute;top:50%;left:50%;
+  width:5px;height:5px;border-radius:50%;
+  pointer-events:none;
+  animation:sparkOut .65s ease-out forwards;
+}
+@keyframes sparkOut{
+  0%  {transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(1.2);opacity:1;}
+  100%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(-26px) scale(0);opacity:0;}
+}
+
+/* ============================================================
+   WISHLIST NAV BUTTON
+   ============================================================ */
+.wish-nav{
+  position:relative;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--b);color:var(--t2);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .22s;flex-shrink:0;text-decoration:none;
+}
+.wish-nav:hover{border-color:rgba(255,77,106,.38);color:#ff4d6a;background:rgba(255,77,106,.08);}
+.wish-nav svg{width:17px;height:17px;}
+.wish-nav svg path{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;}
+.wn-badge{
+  position:absolute;top:-5px;right:-5px;
+  width:18px;height:18px;border-radius:50%;
+  background:#ff4d6a;color:#fff;
+  font-family:var(--f1);font-size:.55rem;font-weight:900;
+  display:none;align-items:center;justify-content:center;
+}
+.wn-badge.show{display:flex;animation:badgePop .3s var(--ease);}
+
+/* prevent hover on touch devices for performance */
+@media(hover:none){
+  .gc-hover{display:none!important;}
+  .gc-base{background:linear-gradient(to top,rgba(2,6,9,.95) 0%,rgba(2,6,9,.4) 55%,transparent 75%);}
+}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+
+<!-- NAV -->
+<nav class="nav" id="NAV">
+  <a href="index.html" class="brand"><span class="hex">&#x2B21;</span>Game<span class="c">Nexus</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="collections.html" class="on">Collections</a></li>
+    <li><a href="ai-engine.html">AI Engine</a></li>
+    <li><a href="about.html">About</a></li>
+     <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a class="wish-nav" href="wishlist.html" title="My Wishlist">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span class="wn-badge" id="wishNavBadge">0</span>
+    </a>
+    <button class="cart-btn" onclick="openCart()">
+      &#x1F6D2;
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <a class="nav-cta" href="ai-engine.html"> Launch AI Engine</a>
+  </div>
+  <button class="hbg" id="HBG"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="ph-inner">
+    <div class="ph-left">
+      <p class="ph-kicker">// THE FULL CATALOGUE — MULTI-PLATFORM</p>
+      <h1 class="ph-title">Browse Every<br/><em>Game.</em></h1>
+      <p class="ph-sub">Hover a card to explore. Add straight to cart or let the <a href="ai-engine.html" style="color:var(--cyan)">AI Engine</a> find your perfect match.</p>
+    </div>
+    <div class="ph-meta">
+      <div class="ph-stat"><div class="ph-num" id="gameCount">0</div><div class="ph-label">Games</div></div>
+      <div class="ph-divider"></div>
+      <div class="ph-stat"><div class="ph-num">4</div><div class="ph-label">Platforms</div></div>
+      <div class="ph-divider"></div>
+      <div class="ph-stat"><div class="ph-num"><span class="ldot"></span>Live</div><div class="ph-label">Catalogue</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME GRID -->
+<div class="catalog-wrap">
+  <div class="games-grid" id="gamesGrid"></div>
+</div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-dimmer" id="cartDimmer" onclick="closeCart()"></div>
+<div class="cart-side" id="cartSide">
+  <div class="cs-hd">
+    <span class="cs-title">Your Cart</span>
+    <span class="cs-cnt" id="csCount">0 items</span>
+    <button class="cs-close" onclick="closeCart()">&#x2715;</button>
+  </div>
+  <div class="cs-list" id="csList"></div>
+  <div class="cs-foot" id="csFoot" style="display:none">
+    <div class="cs-rows" id="csRows"></div>
+    <button class="cs-checkout" onclick="goCheckout()">Proceed to Checkout &#x27A4;</button>
+    <button class="cs-cont" onclick="closeCart()">Continue Browsing</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div>
+      <div class="ftb">&#x2B21; Game<span class="c">Nexus</span></div>
+      <div class="ftb-s">The intelligent gaming marketplace. Multi-platform, AI-powered, player-first.</div>
+    </div>
+    <div class="fg">
+      <h4>Browse</h4>
+      <a href="index.html">Home</a>
+      <a href="collections.html">Collections</a>
+      <a href="#">New Releases</a>
+    </div>
+    <div class="fg">
+      <h4>AI Tools</h4>
+      <a href="ai-recommendation.html">AI Picks</a>
+      <a href="ai-engine.html">AI Engine</a>
+    </div>
+    <div class="fg">
+      <h4>GameNexus</h4>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="#">Privacy</a>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <span>&copy; 2025 GameNexus. All rights reserved.</span>
+    <span>Data: <span class="c">Steam · PlayStation · Xbox · Nintendo</span></span>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* ================================================================
+   FULL GAME CATALOGUE — 36 titles
+   portrait cover:  library_600x900.jpg
+   landscape fall:  capsule_616x353.jpg
+   ================================================================ */
+const GAMES=[
+  /* ——— ACTION RPG / SOULS ——— */
+  {id:1245620,name:"Elden Ring",genre:"Action RPG",plats:["PC","PS5","Xbox"],price:49.99,was:59.99,disc:17,rating:4.9,badge:"pick",
+   tagline:"An open world built by FromSoftware and George R.R. Martin. The defining RPG of the decade."},
+  {id:814380,name:"Sekiro: Shadows Die Twice",genre:"Souls-like",plats:["PC","PS4","Xbox"],price:39.99,was:null,disc:0,rating:4.8,badge:null,
+   tagline:"One sword. One arm. A thousand deaths. The most precise combat system FromSoftware ever designed."},
+  {id:1948080,name:"Armored Core VI",genre:"Mech Action",plats:["PC","PS5","Xbox"],price:54.99,was:null,disc:0,rating:4.7,badge:"new",
+   tagline:"FromSoftware's mech franchise reborn — fast, brutal, and endlessly customisable."},
+  {id:1627720,name:"Lies of P",genre:"Souls-like",plats:["PC","PS5","Xbox"],price:44.99,was:54.99,disc:18,rating:4.6,badge:"sale",
+   tagline:"A dark reimagining of Pinocchio that earns comparison to the Soulsborne genre's best."},
+
+  /* ——— RPG / STORY ——— */
+  {id:1086940,name:"Baldur's Gate 3",genre:"RPG",plats:["PC","PS5"],price:54.99,was:null,disc:0,rating:4.9,badge:"pick",
+   tagline:"The most ambitious RPG ever made. Over 174 hours of story, thousands of choices, full co-op."},
+  {id:292030,name:"The Witcher 3",genre:"Open World RPG",plats:["PC","PS5","Xbox","Switch"],price:7.99,was:29.99,disc:73,rating:4.9,badge:"sale",
+   tagline:"Nine years on, still the gold standard for open-world storytelling. The DLC alone is worth it."},
+  {id:1091500,name:"Cyberpunk 2077",genre:"Action RPG",plats:["PC","PS5","Xbox"],price:34.99,was:59.99,disc:42,rating:4.7,badge:"sale",
+   tagline:"Night City fully realised. After Phantom Liberty this is the immersive RPG it always promised."},
+  {id:632470,name:"Disco Elysium",genre:"Detective RPG",plats:["PC","PS5","PS4"],price:35.99,was:null,disc:0,rating:4.8,badge:"pick",
+   tagline:"Every skill you have is a voice in your head. The most original game of the last decade."},
+  {id:524220,name:"NieR: Automata",genre:"Action RPG",plats:["PC","PS4","Xbox"],price:24.99,was:44.99,disc:44,rating:4.8,badge:"sale",
+   tagline:"Play it three times — you won't understand the full story until your third playthrough. A masterpiece."},
+  {id:2012440,name:"Hogwarts Legacy",genre:"Open World RPG",plats:["PC","PS5","Xbox"],price:39.99,was:59.99,disc:33,rating:4.5,badge:"sale",
+   tagline:"An original wizarding world story that delivers the Hogwarts experience fans have wanted for decades."},
+
+  /* ——— OPEN WORLD / ADVENTURE ——— */
+  {id:1593500,name:"God of War",genre:"Action Adventure",plats:["PC","PS5","PS4"],price:39.99,was:49.99,disc:20,rating:4.9,badge:"pick",
+   tagline:"Kratos as a father. Filmed in one continuous shot. Redefines what action games can say."},
+  {id:1174180,name:"Red Dead Redemption 2",genre:"Open World",plats:["PC","PS4","Xbox"],price:34.99,was:54.99,disc:36,rating:4.9,badge:"sale",
+   tagline:"The most immersive open world ever made. Arthur Morgan is the finest protagonist in any game."},
+  {id:2215430,name:"Ghost of Tsushima",genre:"Open World",plats:["PC","PS5","PS4"],price:44.99,was:null,disc:0,rating:4.8,badge:"new",
+   tagline:"A love letter to Kurosawa-era samurai cinema. The most beautiful open world ever put to screen."},
+  {id:870780,name:"Control",genre:"Action / Metroidvania",plats:["PC","PS5","PS4","Xbox"],price:19.99,was:34.99,disc:43,rating:4.6,badge:"sale",
+   tagline:"The Federal Bureau of Control is under siege. Remedy's strangest, most atmospheric world yet."},
+
+  /* ——— HORROR / THRILLER ——— */
+  {id:2050650,name:"Resident Evil 4 Remake",genre:"Survival Horror",plats:["PC","PS5","PS4","Xbox"],price:44.99,was:54.99,disc:18,rating:4.8,badge:"sale",
+   tagline:"The definitive version of a genre-defining game. Rebuilt completely from the ground up."},
+  {id:1874260,name:"Alan Wake 2",genre:"Psychological Horror",plats:["PC","PS5","Xbox"],price:49.99,was:null,disc:0,rating:4.7,badge:"pick",
+   tagline:"Remedy's most ambitious game — a meta-horror in which the line between fiction and reality dissolves."},
+
+  /* ——— INDIE / METROIDVANIA ——— */
+  {id:367520,name:"Hollow Knight",genre:"Metroidvania",plats:["PC","PS4","Xbox","Switch"],price:11.99,was:null,disc:0,rating:4.9,badge:null,
+   tagline:"40+ hours in a handcrafted underground kingdom. The best £12 you will spend on any game."},
+  {id:504230,name:"Celeste",genre:"Precision Platformer",plats:["PC","PS4","Xbox","Switch"],price:17.99,was:null,disc:0,rating:4.9,badge:"pick",
+   tagline:"A game about climbing a mountain that is really a game about mental health. Brutally good."},
+  {id:1690490,name:"Tunic",genre:"Action / Puzzle",plats:["PC","PS5","Xbox"],price:24.99,was:null,disc:0,rating:4.7,badge:null,
+   tagline:"An isometric adventure where figuring out the mechanics IS the game. Extraordinarily rewarding."},
+  {id:1222670,name:"Sifu",genre:"Beat 'em Up",plats:["PC","PS5","PS4"],price:29.99,was:39.99,disc:25,rating:4.6,badge:"sale",
+   tagline:"You age every time you die. Tight, brutal, cinematic kung fu action unlike anything else."},
+  {id:1293160,name:"Spiritfarer",genre:"Cosy Management",plats:["PC","PS4","Xbox","Switch"],price:19.99,was:null,disc:0,rating:4.8,badge:null,
+   tagline:"A game about death that is entirely about living. You will cry. Buy tissues first."},
+
+  /* ——— ROGUELIKE / DECKBUILDER ——— */
+  {id:1145360,name:"Hades",genre:"Roguelike",plats:["PC","PS5","PS4","Xbox","Switch"],price:19.99,was:null,disc:0,rating:4.9,badge:"pick",
+   tagline:"The rogue-like that proved the genre could have a great story. Supergiant at their absolute peak."},
+  {id:588650,name:"Dead Cells",genre:"Roguelike",plats:["PC","PS4","Xbox","Switch"],price:22.99,was:null,disc:0,rating:4.8,badge:null,
+   tagline:"Perfect controls. Relentless enemy design. Hundreds of hours of build variety. The gold standard."},
+  {id:646570,name:"Slay the Spire",genre:"Roguelike Deckbuilder",plats:["PC","PS4","Xbox","Switch","Mobile"],price:19.99,was:null,disc:0,rating:4.9,badge:null,
+   tagline:"The deckbuilder that started a genre. Infinitely replayable, perfectly balanced, deceptively deep."},
+  {id:1794680,name:"Vampire Survivors",genre:"Bullet Hell",plats:["PC","PS5","PS4","Xbox","Switch","Mobile"],price:3.99,was:null,disc:0,rating:4.9,badge:"pick",
+   tagline:"£3.99. 200 hours. That is all. The most addictive game made in the last five years."},
+
+  /* ——— SIMULATION / COSY ——— */
+  {id:413150,name:"Stardew Valley",genre:"Farming Sim",plats:["PC","PS4","Xbox","Switch","Mobile"],price:10.99,was:null,disc:0,rating:4.9,badge:null,
+   tagline:"One developer. Ten years. Countless updates. Still the definitive cosy farming game."},
+  {id:1868140,name:"Dave the Diver",genre:"Hybrid Adventure",plats:["PC","Switch","Mobile"],price:17.99,was:null,disc:0,rating:4.8,badge:"new",
+   tagline:"Dive by day, run a sushi restaurant by night. Impossibly charming and surprisingly deep."},
+
+  /* ——— SURVIVAL / EXPLORATION ——— */
+  {id:264710,name:"Subnautica",genre:"Survival",plats:["PC","PS5","PS4","Xbox"],price:24.99,was:34.99,disc:29,rating:4.8,badge:"sale",
+   tagline:"Survive on an alien ocean planet using only what you find. The most atmospheric survival game ever."},
+  {id:892970,name:"Valheim",genre:"Survival / Crafting",plats:["PC","Xbox"],price:17.99,was:null,disc:0,rating:4.8,badge:null,
+   tagline:"Viking survival that gets better with every update. Especially brilliant with friends."},
+  {id:753640,name:"Outer Wilds",genre:"Mystery / Exploration",plats:["PC","PS5","PS4","Xbox"],price:21.99,was:null,disc:0,rating:4.9,badge:"pick",
+   tagline:"Do not read any more about this game. Buy it. Play it completely blind. You can thank us later."},
+  {id:1649240,name:"Returnal",genre:"Roguelike Shooter",plats:["PC","PS5"],price:49.99,was:59.99,disc:17,rating:4.7,badge:"sale",
+   tagline:"Roguelike third-person shooter set in an alien nightmare. Unforgiving, beautiful, and haunting."},
+
+  /* ——— CO-OP / MULTIPLAYER ——— */
+  {id:548430,name:"Deep Rock Galactic",genre:"Co-op Shooter",plats:["PC","PS5","PS4","Xbox"],price:24.99,was:29.99,disc:17,rating:4.9,badge:null,
+   tagline:"Four dwarves. Procedural caves. Rock and Stone. The best co-op shooter of its generation."},
+  {id:1817070,name:"Hi-Fi Rush",genre:"Rhythm Action",plats:["PC","PS5","Xbox"],price:24.99,was:null,disc:0,rating:4.8,badge:"new",
+   tagline:"Everything moves to the beat — enemies, the world, your combos. Pure joy in game form."},
+
+  /* ——— RACING / SPORTS ——— */
+  {id:1551360,name:"Forza Horizon 5",genre:"Open World Racing",plats:["PC","Xbox"],price:49.99,was:59.99,disc:17,rating:4.8,badge:"sale",
+   tagline:"The most technically impressive racing game ever made. Mexico has never looked so extraordinary."},
+
+  /* ——— STRATEGY ——— */
+  {id:590380,name:"Into the Breach",genre:"Turn-Based Strategy",plats:["PC","Switch","Mobile"],price:13.99,was:null,disc:0,rating:4.8,badge:null,
+   tagline:"Micro turn-based strategy with perfect information. Every puzzle has a solution — finding it is the game."},
+  {id:1282100,name:"Factorio",genre:"Factory / Strategy",plats:["PC"],price:29.99,was:null,disc:0,rating:4.9,badge:null,
+   tagline:"Build a factory. Automate everything. Lose several weekends you cannot account for. Worth it."},
+
+  /* ——— NEW ADDITIONS ——— */
+  {id:582010,name:"Monster Hunter: World",genre:"Action RPG",plats:["PC","PS4","Xbox"],price:19.99,was:29.99,disc:33,rating:4.8,badge:"sale",
+   tagline:"Face colossal beasts across a living ecosystem. The most accessible entry in the monster-slaying series — and its best."},
+  {id:374320,name:"Dark Souls III",genre:"Souls-like",plats:["PC","PS4","Xbox"],price:19.99,was:39.99,disc:50,rating:4.8,badge:"sale",
+   tagline:"The first fire fades. One final journey through the most beautifully interconnected world FromSoftware has ever built."},
+  {id:1190460,name:"Death Stranding",genre:"Action / Delivery",plats:["PC","PS5","PS4"],price:24.99,was:34.99,disc:29,rating:4.6,badge:"sale",
+   tagline:"You carry packages across a shattered America. Somehow Hideo Kojima made that the most compelling game he's ever made."},
+  {id:435150,name:"Divinity: Original Sin 2",genre:"Turn-Based RPG",plats:["PC","PS4","Xbox","Switch"],price:22.99,was:null,disc:0,rating:4.9,badge:"pick",
+   tagline:"Turn-based tactical RPG at its absolute zenith. Every character has an origin story. Every choice has real consequences."},
+  {id:268910,name:"Cuphead",genre:"Run and Gun",plats:["PC","PS4","Xbox","Switch"],price:15.99,was:null,disc:0,rating:4.8,badge:null,
+   tagline:"Styled entirely after 1930s cartoons. Brutally hard, impossibly beautiful, and completely original in every way."},
+  {id:1057090,name:"Ori and the Will of the Wisps",genre:"Platformer",plats:["PC","Xbox","Switch"],price:19.99,was:24.99,disc:20,rating:4.9,badge:"sale",
+   tagline:"The most gorgeous platformer ever made. Combat that feels weightless and a story that will genuinely move you."},
+  {id:1687950,name:"Persona 5 Royal",genre:"JRPG",plats:["PC","PS5","PS4","Xbox","Switch"],price:34.99,was:49.99,disc:30,rating:4.9,badge:"sale",
+   tagline:"A JRPG about teenage rebellion against corrupt adults. Style, story, and systems combine into something irreplaceable."},
+  {id:1196590,name:"Resident Evil Village",genre:"Survival Horror",plats:["PC","PS5","PS4","Xbox"],price:29.99,was:39.99,disc:25,rating:4.7,badge:"sale",
+   tagline:"Lady Dimitrescu's village conceals terrors beyond one iconic vampire. The most varied Resident Evil in years."},
+  {id:638970,name:"Yakuza 0",genre:"Action / Drama",plats:["PC","PS4","Xbox"],price:14.99,was:19.99,disc:25,rating:4.9,badge:"sale",
+   tagline:"1980s Osaka and Kamurocho in meticulous detail. The best entry point into a series unlike anything else in gaming."},
+  {id:1151640,name:"Horizon Zero Dawn",genre:"Open World RPG",plats:["PC","PS4"],price:19.99,was:34.99,disc:43,rating:4.7,badge:"sale",
+   tagline:"Robot dinosaurs roam a reclaimed Earth. The backstory revelation is one of gaming's finest plot twists."},
+  {id:1364780,name:"Street Fighter 6",genre:"Fighting",plats:["PC","PS5","PS4","Xbox"],price:49.99,was:54.99,disc:9,rating:4.7,badge:null,
+   tagline:"The fighting game renaissance Capcom promised. The best new-player experience the genre has ever had."},
+  {id:1252330,name:"Deathloop",genre:"FPS / Roguelike",plats:["PC","PS5","Xbox"],price:19.99,was:39.99,disc:50,rating:4.6,badge:"sale",
+   tagline:"Kill eight targets before midnight resets. Arkane's most elegant immersive sim, wrapped in a time-loop mystery."},
+  {id:480490,name:"Prey",genre:"Immersive Sim",plats:["PC","PS4","Xbox"],price:9.99,was:29.99,disc:67,rating:4.7,badge:"sale",
+   tagline:"A space station overrun by shapeshifting aliens. Arkane's most underrated game is also their most ambitious."},
+  {id:403640,name:"Dishonored 2",genre:"Stealth Action",plats:["PC","PS4","Xbox"],price:14.99,was:29.99,disc:50,rating:4.7,badge:"sale",
+   tagline:"A clockwork mansion puzzle box. Stealth or chaos — both are equally valid, equally beautiful solutions."},
+  {id:1446780,name:"Monster Hunter Rise",genre:"Action RPG",plats:["PC","PS5","PS4","Xbox","Switch"],price:29.99,was:39.99,disc:25,rating:4.7,badge:"sale",
+   tagline:"Silkbind attacks and Palamutes transform the formula. The most mobile and exhilarating Monster Hunter yet."},
+  {id:1888930,name:"The Last of Us Part I",genre:"Survival Action",plats:["PC","PS5"],price:34.99,was:49.99,disc:30,rating:4.7,badge:"new",
+   tagline:"Joel and Ellie's post-pandemic journey rebuilt from the ground up. The benchmark for interactive storytelling."},
+  {id:391540,name:"Undertale",genre:"RPG",plats:["PC","PS4","Switch"],price:6.99,was:null,disc:0,rating:4.9,badge:"pick",
+   tagline:"You can complete this without killing anyone. Doing so reveals one of the most emotional stories in gaming."},
+  {id:105600,name:"Terraria",genre:"Sandbox / Action",plats:["PC","PS4","Xbox","Switch","Mobile"],price:8.99,was:null,disc:0,rating:4.9,badge:null,
+   tagline:"14 years of updates have turned a 2D sandbox into the most content-rich game ever made for under £10."},
+  {id:1659040,name:"Hitman: World of Assassination",genre:"Stealth",plats:["PC","PS5","PS4","Xbox"],price:39.99,was:59.99,disc:33,rating:4.8,badge:"sale",
+   tagline:"The complete trilogy — Vienna, Sapienza, Dubai. The most creative use of space in any stealth game."},
+  {id:1475810,name:"Ghostwire: Tokyo",genre:"Action / Mystery",plats:["PC","PS5","Xbox"],price:29.99,was:49.99,disc:40,rating:4.5,badge:"sale",
+   tagline:"A Shibuya emptied of humans, haunted by spirits. Tango Gameworks' folklore-drenched open world is unlike anything else."},
+];
+
+/* ================================================================
+   CART
+   ================================================================ */
+class Cart{
+  constructor(){this.items=JSON.parse(localStorage.getItem('gn_cart')||'[]');}
+  add(g,q=1){const e=this.items.find(i=>i.id===g.id);if(e)e.qty=Math.min(e.qty+q,9);else this.items.push({id:g.id,name:g.name,price:g.price,cover:coverUrl(g.id),qty:q});this.save();this.render();}
+  remove(id){this.items=this.items.filter(i=>i.id!==id);this.save();this.render();}
+  upQty(id,q){const it=this.items.find(i=>i.id===id);if(it){if(q<1){this.remove(id);return;}it.qty=Math.min(q,9);}this.save();this.render();}
+  get total(){return this.items.reduce((s,i)=>s+i.price*i.qty,0);}
+  get count(){return this.items.reduce((s,i)=>s+i.qty,0);}
+  save(){localStorage.setItem('gn_cart',JSON.stringify(this.items));}
+  render(){
+    const badge=document.getElementById('cartBadge');
+    const n=this.count;
+    if(n>0){badge.textContent=n;badge.classList.add('show');}else{badge.classList.remove('show');}
+    document.getElementById('csCount').textContent=`${n} item${n!==1?'s':''}`;
+    const list=document.getElementById('csList');
+    if(!this.items.length){
+      list.innerHTML=`<div class="cs-empty"><div class="cs-empty-icon">&#x1F6D2;</div><h3>Cart is empty</h3><p style="font-size:.82rem;text-align:center;line-height:1.5">Browse the catalogue and add what catches your eye.</p></div>`;
+      document.getElementById('csFoot').style.display='none';return;
+    }
+    document.getElementById('csFoot').style.display='block';
+    list.innerHTML=this.items.map(i=>`
+      <div class="ci">
+        <div class="ci-cover"><img src="${i.cover}" alt="${i.name}" onerror="this.style.opacity=0"/></div>
+        <div class="ci-info">
+          <div class="ci-name">${i.name}</div>
+          <div class="ci-price">£${(i.price*i.qty).toFixed(2)}</div>
+          <div class="ci-qty">
+            <button class="ci-qbtn" onclick="CART.upQty(${i.id},${i.qty-1})">&#x2212;</button>
+            <span class="ci-qv">${i.qty}</span>
+            <button class="ci-qbtn" onclick="CART.upQty(${i.id},${i.qty+1})">&#x2B;</button>
+          </div>
+        </div>
+        <button class="ci-rm" onclick="CART.remove(${i.id})">&#x2715;</button>
+      </div>`).join('');
+    const sub=this.total,del=sub>=30?0:2.99,tot=sub+del;
+    document.getElementById('csRows').innerHTML=`
+      <div class="cs-row"><span>Subtotal</span><span>£${sub.toFixed(2)}</span></div>
+      <div class="cs-row"><span>Delivery</span><span>${del===0?'<span style="color:var(--green)">FREE</span>':'£'+del.toFixed(2)}</span></div>
+      <div class="cs-row total"><span>Total</span><span>£${tot.toFixed(2)}</span></div>`;
+  }
+}
+const CART=new Cart();CART.render();
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+const coverUrl=id=>`https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/library_600x900.jpg`;
+const fallUrl =id=>`https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/capsule_616x353.jpg`;
+
+const platKey={PC:'pc',PS5:'ps',PS4:'ps',Xbox:'xbox',Switch:'ns',Mobile:'mobile'};
+const platLabel={pc:'PC',ps:'PS',xbox:'XBOX',ns:'SWITCH',mobile:'MOBILE'};
+
+function starStr(r){
+  let s='';
+  for(let i=1;i<=5;i++) s+=r>=i?'★':(r>=i-.5?'⭑':'☆');
+  return s;
+}
+
+const wishlist=new Set(JSON.parse(localStorage.getItem('gn_wish')||'[]'));
+
+/* ================================================================
+   BUILD GRID
+   ================================================================ */
+function buildGrid(){
+  const grid=document.getElementById('gamesGrid');
+  document.getElementById('gameCount').textContent=GAMES.length;
+  grid.innerHTML='';
+  GAMES.forEach((g,idx)=>{
+    const card=document.createElement('div');
+    card.className='gc';
+    card.style.animationDelay=`${Math.min(idx*.04,.6)}s`;
+
+    const badge=g.badge?{sale:'badge-sale',new:'badge-new',pick:'badge-pick',exc:'badge-exc'}[g.badge]||'':null;
+    const badgeLabel={sale:'SALE',new:'NEW',pick:"EDITOR'S PICK",exc:'EXCLUSIVE'}[g.badge]||'';
+
+    const uniquePlats=[...new Set(g.plats.map(p=>platKey[p]||'pc'))].slice(0,4);
+    const platHTML=uniquePlats.map(p=>`<span class="gc-h-plat plat-${p}">${platLabel[p]||p.toUpperCase()}</span>`).join('');
+
+    const priceBase=g.was?`<span class="gc-h-was">£${g.was.toFixed(2)}</span>`:'';
+    const discBadge=g.disc?`<span class="gc-h-disc">-${g.disc}%</span>`:'';
+
+    card.innerHTML=`
+      <div class="gc-img-placeholder"></div>
+      <img class="gc-img"
+        src="${coverUrl(g.id)}"
+        alt="${g.name}"
+        loading="lazy"
+        onerror="this.src='${fallUrl(g.id)}';this.onerror=null;"
+      />
+
+      <!-- default bottom info -->
+      <div class="gc-base">
+        <div class="gc-base-name">${g.name}</div>
+        <div class="gc-base-foot">
+          <span class="gc-base-genre">${g.genre.toUpperCase()}</span>
+          <span class="gc-base-price${g.disc?' discounted':''}">£${g.price.toFixed(2)}</span>
+        </div>
+      </div>
+
+      ${badge?`<div class="gc-badge ${badge}">${badgeLabel}</div>`:''}
+
+      <button class="gc-wish${wishlist.has(g.id)?' active':''}" id="wish-${g.id}"
+        onclick="handleWish(event,${g.id})" title="Add to Wishlist">
+        <svg class="wish-heart" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path class="hp" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </button>
+
+      <!-- full hover overlay -->
+      <div class="gc-hover">
+        <div class="gc-h-top">
+          <span class="gc-h-genre">${g.genre.toUpperCase()}</span>
+          <span class="gc-h-rating">
+            <span class="gc-h-stars">${starStr(g.rating)}</span>
+            <span class="gc-h-rval">${g.rating.toFixed(1)}</span>
+          </span>
+        </div>
+        <div class="gc-h-mid">
+          <div class="gc-h-name">${g.name}</div>
+          <div class="gc-h-tagline">${g.tagline}</div>
+          <div class="gc-h-plats">${platHTML}</div>
+        </div>
+        <div class="gc-h-bot">
+          <div class="gc-h-price-wrap">
+            <div class="gc-h-price">£${g.price.toFixed(2)}${discBadge}</div>
+            ${priceBase}
+          </div>
+          <button class="gc-add" id="add-${g.id}" onclick="handleAdd(event,${g.id})">&#x2B; Add to Cart</button>
+        </div>
+      </div>`;
+
+    grid.appendChild(card);
+  });
+}
+
+/* ================================================================
+   ADD TO CART + WISHLIST
+   ================================================================ */
+function handleAdd(e,id){
+  e.stopPropagation();
+  const g=GAMES.find(x=>x.id===id);if(!g)return;
+  CART.add(g);
+  const btn=document.getElementById('add-'+id);
+  if(btn){btn.textContent='✓ Added!';btn.classList.add('added');setTimeout(()=>{btn.textContent='＋ Add to Cart';btn.classList.remove('added');},2200);}
+  showToast(`✓  "${g.name}" added to cart`,'ok');
+  const badge=document.getElementById('cartBadge');
+  badge.classList.remove('show');void badge.offsetWidth;badge.classList.add('show');
+}
+
+function handleWish(e,id){
+  e.stopPropagation();
+  const btn=e.currentTarget;
+  /* heartbeat animation */
+  btn.classList.remove('beat');
+  void btn.offsetWidth;
+  btn.classList.add('beat');
+  btn.addEventListener('animationend',()=>btn.classList.remove('beat'),{once:true});
+  if(wishlist.has(id)){
+    wishlist.delete(id);
+    btn.classList.remove('active');
+    showToast('Removed from wishlist','info');
+  } else {
+    wishlist.add(id);
+    btn.classList.add('active');
+    showToast('♡ Added to wishlist','ok');
+    triggerSparkle(btn);
+  }
+  localStorage.setItem('gn_wish',JSON.stringify([...wishlist]));
+  updateWishBadge();
+}
+
+function triggerSparkle(btn){
+  const cols=['#ff4d6a','#ff8c00','#ffd700','#ff69b4','#ff4d6a','#c084fc','#ff4d6a','#60d9fa'];
+  for(let i=0;i<8;i++){
+    const d=document.createElement('span');
+    d.className='wish-spark';
+    d.style.setProperty('--a',(i*45)+'deg');
+    d.style.background=cols[i];
+    btn.appendChild(d);
+    setTimeout(()=>d.remove(),700);
+  }
+}
+
+function updateWishBadge(){
+  const n=wishlist.size;
+  const b=document.getElementById('wishNavBadge');
+  if(!b)return;
+  b.textContent=n;
+  n>0?b.classList.add('show'):b.classList.remove('show');
+}
+
+/* ================================================================
+   CART SIDEBAR
+   ================================================================ */
+function openCart(){
+  document.getElementById('cartDimmer').classList.add('open');
+  document.getElementById('cartSide').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeCart(){
+  document.getElementById('cartDimmer').classList.remove('open');
+  document.getElementById('cartSide').classList.remove('open');
+  document.body.style.overflow='';
+}
+function goCheckout(){
+  if(!CART.items.length){showToast('Your cart is empty!','info');return;}
+  window.location.href='checkout.html';
+}
+
+/* ================================================================
+   TOAST
+   ================================================================ */
+let _tt=null;
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=type+' show';
+  clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ================================================================
+   NAV + KEYBOARD
+   ================================================================ */
+addEventListener('scroll',()=>document.getElementById('NAV').classList.toggle('lit',scrollY>60));
+document.getElementById('HBG').addEventListener('click',()=>{
+  const l=document.querySelector('.nav-links');if(!l)return;
+  const o=l.style.display==='flex';
+  Object.assign(l.style,{display:o?'':'flex',flexDirection:'column',position:'absolute',
+    top:'62px',right:'5vw',background:'rgba(2,6,9,.97)',border:'1px solid rgba(0,229,255,.15)',
+    borderRadius:'12px',padding:'.75rem',zIndex:'999'});
+  if(o)l.style.display='';
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();});
+
+/* ================================================================
+   INIT
+   ================================================================ */
+buildGrid();
+updateWishBadge();
+</script>
+</body>
+</html>

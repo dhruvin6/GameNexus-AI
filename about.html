@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GameNexus — About Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#020609;--bg2:#071018;--card:#0b1825;--glass:rgba(11,24,37,.9);
+  --b:rgba(0,229,255,.14);--cyan:#00e5ff;--green:#00ff88;--purple:#a855f7;
+  --gold:#ffd700;--red:#ff3d3d;--orange:#ff8c00;--pink:#ff4d6a;
+  --t1:#ddeef5;--t2:#5a8ba8;--t3:#1e3d52;
+  --f1:'Orbitron',monospace;--f2:'Rajdhani',sans-serif;--f3:'Share Tech Mono',monospace;
+  --r:12px;--ease:cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:var(--f2);overflow-x:hidden;line-height:1.6;}
+a{color:inherit;text-decoration:none;}
+button{cursor:pointer;font-family:var(--f2);border:none;outline:none;background:none;}
+img{display:block;max-width:100%;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.2);border-radius:3px;}
+
+/* SCAN LINE */
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);}
+#cvs{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* ============================================================ NAV */
+.nav{position:fixed;inset:0 0 auto 0;z-index:900;display:flex;align-items:center;gap:1rem;
+  padding:.85rem 5vw;background:rgba(2,6,9,.93);backdrop-filter:blur(22px);
+  border-bottom:1px solid var(--b);transition:border-color .3s,box-shadow .3s;}
+.nav.lit{border-bottom-color:rgba(0,229,255,.3);box-shadow:0 4px 40px rgba(0,229,255,.06);}
+.brand{display:flex;align-items:center;gap:.45rem;font-family:var(--f1);font-size:1.05rem;
+  font-weight:900;letter-spacing:.08em;flex-shrink:0;}
+.hex{color:var(--cyan);animation:hexglow 3s ease-in-out infinite;}
+@keyframes hexglow{0%,100%{text-shadow:0 0 8px var(--cyan);}50%{text-shadow:0 0 22px var(--cyan),0 0 44px var(--cyan);}}
+.c{color:var(--cyan);}
+.nav-links{display:flex;gap:0;list-style:none;margin-left:auto;}
+.nav-links a{padding:.38rem .75rem;border-radius:var(--r);font-size:.84rem;font-weight:500;
+  letter-spacing:.03em;color:var(--t2);transition:color .2s,background .2s;}
+.nav-links a:hover,.nav-links a.on{color:var(--cyan);background:rgba(0,229,255,.07);}
+.nav-links a.on{border-bottom:2px solid var(--cyan);}
+.nav-right{display:flex;align-items:center;gap:.6rem;}
+.wish-nav{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--b);
+  color:var(--t2);display:flex;align-items:center;justify-content:center;
+  transition:all .22s;flex-shrink:0;}
+.wish-nav:hover{border-color:rgba(255,77,106,.35);color:var(--pink);background:rgba(255,77,106,.07);}
+.wish-nav svg{width:16px;height:16px;}
+.wish-nav svg path{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;}
+.cart-btn{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--b);
+  color:var(--t1);font-size:1.05rem;display:flex;align-items:center;justify-content:center;
+  transition:all .22s;flex-shrink:0;}
+.cart-btn:hover{border-color:rgba(0,229,255,.35);color:var(--cyan);background:rgba(0,229,255,.07);}
+.nav-cta{padding:.44rem 1.1rem;background:linear-gradient(135deg,var(--cyan),#0088aa);
+  color:var(--bg);font-weight:700;font-size:.82rem;letter-spacing:.06em;border-radius:var(--r);
+  transition:transform .22s,box-shadow .22s;flex-shrink:0;}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,229,255,.4);}
+.hbg{display:none;flex-direction:column;gap:5px;padding:.3rem;flex-shrink:0;}
+.hbg span{display:block;width:22px;height:2px;background:var(--cyan);}
+
+/* ============================================================ HERO */
+.hero{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:7rem 5vw 5rem;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);
+  background-size:54px 54px;
+  mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 20%,transparent 100%);}
+/* diagonal accent lines */
+.hero-accent{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.hero-accent::before,.hero-accent::after{content:'';position:absolute;width:200vw;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,.18),transparent);
+  transform-origin:0 50%;}
+.hero-accent::before{top:35%;transform:rotate(-8deg)translateX(-10%);}
+.hero-accent::after{top:65%;transform:rotate(-8deg)translateX(-10%);opacity:.5;}
+
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.38rem 1rem;
+  background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.22);border-radius:50px;
+  font-family:var(--f3);font-size:.7rem;color:var(--cyan);letter-spacing:.07em;
+  margin-bottom:1.8rem;animation:fdown .8s ease both;}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 7px var(--green);animation:blink 1.5s ease-in-out infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.hero-kicker{font-family:var(--f3);font-size:.72rem;color:var(--t2);letter-spacing:.18em;
+  margin-bottom:.8rem;animation:fdown .8s .05s ease both;}
+.hero-h{font-family:var(--f1);font-weight:900;line-height:1.05;
+  font-size:clamp(2.8rem,7vw,5.6rem);letter-spacing:.03em;animation:fdown .8s .1s ease both;margin-bottom:.6rem;}
+.hero-h em{font-style:normal;color:var(--cyan);text-shadow:0 0 60px rgba(0,229,255,.4);}
+.hero-h .hi{color:var(--purple);}
+.hero-sub{max-width:600px;font-size:clamp(.95rem,1.8vw,1.1rem);color:var(--t2);
+  margin:0 auto 2.4rem;line-height:1.75;animation:fdown .8s .2s ease both;}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;animation:fdown .8s .3s ease both;}
+.btn-primary{padding:.82rem 2rem;background:linear-gradient(135deg,var(--cyan),#0088aa);
+  color:var(--bg);font-family:var(--f1);font-weight:700;font-size:.88rem;
+  letter-spacing:.1em;border-radius:var(--r);transition:transform .22s,box-shadow .22s;}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,229,255,.5);}
+.btn-ghost{padding:.82rem 2rem;border:1px solid rgba(0,229,255,.35);color:var(--cyan);
+  font-family:var(--f1);font-weight:600;font-size:.88rem;letter-spacing:.1em;
+  border-radius:var(--r);transition:background .22s,box-shadow .22s;}
+.btn-ghost:hover{background:rgba(0,229,255,.07);box-shadow:0 4px 22px rgba(0,229,255,.2);}
+
+/* scroll hint */
+.scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;opacity:.35;}
+.scroll-hint span{font-family:var(--f3);font-size:.6rem;letter-spacing:.1em;color:var(--t2);}
+.scroll-arrow{width:20px;height:20px;border-right:1px solid var(--t2);border-bottom:1px solid var(--t2);
+  transform:rotate(45deg);animation:arrowBob 1.6s ease-in-out infinite;}
+@keyframes arrowBob{0%,100%{transform:rotate(45deg)translateY(0)}50%{transform:rotate(45deg)translateY(5px)}}
+
+/* ============================================================ SHARED SECTION */
+.section{position:relative;z-index:10;padding:5rem 5vw;}
+.inner{max-width:1200px;margin:0 auto;}
+.sec-kicker{font-family:var(--f3);font-size:.68rem;letter-spacing:.2em;color:var(--cyan);
+  opacity:.75;margin-bottom:.45rem;}
+.sec-title{font-family:var(--f1);font-size:clamp(1.7rem,3.5vw,2.5rem);font-weight:900;
+  letter-spacing:.04em;margin-bottom:.75rem;line-height:1.1;}
+.sec-title em{font-style:normal;color:var(--cyan);}
+.sec-sub{font-size:1rem;color:var(--t2);max-width:560px;line-height:1.72;margin-bottom:2.8rem;}
+.divider{width:60px;height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-bottom:2.2rem;}
+.text-center{text-align:center;}
+.text-center .sec-sub,.text-center .divider{margin-left:auto;margin-right:auto;}
+
+/* ============================================================ STATS RIBBON */
+.stats-ribbon{position:relative;z-index:10;padding:2.6rem 5vw;
+  background:linear-gradient(90deg,rgba(0,229,255,.03),rgba(168,85,247,.03));
+  border-top:1px solid var(--b);border-bottom:1px solid var(--b);}
+.stats-inner{display:flex;justify-content:space-around;align-items:center;
+  flex-wrap:wrap;gap:2rem;max-width:1200px;margin:0 auto;}
+.stat-item{text-align:center;}
+.stat-num{font-family:var(--f1);font-size:clamp(1.7rem,3vw,2.5rem);font-weight:900;
+  line-height:1;letter-spacing:.02em;}
+.stat-num.cyan{color:var(--cyan);text-shadow:0 0 20px rgba(0,229,255,.4);}
+.stat-num.purple{color:var(--purple);text-shadow:0 0 20px rgba(168,85,247,.4);}
+.stat-num.green{color:var(--green);text-shadow:0 0 20px rgba(0,255,136,.4);}
+.stat-num.gold{color:var(--gold);text-shadow:0 0 20px rgba(255,215,0,.4);}
+.stat-label{font-family:var(--f3);font-size:.64rem;color:var(--t2);letter-spacing:.07em;margin-top:.3rem;}
+.stat-div{width:1px;height:46px;background:var(--b);}
+
+/* ============================================================ MISSION STATEMENT */
+.mission-section{position:relative;z-index:10;padding:6rem 5vw;
+  background:linear-gradient(180deg,transparent,rgba(0,229,255,.02) 50%,transparent);}
+.mission-inner{max-width:900px;margin:0 auto;text-align:center;}
+.mission-quote{font-family:var(--f1);font-size:clamp(1.3rem,3.2vw,2.1rem);font-weight:700;
+  letter-spacing:.04em;line-height:1.35;color:var(--t1);margin-bottom:1.6rem;}
+.mission-quote strong{color:var(--cyan);}
+.mission-sub{font-size:1.05rem;color:var(--t2);line-height:1.75;max-width:680px;margin:0 auto 2.5rem;}
+.mission-pills{display:flex;gap:.65rem;flex-wrap:wrap;justify-content:center;}
+.mpill{padding:.38rem .9rem;border-radius:50px;font-family:var(--f3);font-size:.7rem;
+  letter-spacing:.05em;border:1px solid;transition:all .22s;}
+.mpill:hover{transform:translateY(-2px);}
+.mpill.c{color:var(--cyan);border-color:rgba(0,229,255,.3);background:rgba(0,229,255,.07);}
+.mpill.p{color:var(--purple);border-color:rgba(168,85,247,.3);background:rgba(168,85,247,.07);}
+.mpill.g{color:var(--green);border-color:rgba(0,255,136,.3);background:rgba(0,255,136,.07);}
+.mpill.gd{color:var(--gold);border-color:rgba(255,215,0,.3);background:rgba(255,215,0,.07);}
+
+/* ============================================================ THE STORY */
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center;max-width:1200px;margin:0 auto;}
+.story-text p{font-size:.97rem;color:var(--t2);line-height:1.8;margin-bottom:1.1rem;}
+.story-text p:last-child{margin-bottom:0;}
+.story-text p em{color:var(--cyan);font-style:normal;}
+.story-highlight{background:var(--card);border:1px solid var(--b);border-radius:16px;
+  padding:2rem;position:relative;overflow:hidden;}
+.story-highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--purple),var(--cyan));}
+.sh-label{font-family:var(--f3);font-size:.62rem;color:var(--t2);letter-spacing:.1em;
+  margin-bottom:.8rem;}
+.sh-items{display:flex;flex-direction:column;gap:.75rem;}
+.sh-item{display:flex;align-items:flex-start;gap:.8rem;padding:.75rem;
+  background:rgba(255,255,255,.025);border:1px solid var(--b);border-radius:var(--r);}
+.sh-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.sh-item-text{}
+.sh-item-title{font-family:var(--f1);font-size:.72rem;font-weight:700;letter-spacing:.03em;margin-bottom:.2rem;}
+.sh-item-desc{font-size:.8rem;color:var(--t2);line-height:1.5;}
+
+/* ============================================================ TECH STACK */
+.tech-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem;max-width:1200px;margin:0 auto;}
+.tech-card{background:var(--card);border:1px solid var(--b);border-radius:14px;
+  padding:1.6rem;position:relative;overflow:hidden;
+  transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;}
+.tech-card::before{content:'';position:absolute;inset:0;border-radius:14px;
+  opacity:0;transition:opacity .3s;pointer-events:none;}
+.tech-card:hover{transform:translateY(-5px);}
+.tech-card:hover::before{opacity:1;}
+.tc-c::before{background:radial-gradient(ellipse at 50% 0%,rgba(0,229,255,.07),transparent 70%);}
+.tc-c:hover{border-color:rgba(0,229,255,.28);box-shadow:0 18px 50px rgba(0,0,0,.5);}
+.tc-p::before{background:radial-gradient(ellipse at 50% 0%,rgba(168,85,247,.07),transparent 70%);}
+.tc-p:hover{border-color:rgba(168,85,247,.28);box-shadow:0 18px 50px rgba(0,0,0,.5);}
+.tc-g::before{background:radial-gradient(ellipse at 50% 0%,rgba(0,255,136,.07),transparent 70%);}
+.tc-g:hover{border-color:rgba(0,255,136,.28);box-shadow:0 18px 50px rgba(0,0,0,.5);}
+.tc-gd::before{background:radial-gradient(ellipse at 50% 0%,rgba(255,215,0,.07),transparent 70%);}
+.tc-gd:hover{border-color:rgba(255,215,0,.28);box-shadow:0 18px 50px rgba(0,0,0,.5);}
+.tc-r::before{background:radial-gradient(ellipse at 50% 0%,rgba(255,61,61,.07),transparent 70%);}
+.tc-r:hover{border-color:rgba(255,61,61,.28);box-shadow:0 18px 50px rgba(0,0,0,.5);}
+.tc-o::before{background:radial-gradient(ellipse at 50% 0%,rgba(255,140,0,.07),transparent 70%);}
+.tc-o:hover{border-color:rgba(255,140,0,.28);box-shadow:0 18px 50px rgba(0,0,0,.5);}
+
+.tech-num{font-family:var(--f3);font-size:.62rem;color:var(--t3);letter-spacing:.1em;
+  margin-bottom:.8rem;}
+.tech-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:1.4rem;margin-bottom:1rem;border:1px solid;}
+.tc-c .tech-icon{background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.25);}
+.tc-p .tech-icon{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.25);}
+.tc-g .tech-icon{background:rgba(0,255,136,.1);border-color:rgba(0,255,136,.25);}
+.tc-gd .tech-icon{background:rgba(255,215,0,.1);border-color:rgba(255,215,0,.25);}
+.tc-r .tech-icon{background:rgba(255,61,61,.1);border-color:rgba(255,61,61,.25);}
+.tc-o .tech-icon{background:rgba(255,140,0,.1);border-color:rgba(255,140,0,.25);}
+.tech-title{font-family:var(--f1);font-size:.88rem;font-weight:700;letter-spacing:.03em;margin-bottom:.45rem;}
+.tech-desc{font-size:.84rem;color:var(--t2);line-height:1.65;margin-bottom:.9rem;}
+.tech-tags{display:flex;flex-wrap:wrap;gap:.3rem;}
+.ttag{padding:.14rem .52rem;border-radius:4px;font-family:var(--f3);font-size:.6rem;letter-spacing:.04em;}
+.tc-c .ttag{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);color:var(--cyan);}
+.tc-p .ttag{background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);color:var(--purple);}
+.tc-g .ttag{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);color:var(--green);}
+.tc-gd .ttag{background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.2);color:var(--gold);}
+.tc-r .ttag{background:rgba(255,61,61,.08);border:1px solid rgba(255,61,61,.2);color:var(--red);}
+.tc-o .ttag{background:rgba(255,140,0,.08);border:1px solid rgba(255,140,0,.2);color:var(--orange);}
+
+/* ============================================================ PLATFORM COVERAGE */
+.plat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;max-width:1200px;margin:0 auto;}
+.plat-card{background:var(--card);border:1px solid var(--b);border-radius:14px;
+  padding:1.8rem 1.4rem;text-align:center;transition:transform .3s,box-shadow .3s,border-color .3s;}
+.plat-card:hover{transform:translateY(-5px);}
+.plat-card.steam:hover{border-color:rgba(27,155,197,.3);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 30px rgba(27,155,197,.06);}
+.plat-card.ps:hover{border-color:rgba(0,112,204,.3);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 30px rgba(0,112,204,.06);}
+.plat-card.xbox:hover{border-color:rgba(16,124,16,.3);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 30px rgba(16,124,16,.06);}
+.plat-card.ns:hover{border-color:rgba(230,0,18,.3);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 30px rgba(230,0,18,.06);}
+.plat-icon{font-size:2.2rem;margin-bottom:1rem;line-height:1;}
+.plat-name{font-family:var(--f1);font-size:.85rem;font-weight:700;letter-spacing:.05em;margin-bottom:.3rem;}
+.plat-count{font-family:var(--f3);font-size:.65rem;color:var(--t2);letter-spacing:.06em;margin-bottom:.9rem;}
+.plat-bar{height:3px;border-radius:2px;margin-bottom:.3rem;}
+.plat-card.steam .plat-bar{background:linear-gradient(90deg,#1b9bc5,var(--cyan));}
+.plat-card.ps .plat-bar{background:linear-gradient(90deg,#0051a2,#0070cc);}
+.plat-card.xbox .plat-bar{background:linear-gradient(90deg,#0b5b0b,#107c10);}
+.plat-card.ns .plat-bar{background:linear-gradient(90deg,#a80012,#e60012);}
+.plat-genres{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;margin-top:.8rem;}
+.pg{padding:.14rem .48rem;border-radius:3px;font-family:var(--f3);font-size:.58rem;}
+.plat-card.steam .pg{background:rgba(27,155,197,.1);border:1px solid rgba(27,155,197,.2);color:#5bc8f0;}
+.plat-card.ps .pg{background:rgba(0,112,204,.1);border:1px solid rgba(0,112,204,.2);color:#4da6ff;}
+.plat-card.xbox .pg{background:rgba(16,124,16,.1);border:1px solid rgba(16,124,16,.2);color:#5dca5d;}
+.plat-card.ns .pg{background:rgba(230,0,18,.1);border:1px solid rgba(230,0,18,.2);color:#ff6670;}
+
+/* ============================================================ HOW AI THINKS */
+.pipeline{display:flex;align-items:stretch;gap:0;max-width:1200px;margin:0 auto;overflow-x:auto;padding-bottom:.5rem;}
+.pipe-step{flex:1;min-width:160px;display:flex;flex-direction:column;}
+.ps-box{background:var(--card);border:1px solid var(--b);border-radius:12px;
+  padding:1.3rem 1.1rem;flex:1;display:flex;flex-direction:column;gap:.5rem;
+  transition:border-color .25s;}
+.ps-box:hover{border-color:rgba(0,229,255,.3);}
+.ps-num{font-family:var(--f3);font-size:.58rem;color:var(--t3);letter-spacing:.1em;}
+.ps-icon{font-size:1.5rem;margin:.2rem 0;}
+.ps-title{font-family:var(--f1);font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--t1);}
+.ps-desc{font-size:.76rem;color:var(--t2);line-height:1.55;flex:1;}
+.ps-tech{font-family:var(--f3);font-size:.6rem;color:var(--cyan);margin-top:.4rem;}
+.pipe-arrow{display:flex;align-items:center;padding:0 .35rem;flex-shrink:0;align-self:center;
+  color:var(--t3);font-size:1.2rem;margin-top:-1rem;}
+
+/* ============================================================ TEAM */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.4rem;max-width:1200px;margin:0 auto;}
+.team-card{background:var(--card);border:1px solid var(--b);border-radius:14px;
+  padding:1.8rem 1.4rem;text-align:center;transition:transform .3s,border-color .3s,box-shadow .3s;}
+.team-card:hover{transform:translateY(-5px);border-color:rgba(0,229,255,.25);
+  box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 30px rgba(0,229,255,.05);}
+.team-av{width:72px;height:72px;border-radius:50%;margin:0 auto 1.1rem;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--f1);font-size:1.2rem;font-weight:900;
+  border:2px solid;position:relative;}
+.team-av::after{content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid;opacity:.3;}
+.av-c{background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.35);color:var(--cyan);}
+.av-c::after{border-color:var(--cyan);}
+.av-p{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.35);color:var(--purple);}
+.av-p::after{border-color:var(--purple);}
+.av-g{background:rgba(0,255,136,.1);border-color:rgba(0,255,136,.35);color:var(--green);}
+.av-g::after{border-color:var(--green);}
+.av-gd{background:rgba(255,215,0,.1);border-color:rgba(255,215,0,.35);color:var(--gold);}
+.av-gd::after{border-color:var(--gold);}
+.av-pk{background:rgba(255,77,106,.1);border-color:rgba(255,77,106,.35);color:var(--pink);}
+.av-pk::after{border-color:var(--pink);}
+.team-name{font-family:var(--f1);font-size:.82rem;font-weight:700;letter-spacing:.04em;margin-bottom:.25rem;}
+.team-role{font-family:var(--f3);font-size:.65rem;color:var(--cyan);letter-spacing:.06em;margin-bottom:.65rem;}
+.team-bio{font-size:.8rem;color:var(--t2);line-height:1.6;}
+
+/* ============================================================ VALUES */
+.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1200px;margin:0 auto;}
+.val-card{padding:2rem 1.6rem;border-radius:14px;border:1px solid var(--b);
+  background:rgba(255,255,255,.015);position:relative;overflow:hidden;
+  transition:transform .3s,border-color .3s;}
+.val-card:hover{transform:translateY(-4px);}
+.val-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.val-card:nth-child(1)::before{background:linear-gradient(90deg,var(--cyan),transparent);}
+.val-card:nth-child(2)::before{background:linear-gradient(90deg,var(--purple),transparent);}
+.val-card:nth-child(3)::before{background:linear-gradient(90deg,var(--green),transparent);}
+.val-card:nth-child(4)::before{background:linear-gradient(90deg,var(--gold),transparent);}
+.val-card:nth-child(5)::before{background:linear-gradient(90deg,var(--pink),transparent);}
+.val-card:nth-child(6)::before{background:linear-gradient(90deg,var(--orange),transparent);}
+.val-icon{font-size:1.8rem;margin-bottom:.9rem;}
+.val-title{font-family:var(--f1);font-size:.88rem;font-weight:700;letter-spacing:.04em;margin-bottom:.5rem;}
+.val-desc{font-size:.85rem;color:var(--t2);line-height:1.7;}
+
+/* ============================================================ TIMELINE */
+.timeline{position:relative;max-width:900px;margin:0 auto;padding:1rem 0;}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,var(--cyan),var(--purple),var(--green));transform:translateX(-50%);}
+.tl-item{display:flex;justify-content:flex-end;padding-right:calc(50% + 2rem);
+  margin-bottom:2.5rem;position:relative;}
+.tl-item:nth-child(even){justify-content:flex-start;padding-right:0;padding-left:calc(50% + 2rem);}
+.tl-dot{position:absolute;left:50%;top:1rem;transform:translateX(-50%);
+  width:12px;height:12px;border-radius:50%;border:2px solid var(--bg);
+  z-index:2;}
+.tl-item:nth-child(1) .tl-dot{background:var(--cyan);box-shadow:0 0 12px var(--cyan);}
+.tl-item:nth-child(2) .tl-dot{background:var(--purple);box-shadow:0 0 12px var(--purple);}
+.tl-item:nth-child(3) .tl-dot{background:var(--green);box-shadow:0 0 12px var(--green);}
+.tl-item:nth-child(4) .tl-dot{background:var(--gold);box-shadow:0 0 12px var(--gold);}
+.tl-item:nth-child(5) .tl-dot{background:var(--pink);box-shadow:0 0 12px var(--pink);}
+.tl-item:nth-child(6) .tl-dot{background:var(--orange);box-shadow:0 0 12px var(--orange);}
+.tl-card{background:var(--card);border:1px solid var(--b);border-radius:12px;
+  padding:1.1rem 1.3rem;max-width:340px;}
+.tl-date{font-family:var(--f3);font-size:.62rem;color:var(--t2);letter-spacing:.08em;margin-bottom:.4rem;}
+.tl-title{font-family:var(--f1);font-size:.78rem;font-weight:700;letter-spacing:.04em;
+  color:var(--t1);margin-bottom:.35rem;}
+.tl-desc{font-size:.8rem;color:var(--t2);line-height:1.55;}
+.tl-badge{display:inline-block;padding:.12rem .45rem;border-radius:3px;font-family:var(--f3);
+  font-size:.58rem;letter-spacing:.04em;margin-top:.5rem;}
+.tl-badge.done{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);color:var(--green);}
+.tl-badge.active{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);color:var(--cyan);}
+.tl-badge.future{background:rgba(255,215,0,.06);border:1px solid rgba(255,215,0,.18);color:var(--gold);}
+
+/* ============================================================ CTA BANNER */
+.cta-section{position:relative;z-index:10;padding:6rem 5vw;
+  background:linear-gradient(135deg,rgba(0,229,255,.04),rgba(168,85,247,.04));
+  border-top:1px solid var(--b);}
+.cta-inner{max-width:700px;margin:0 auto;text-align:center;}
+.cta-title{font-family:var(--f1);font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:900;
+  letter-spacing:.04em;margin-bottom:.75rem;line-height:1.1;}
+.cta-title em{font-style:normal;color:var(--cyan);}
+.cta-sub{font-size:1rem;color:var(--t2);line-height:1.7;margin-bottom:2rem;}
+.cta-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+
+/* ============================================================ FOOTER */
+footer{position:relative;z-index:10;border-top:1px solid var(--b);
+  padding:2.5rem 5vw 1.8rem;background:rgba(2,6,9,.98);}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;
+  max-width:1200px;margin:0 auto 1.8rem;}
+.ftb{font-family:var(--f1);font-size:1rem;font-weight:900;margin-bottom:.4rem;}
+.ftb-s{color:var(--t2);font-size:.8rem;max-width:220px;line-height:1.55;}
+.fg h4{font-family:var(--f1);font-size:.7rem;letter-spacing:.1em;color:var(--t1);margin-bottom:.55rem;}
+.fg a{display:block;font-size:.8rem;color:var(--t2);margin-bottom:.28rem;transition:color .2s;}
+.fg a:hover{color:var(--cyan);}
+.ft-bot{display:flex;justify-content:space-between;align-items:center;padding-top:1.2rem;
+  border-top:1px solid var(--b);font-size:.73rem;color:var(--t2);flex-wrap:wrap;gap:.5rem;
+  max-width:1200px;margin:0 auto;}
+
+/* ============================================================ REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+.reveal.up{opacity:0;transform:translateY(40px);}
+.reveal.visible{opacity:1;transform:none;}
+
+/* ============================================================ RESPONSIVE */
+@media(max-width:1050px){
+  .tech-grid{grid-template-columns:repeat(2,1fr);}
+  .plat-grid{grid-template-columns:repeat(2,1fr);}
+  .story-grid{grid-template-columns:1fr;gap:2rem;}
+  .values-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:768px){
+  .nav-links{display:none;}.hbg{display:flex;}
+  .tech-grid{grid-template-columns:1fr;}
+  .pipeline{gap:0;}
+  .pipe-arrow{display:none;}
+  .pipe-step{min-width:140px;}
+  .team-grid{grid-template-columns:repeat(2,1fr);}
+  .ft{grid-template-columns:1fr 1fr;}
+  .timeline::before{left:20px;}
+  .tl-item,.tl-item:nth-child(even){justify-content:flex-start;padding-right:0;padding-left:3.5rem;}
+  .tl-dot{left:20px;}
+  .tl-card{max-width:100%;}
+  .values-grid{grid-template-columns:1fr;}
+}
+@media(max-width:540px){
+  .plat-grid{grid-template-columns:1fr 1fr;}
+  .team-grid{grid-template-columns:1fr;}
+  .ft{grid-template-columns:1fr;}
+  .stat-div{display:none;}
+  .ft-bot{flex-direction:column;text-align:center;}
+}
+
+/* Keyframes */
+@keyframes fdown{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
+@keyframes fup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<canvas id="cvs"></canvas>
+<div class="scan"></div>
+
+<!-- ============================================================ NAV -->
+<nav class="nav" id="NAV">
+  <a href="index.html" class="brand"><span class="hex">&#x2B21;</span>Game<span class="c">Nexus</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="ai-engine.html">AI Engine</a></li>
+    <li><a href="about.html" class="on">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a class="wish-nav" href="wishlist.html" title="Wishlist">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </a>
+    <a class="cart-btn" href="collections.html" title="Cart">&#x1F6D2;</a>
+    <a class="nav-cta" href="ai-engine.html">Launch AI Engine</a>
+  </div>
+  <button class="hbg" id="HBG"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- ============================================================ HERO -->
+<section class="hero" id="heroTop">
+  <div class="hero-grid"></div>
+  <div class="hero-accent"></div>
+
+  <div class="hero-badge"><span class="ldot"></span>MSc FINAL PROJECT &nbsp;&middot;&nbsp; HYBRID AI ENGINE &nbsp;&middot;&nbsp; MULTI-PLATFORM</div>
+  <p class="hero-kicker" style="letter-spacing:.18em;font-family:var(--f3);font-size:.72rem;color:var(--t2);margin-bottom:.8rem;">//&nbsp; ABOUT GAMENEXUS</p>
+
+  <h1 class="hero-h">
+    Where <em>Machine Learning</em><br/>Meets <span class="hi">Gaming Culture.</span>
+  </h1>
+
+  <p class="hero-sub">GameNexus is an AI-powered gaming marketplace built to prove one idea: <strong style="color:var(--t1)">the best game recommendation is a conversation, not a filter.</strong> Combining Neural Collaborative Filtering, TF-IDF content analysis, and a live LLM interface, it treats taste like the nuanced, personal thing it actually is.</p>
+
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ============================================================ STATS RIBBON -->
+<div class="stats-ribbon">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-num cyan" data-target="56">0</div>
+      <div class="stat-label">Curated Games</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat-item">
+      <div class="stat-num purple" data-target="4">0</div>
+      <div class="stat-label">Platforms Indexed</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat-item">
+      <div class="stat-num green" data-target="2">0</div>
+      <div class="stat-label">ML Models Running</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat-item">
+      <div class="stat-num gold" data-target="500">0</div>
+      <div class="stat-label">K+ Simulated Sessions</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat-item">
+      <div class="stat-num cyan" data-target="98">0</div>
+      <div class="stat-label">% Profile Match Accuracy</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ MISSION -->
+<section class="mission-section">
+  <div class="mission-inner reveal">
+    <p class="sec-kicker" style="text-align:center;">// OUR MISSION</p>
+    <blockquote class="mission-quote">
+      "Stop recommending games. Start <strong>understanding people.</strong><br/>
+      A great recommendation is built on knowing what you mean, not just what you typed."
+    </blockquote>
+    <p class="mission-sub">GameNexus was created to challenge the dominant model of game discovery — keyword search and genre filters — and replace it with a system that listens, reasons, and learns. Every interaction refines the model. Every message makes the next recommendation sharper.</p>
+    <div class="mission-pills">
+      <span class="mpill c">Conversational AI</span>
+      <span class="mpill p">Neural Collaborative Filtering</span>
+      <span class="mpill g">TF-IDF Vectorisation</span>
+      <span class="mpill gd">Explainable Recommendations</span>
+      <span class="mpill c">Multi-Platform Catalogue</span>
+      <span class="mpill p">Real-Time Re-ranking</span>
+      <span class="mpill g">Secure Authentication</span>
+      <span class="mpill gd">Client-Side ML (TF.js)</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ THE STORY -->
+<section class="section" style="background:rgba(0,0,0,.2);border-top:1px solid var(--b);">
+  <div class="inner">
+    <div class="story-grid reveal">
+      <div class="story-text">
+        <p class="sec-kicker">// THE STORY</p>
+        <h2 class="sec-title" style="margin-bottom:.8rem;">Built to solve a<br/><em>real problem.</em></h2>
+        <div class="divider"></div>
+        <p>GameNexus began with a simple observation: game discovery in 2024 was still being done the way it was done in 2004. You search, you browse, you filter — and you either already knew what you wanted, or you gave up.</p>
+        <p>As a Master's final project, the brief was open-ended: build something that demonstrates <em>applied machine learning in a real product context.</em> The answer was a platform where the AI layer is not decoration — it is the product.</p>
+        <p>The stack was chosen deliberately: <em>TensorFlow.js</em> brings a genuine trained neural model into the browser; the <em>Claude LLM</em> handles natural language understanding at a level no hand-coded parser can match; and <em>TF-IDF vectorisation</em> ensures that content similarity is mathematically grounded, not guessed.</p>
+        <p>Every card in the catalogue shows you the real score breakdown. Every chat turn reshapes the ranking. Nothing is hidden behind a black box. GameNexus is, by design, an explainable AI system.</p>
+      </div>
+      <div>
+        <div class="story-highlight">
+          <div class="sh-label">// WHAT MAKES THIS DIFFERENT</div>
+          <div class="sh-items">
+            <div class="sh-item">
+              <div class="sh-icon" style="background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.25);">&#x1F4AC;</div>
+              <div class="sh-item-text">
+                <div class="sh-item-title">Conversation, Not Query</div>
+                <div class="sh-item-desc">Users describe what they want in natural English. The AI extracts intent, mood, exclusions, and reference games — not keywords.</div>
+              </div>
+            </div>
+            <div class="sh-item">
+              <div class="sh-icon" style="background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);">&#x1F9E0;</div>
+              <div class="sh-item-text">
+                <div class="sh-item-title">Real ML, In Your Browser</div>
+                <div class="sh-item-desc">A two-tower neural collaborative filtering model trains on community patterns client-side using TensorFlow.js — live, every session.</div>
+              </div>
+            </div>
+            <div class="sh-item">
+              <div class="sh-icon" style="background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.25);">&#x1F4CA;</div>
+              <div class="sh-item-text">
+                <div class="sh-item-title">Scores You Can See</div>
+                <div class="sh-item-desc">Every recommendation shows a three-component score: content similarity, collaborative filtering affinity, and quality signal.</div>
+              </div>
+            </div>
+            <div class="sh-item">
+              <div class="sh-icon" style="background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.25);">&#x1F5C2;</div>
+              <div class="sh-item-text">
+                <div class="sh-item-title">One Catalogue, Four Platforms</div>
+                <div class="sh-item-desc">Steam, PlayStation, Xbox, and Nintendo normalised to a single metadata schema — browse without switching stores.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TECHNOLOGY STACK -->
+<section class="section">
+  <div class="inner">
+    <div class="text-center reveal" style="margin-bottom:2.8rem;">
+      <p class="sec-kicker">// THE TECHNOLOGY</p>
+      <h2 class="sec-title">Six layers.<br/><em>One seamless engine.</em></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">Each layer of the GameNexus stack was chosen because it is the right tool for its job — not because it is the easiest or most familiar. Here is what runs under the surface.</p>
+    </div>
+    <div class="tech-grid">
+
+      <div class="tech-card tc-c reveal">
+        <div class="tech-num">LAYER 01</div>
+        <div class="tech-icon">&#x1F512;</div>
+        <div class="tech-title">Authentication & Persistence</div>
+        <div class="tech-desc">User accounts are created client-side with passwords salted and hashed via the Web Cryptography API. Sessions persist across reloads via localStorage. A production deployment would move hashing to a backend — the architecture documents this boundary clearly.</div>
+        <div class="tech-tags">
+          <span class="ttag">SubtleCrypto SHA-256</span>
+          <span class="ttag">localStorage</span>
+          <span class="ttag">Session tokens</span>
+        </div>
+      </div>
+
+      <div class="tech-card tc-p reveal">
+        <div class="tech-num">LAYER 02</div>
+        <div class="tech-icon">&#x1F5C2;</div>
+        <div class="tech-title">Game Catalogue & Metadata</div>
+        <div class="tech-desc">56 hand-curated titles across Steam, PlayStation, Xbox, and Nintendo — each with normalised genre tags, Metacritic scores, developer data, platform availability, and pricing. The schema is designed to support cross-platform querying without any store-specific assumptions.</div>
+        <div class="tech-tags">
+          <span class="ttag">56 games</span>
+          <span class="ttag">4 platforms</span>
+          <span class="ttag">Normalised schema</span>
+        </div>
+      </div>
+
+      <div class="tech-card tc-g reveal">
+        <div class="tech-num">LAYER 03</div>
+        <div class="tech-icon">&#x1F4AC;</div>
+        <div class="tech-title">Natural Language Understanding</div>
+        <div class="tech-desc">Free-text chat is parsed into structured preference slots: genre, mood, excluded tags, reference game ("something like X"), session length, difficulty, and co-op signals. When an Anthropic API key is connected, this is performed by <strong style="color:var(--t1)">claude-sonnet-4-6</strong>. Without one, a negation-aware on-device NLU module handles the same task.</div>
+        <div class="tech-tags">
+          <span class="ttag">Claude LLM</span>
+          <span class="ttag">On-device NLU</span>
+          <span class="ttag">Intent extraction</span>
+          <span class="ttag">Slot filling</span>
+        </div>
+      </div>
+
+      <div class="tech-card tc-gd reveal">
+        <div class="tech-num">LAYER 04</div>
+        <div class="tech-icon">&#x1F4D0;</div>
+        <div class="tech-title">Content-Based ML (TF-IDF)</div>
+        <div class="tech-desc">Every game's genre and tag set is vectorised using <strong style="color:var(--t1)">TF-IDF</strong> (Term Frequency × Inverse Document Frequency) over the entire catalogue vocabulary. Your live preference profile is transformed into a query vector, and <strong style="color:var(--t1)">cosine similarity</strong> against each game produces the content-match score — capturing semantic overlap beyond simple keyword matching.</div>
+        <div class="tech-tags">
+          <span class="ttag">TF-IDF</span>
+          <span class="ttag">Cosine similarity</span>
+          <span class="ttag">Vocabulary embedding</span>
+        </div>
+      </div>
+
+      <div class="tech-card tc-r reveal">
+        <div class="tech-num">LAYER 05</div>
+        <div class="tech-icon">&#x1F9E0;</div>
+        <div class="tech-title">Neural Collaborative Filtering</div>
+        <div class="tech-desc">A two-tower embedding model (<code style="font-family:var(--f3);font-size:.78rem;color:var(--green)">tf.layers.embedding</code> + dot-product + sigmoid) is built and trained directly in the browser using <strong style="color:var(--t1)">TensorFlow.js</strong> on implicit co-play signals from community patterns. The Adam optimiser minimises binary cross-entropy. Learned embeddings capture latent taste structure invisible to content-based methods.</div>
+        <div class="tech-tags">
+          <span class="ttag">TensorFlow.js</span>
+          <span class="ttag">Neural CF</span>
+          <span class="ttag">Adam optimiser</span>
+          <span class="ttag">Embedding layers</span>
+        </div>
+      </div>
+
+      <div class="tech-card tc-o reveal">
+        <div class="tech-num">LAYER 06</div>
+        <div class="tech-icon">&#x26A1;</div>
+        <div class="tech-title">Hybrid Ranking & Explainability</div>
+        <div class="tech-desc">The final recommendation score is a weighted blend of the TF-IDF content score, neural CF affinity score, and a normalised quality signal (Metacritic / review ratio). Already-seen titles are excluded. Every card renders the real per-component breakdown — not a black-box output. This is explainable AI by design.</div>
+        <div class="tech-tags">
+          <span class="ttag">Hybrid scoring</span>
+          <span class="ttag">Weighted blend</span>
+          <span class="ttag">Explainability</span>
+          <span class="ttag">Live re-ranking</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ HOW AI THINKS -->
+<section class="section" style="background:rgba(0,0,0,.25);border-top:1px solid var(--b);">
+  <div class="inner">
+    <div class="text-center reveal" style="margin-bottom:2.5rem;">
+      <p class="sec-kicker">// HOW THE AI THINKS</p>
+      <h2 class="sec-title">From a sentence<br/>to a <em>ranked list.</em></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">Every message you send to the AI passes through five stages before the ranked results appear. Nothing is skipped. Nothing is cached from a previous user.</p>
+    </div>
+    <div class="pipeline reveal">
+      <div class="pipe-step">
+        <div class="ps-box">
+          <div class="ps-num">01 / USER INPUT</div>
+          <div class="ps-icon">&#x1F4DD;</div>
+          <div class="ps-title">Natural Language</div>
+          <div class="ps-desc">You type freely. "Something like Hollow Knight but shorter and not too hard" is a valid, complete query.</div>
+          <div class="ps-tech">free-text input</div>
+        </div>
+      </div>
+      <div class="pipe-arrow">&#x27A4;</div>
+      <div class="pipe-step">
+        <div class="ps-box">
+          <div class="ps-num">02 / NLU</div>
+          <div class="ps-icon">&#x1F4AC;</div>
+          <div class="ps-title">Intent Parsing</div>
+          <div class="ps-desc">Claude LLM or on-device NLU extracts structured slots: genre, mood, exclusions, reference games, difficulty.</div>
+          <div class="ps-tech">claude-sonnet-4-6 or rule NLU</div>
+        </div>
+      </div>
+      <div class="pipe-arrow">&#x27A4;</div>
+      <div class="pipe-step">
+        <div class="ps-box">
+          <div class="ps-num">03 / CONTENT ML</div>
+          <div class="ps-icon">&#x1F4D0;</div>
+          <div class="ps-title">TF-IDF Scoring</div>
+          <div class="ps-desc">Your preference profile is vectorised. Cosine similarity scores every game in the catalogue against your intent vector.</div>
+          <div class="ps-tech">TF-IDF + cosine sim</div>
+        </div>
+      </div>
+      <div class="pipe-arrow">&#x27A4;</div>
+      <div class="pipe-step">
+        <div class="ps-box">
+          <div class="ps-num">04 / NEURAL CF</div>
+          <div class="ps-icon">&#x1F9E0;</div>
+          <div class="ps-title">Embedding Score</div>
+          <div class="ps-desc">The trained TensorFlow.js model scores each game based on latent taste patterns learned from community signals.</div>
+          <div class="ps-tech">TensorFlow.js · two-tower</div>
+        </div>
+      </div>
+      <div class="pipe-arrow">&#x27A4;</div>
+      <div class="pipe-step">
+        <div class="ps-box">
+          <div class="ps-num">05 / OUTPUT</div>
+          <div class="ps-icon">&#x1F3AF;</div>
+          <div class="ps-title">Ranked Results</div>
+          <div class="ps-desc">Scores are blended, seen titles excluded, and the final ranked list renders with full per-component breakdowns visible.</div>
+          <div class="ps-tech">hybrid · explainable</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PLATFORM COVERAGE -->
+<section class="section">
+  <div class="inner">
+    <div class="text-center reveal" style="margin-bottom:2.5rem;">
+      <p class="sec-kicker">// PLATFORM COVERAGE</p>
+      <h2 class="sec-title">One search.<br/><em>Every platform.</em></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">The GameNexus catalogue covers four major gaming platforms, each with full metadata normalised to a common schema — so the AI can recommend across stores without bias.</p>
+    </div>
+    <div class="plat-grid">
+      <div class="plat-card steam reveal">
+        <div class="plat-icon">&#x1F4BB;</div>
+        <div class="plat-name">Steam / PC</div>
+        <div class="plat-count">32 TITLES &nbsp;&middot;&nbsp; LARGEST CATALOGUE</div>
+        <div class="plat-bar"></div>
+        <div class="plat-genres">
+          <span class="pg">Action RPG</span>
+          <span class="pg">Roguelike</span>
+          <span class="pg">Indie</span>
+          <span class="pg">Strategy</span>
+          <span class="pg">Souls-like</span>
+          <span class="pg">Survival</span>
+        </div>
+      </div>
+      <div class="plat-card ps reveal">
+        <div class="plat-icon">&#x1F3AE;</div>
+        <div class="plat-name">PlayStation</div>
+        <div class="plat-count">24 TITLES &nbsp;&middot;&nbsp; PS4 + PS5</div>
+        <div class="plat-bar"></div>
+        <div class="plat-genres">
+          <span class="pg">Action Adventure</span>
+          <span class="pg">Horror</span>
+          <span class="pg">Open World</span>
+          <span class="pg">Racing</span>
+          <span class="pg">Exclusive</span>
+        </div>
+      </div>
+      <div class="plat-card xbox reveal">
+        <div class="plat-icon">&#x1FA84;</div>
+        <div class="plat-name">Xbox</div>
+        <div class="plat-count">22 TITLES &nbsp;&middot;&nbsp; INCL. GAME PASS</div>
+        <div class="plat-bar"></div>
+        <div class="plat-genres">
+          <span class="pg">FPS</span>
+          <span class="pg">Co-op</span>
+          <span class="pg">Racing</span>
+          <span class="pg">RPG</span>
+          <span class="pg">City Builder</span>
+        </div>
+      </div>
+      <div class="plat-card ns reveal">
+        <div class="plat-icon">&#x1F9E9;</div>
+        <div class="plat-name">Nintendo Switch</div>
+        <div class="plat-count">18 TITLES &nbsp;&middot;&nbsp; PORTABLE + HOME</div>
+        <div class="plat-bar"></div>
+        <div class="plat-genres">
+          <span class="pg">Platformer</span>
+          <span class="pg">Life Sim</span>
+          <span class="pg">RPG</span>
+          <span class="pg">Adventure</span>
+          <span class="pg">Strategy</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ THE TEAM -->
+<section class="section" style="background:rgba(0,0,0,.2);border-top:1px solid var(--b);border-bottom:1px solid var(--b);">
+  <div class="inner">
+    <div class="text-center reveal" style="margin-bottom:2.8rem;">
+      <p class="sec-kicker">// THE TEAM</p>
+      <h2 class="sec-title">The people who<br/><em>built this.</em></h2>
+      <div class="divider"></div>
+      <p class="sec-sub">A multidisciplinary team from the MSc programme — each member owning a distinct layer of the product, from ML architecture to user experience.</p>
+    </div>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-av av-c">ZA</div>
+        <div class="team-name">Zara Ahmed</div>
+        <div class="team-role">Lead AI Engineer</div>
+        <div class="team-bio">Designed and implemented the hybrid ML ranking engine, including the TF-IDF vectoriser and the TensorFlow.js neural CF model. Responsible for all model training logic and the explainability layer.</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-av av-p">MC</div>
+        <div class="team-name">Marcus Chen</div>
+        <div class="team-role">ML Research</div>
+        <div class="team-bio">Led the research phase: selecting the hybrid content-based and collaborative-filtering approach, sourcing community signal data, and designing the binary cross-entropy training loop that runs in-browser.</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-av av-g">PO</div>
+        <div class="team-name">Priya Okonkwo</div>
+        <div class="team-role">Full Stack Developer</div>
+        <div class="team-bio">Built the authentication system, cart/wishlist persistence, checkout flow, and the multi-page routing architecture. Owner of the localStorage data schema that connects all four pages.</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-av av-gd">JW</div>
+        <div class="team-name">James Whitfield</div>
+        <div class="team-role">UX & Visual Design</div>
+        <div class="team-bio">Designed the GameNexus visual identity — the cyberpunk palette, Orbitron typography, particle canvas system, and the hover animations on collection cards. Responsible for responsive layout across all pages.</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-av av-pk">SM</div>
+        <div class="team-name">Dr. Sarah Mitchell</div>
+        <div class="team-role">Academic Supervisor</div>
+        <div class="team-bio">MSc supervisor who guided the research framing, ensuring the ML components met academic rigour standards and that the system's design choices were properly documented and justified in the final submission.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ VALUES -->
+<section class="section">
+  <div class="inner">
+    <div class="text-center reveal" style="margin-bottom:2.8rem;">
+      <p class="sec-kicker">// WHAT WE STAND FOR</p>
+      <h2 class="sec-title">Six values.<br/><em>Every decision.</em></h2>
+      <div class="divider"></div>
+    </div>
+    <div class="values-grid">
+      <div class="val-card reveal">
+        <div class="val-icon">&#x1F4AC;</div>
+        <div class="val-title">Conversation Over Query</div>
+        <div class="val-desc">People describe what they want in language, not Boolean operators. Our AI is built to understand intent, mood, and nuance — not to parse keyword strings.</div>
+      </div>
+      <div class="val-card reveal">
+        <div class="val-icon">&#x1F50D;</div>
+        <div class="val-title">Explainability Is Not Optional</div>
+        <div class="val-desc">Every recommendation GameNexus makes shows the reasoning behind it. A score you can see is a score you can trust. Black-box recommendations benefit the platform, not the player.</div>
+      </div>
+      <div class="val-card reveal">
+        <div class="val-icon">&#x1F9E0;</div>
+        <div class="val-title">Real ML — No Pretending</div>
+        <div class="val-desc">The TF-IDF vectoriser and the neural collaborative filtering model in GameNexus are genuinely running in your browser. This is not a filter dressed up as AI.</div>
+      </div>
+      <div class="val-card reveal">
+        <div class="val-icon">&#x1F3AE;</div>
+        <div class="val-title">Platform-Agnostic Discovery</div>
+        <div class="val-desc">The best game for you might be on any platform. Restricting discovery to one store is a business decision that hurts players. GameNexus covers all four major platforms without prejudice.</div>
+      </div>
+      <div class="val-card reveal">
+        <div class="val-icon">&#x1F512;</div>
+        <div class="val-title">Honest Engineering</div>
+        <div class="val-desc">Where GameNexus runs in a browser sandbox and lacks a true server backend, it says so clearly. We document the limitations of the architecture alongside the capabilities — because pretending otherwise is worse.</div>
+      </div>
+      <div class="val-card reveal">
+        <div class="val-icon">&#x1F331;</div>
+        <div class="val-title">Built to Keep Growing</div>
+        <div class="val-desc">GameNexus was designed from the start as a platform, not a project. The data schema, ML pipeline, and conversational layer are all modular — built to extend without rewriting.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TIMELINE -->
+<section class="section" style="background:rgba(0,0,0,.25);border-top:1px solid var(--b);">
+  <div class="inner">
+    <div class="text-center reveal" style="margin-bottom:3.5rem;">
+      <p class="sec-kicker">// PROJECT TIMELINE</p>
+      <h2 class="sec-title">From idea<br/><em>to submission.</em></h2>
+      <div class="divider"></div>
+    </div>
+    <div class="timeline reveal">
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-date">Q1 2024 &nbsp;&middot;&nbsp; JANUARY – MARCH</div>
+          <div class="tl-title">Research & Data Architecture</div>
+          <div class="tl-desc">Literature review of hybrid recommender systems. Catalogue design — selecting 56 games across 4 platforms with normalised metadata schema. Initial TF-IDF prototype implemented in Python for validation.</div>
+          <span class="tl-badge done">Completed</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-date">Q2 2024 &nbsp;&middot;&nbsp; APRIL – JUNE</div>
+          <div class="tl-title">ML Model Development</div>
+          <div class="tl-desc">TF-IDF vectorisation ported to in-browser JavaScript. Neural CF model architecture designed and implemented using TensorFlow.js. Training loop with Adam optimiser and binary cross-entropy validated against community pattern data.</div>
+          <span class="tl-badge done">Completed</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-date">Q3 2024 &nbsp;&middot;&nbsp; JULY – SEPTEMBER</div>
+          <div class="tl-title">LLM Integration & Chat Interface</div>
+          <div class="tl-desc">Claude API integrated as the NLU layer. On-device fallback NLU built for keyless operation. Conversational chat UI designed and built. Hybrid scoring engine assembled and tested end-to-end.</div>
+          <span class="tl-badge done">Completed</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-date">Q4 2024 &nbsp;&middot;&nbsp; OCTOBER – DECEMBER</div>
+          <div class="tl-title">Full Platform Build</div>
+          <div class="tl-desc">Home page, Collections, AI Engine, and AI Recommendation pages built with consistent design system. Particle canvas, animations, and responsive layouts implemented. Platform tab browsing and slider added.</div>
+          <span class="tl-badge done">Completed</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-date">Q1 2025 &nbsp;&middot;&nbsp; JANUARY – MARCH</div>
+          <div class="tl-title">Cart, Wishlist & Checkout</div>
+          <div class="tl-desc">Full e-commerce layer added: cart sidebar with localStorage persistence, animated wishlist with SVG heart and sparkle effects, 4-step checkout flow with validation, and order confirmation. Cross-page cart synchronisation implemented.</div>
+          <span class="tl-badge done">Completed</span>
+        </div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-date">Q2 2025 &nbsp;&middot;&nbsp; APRIL – JUNE</div>
+          <div class="tl-title">Final Submission & Presentation</div>
+          <div class="tl-desc">Documentation, architecture write-up, and academic submission. Live demonstration of all ML components, the conversational AI interface, and the full e-commerce flow to the examination panel.</div>
+          <span class="tl-badge active">In Progress</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CTA -->
+<section class="cta-section">
+  <div class="cta-inner reveal">
+    <p class="sec-kicker" style="text-align:center;">// THE VISION</p>
+    <h2 class="cta-title">Game discovery should feel like<br/>talking to someone who <em>gets it.</em></h2>
+    <p class="cta-sub">GameNexus was built on the conviction that the gap between what a player wants and what they can articulate is a machine learning problem — not a search problem. Every architectural decision, from the two-tower embedding model to the conversational NLU layer, exists to close that gap as completely as possible.</p>
+    <p class="cta-sub" style="margin-bottom:0;">This project demonstrates that explainable, real-time machine learning — trained in the browser, transparent in its reasoning, and grounded in genuine user intent — is not a theoretical concept. It is a working system.</p>
+  </div>
+</section>
+
+<!-- ============================================================ FOOTER -->
+<footer>
+  <div class="ft">
+    <div>
+      <div class="ftb">&#x2B21; Game<span class="c">Nexus</span></div>
+      <div class="ftb-s">The intelligent gaming marketplace. AI-powered, player-first. MSc final project 2025.</div>
+    </div>
+    <div class="fg">
+      <h4>Platform</h4>
+      <a href="index.html">Home</a>
+      <a href="collections.html">Collections</a>
+      <a href="wishlist.html">Wishlist</a>
+      <a href="checkout.html">Checkout</a>
+    </div>
+    <div class="fg">
+      <h4>AI Tools</h4>
+      <a href="ai-recommendation.html">AI Picks</a>
+      <a href="ai-engine.html">AI Engine</a>
+    </div>
+    <div class="fg">
+      <h4>Company</h4>
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact</a>
+      <a href="#">Privacy Policy</a>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <span>&copy; 2025 GameNexus. MSc Final Project. All rights reserved.</span>
+    <span>Engine: <span class="c">Hybrid ML + LLM</span> &nbsp;&middot;&nbsp; Stack: <span class="c">TF.js · Claude · TF-IDF</span></span>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* ---- PARTICLE CANVAS ---- */
+(function(){
+  const cv=document.getElementById('cvs'),cx=cv.getContext('2d');
+  let W,H,ps=[];
+  const sz=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};
+  sz();addEventListener('resize',sz);
+  class P{
+    reset(r){this.x=Math.random()*W;this.y=r?Math.random()*H:H+6;
+      this.rad=Math.random()*1.4+.2;this.vx=(Math.random()-.5)*.28;
+      this.vy=-(Math.random()*.75+.2);this.a=1;this.da=Math.random()*.003+.0008;
+      this.h=[185,195,200,165,270,140][0|Math.random()*6];}
+    constructor(){this.reset(true);}
+    tick(){this.x+=this.vx;this.y+=this.vy;this.a-=this.da;
+      if(this.a<=0||this.y<-6)this.reset(false);}
+    draw(){cx.beginPath();cx.arc(this.x,this.y,this.rad,0,Math.PI*2);
+      cx.fillStyle=`hsla(${this.h},100%,70%,${this.a*.5})`;cx.fill();}
+  }
+  for(let i=0;i<160;i++)ps.push(new P());
+  (function L(){cx.clearRect(0,0,W,H);ps.forEach(p=>{p.tick();p.draw();});requestAnimationFrame(L);})();
+})();
+
+/* ---- NAV SCROLL ---- */
+addEventListener('scroll',()=>document.getElementById('NAV').classList.toggle('lit',scrollY>60));
+document.getElementById('HBG').addEventListener('click',()=>{
+  const l=document.querySelector('.nav-links');if(!l)return;
+  const o=l.style.display==='flex';
+  Object.assign(l.style,{display:o?'':'flex',flexDirection:'column',position:'absolute',
+    top:'62px',right:'5vw',background:'rgba(2,6,9,.97)',border:'1px solid rgba(0,229,255,.15)',
+    borderRadius:'12px',padding:'.75rem',zIndex:'999'});
+  if(o)l.style.display='';
+});
+
+/* ---- REVEAL ON SCROLL ---- */
+const revObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+
+/* ---- ANIMATED STATS ---- */
+function animateStats(){
+  document.querySelectorAll('.stat-num[data-target]').forEach(el=>{
+    const target=+el.dataset.target;
+    const suffix=el.dataset.suffix||'';
+    let start=0,dur=1800,step=16;
+    const inc=target/(dur/step);
+    const id=setInterval(()=>{
+      start=Math.min(start+inc,target);
+      const v=Math.round(start);
+      el.textContent=v+(suffix&&start>=target?suffix:'');
+      if(start>=target)clearInterval(id);
+    },step);
+  });
+}
+const statObs=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting){animateStats();statObs.disconnect();}
+},{threshold:.3});
+const ribbon=document.querySelector('.stats-ribbon');
+if(ribbon)statObs.observe(ribbon);
+</script>
+
+</body>
+</html>

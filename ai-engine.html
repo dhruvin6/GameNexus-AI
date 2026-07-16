@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GameNexus — AI Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="ai-engine.css"/>
+  <link rel="stylesheet" href="cart.css"/>
+</head>
+<body>
+<canvas id="cvs"></canvas>
+<div class="scan"></div>
+
+<!-- ═══════════════════════════════════ NAVBAR ═════════════════════════════ -->
+<nav class="nav" id="NAV">
+  <a href="index.html" class="brand"><span class="brand-hex">⬡</span>Game<span class="c">Nexus</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="ai-engine.html" class="on">AI Engine</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right" id="navRight">
+    <div class="user-pill hidden" id="userPill">
+      <span class="user-avatar" id="userAvatar">?</span>
+      <span class="user-name" id="userName">Player</span>
+      <button class="logout-btn" id="logoutBtn">Sign Out</button>
+    </div>
+    <button class="nav-cta" id="navSignIn">Sign In</button>
+  </div>
+  <button class="hamburger" id="HAM" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+<div class="mob-overlay" id="mobOverlay" onclick="closeMobileNav()"></div>
+<div class="mob-menu" id="mobMenu">
+  <div class="mob-head"><span class="mob-brand">⬡ Game<span class="c">Nexus</span></span><button onclick="closeMobileNav()">✕</button></div>
+  <ul>
+    <li><a href="index.html" onclick="closeMobileNav()">🏠 Home</a></li>
+    <li><a href="collections.html" onclick="closeMobileNav()">🎮 Collections</a></li>
+    <li><a href="ai-engine.html" onclick="closeMobileNav()">🧠 AI Engine</a></li>
+    <li><a href="about.html" onclick="closeMobileNav()">ℹ️ About</a></li>
+    <li><a href="contact.html" onclick="closeMobileNav()">📬 Contact</a></li>
+  </ul>
+  <div class="mob-footer"><button class="mm-cta" id="mobSignIn">Sign In / Register</button></div>
+</div>
+
+<!-- ═══════════════════════════════════ AUTH MODAL ═══════════════════════════ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeAuth()">✕</button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Register</button>
+    </div>
+    <!-- SIGN IN -->
+    <form class="auth-form" id="formLogin" onsubmit="event.preventDefault();LOGIN();">
+      <div class="auth-logo">⬡ Game<span class="c">Nexus</span></div>
+      <p class="auth-sub">Sign in — the AI will remember your taste and history</p>
+      <div class="field-group"><label>Email</label><input type="email" id="loginId" placeholder="email@example.com" autocomplete="username" required/></div>
+      <div class="field-group"><label>Password</label><input type="password" id="loginPass" placeholder="Your password" autocomplete="current-password" required/></div>
+      <button type="submit" class="auth-btn">Sign In →</button>
+      <div class="auth-divider"><span>or use a demo profile</span></div>
+      <div class="demo-grid">
+        <button type="button" class="demo-btn" onclick="DEMO_LOGIN('alex')"><span>🎮</span><b>Alex</b><small>FPS Fan · 6 games</small></button>
+        <button type="button" class="demo-btn" onclick="DEMO_LOGIN('sarah')"><span>🧙</span><b>Sarah</b><small>RPG Lover · 5 games</small></button>
+        <button type="button" class="demo-btn" onclick="DEMO_LOGIN('marcus')"><span>👾</span><b>Marcus</b><small>Horror · 6 games</small></button>
+        <button type="button" class="demo-btn" onclick="DEMO_LOGIN('priya')"><span>🌸</span><b>Priya</b><small>Indie · 7 games</small></button>
+      </div>
+      <p class="auth-err hidden" id="loginErr"></p>
+    </form>
+    <!-- REGISTER -->
+    <form class="auth-form hidden" id="formRegister" onsubmit="event.preventDefault();REGISTER();">
+      <div class="auth-logo">⬡ Game<span class="c">Nexus</span></div>
+      <p class="auth-sub">Create your account — the AI will ask about your taste after sign-up</p>
+      <div class="form-row">
+        <div class="field-group"><label>First Name</label><input type="text" id="regFirst" placeholder="John" required/></div>
+        <div class="field-group"><label>Last Name</label><input type="text" id="regLast" placeholder="Doe" required/></div>
+      </div>
+      <div class="field-group"><label>Email</label><input type="email" id="regEmail" placeholder="john@example.com" autocomplete="username" required/></div>
+      <div class="field-group"><label>Password</label><input type="password" id="regPass" placeholder="Create a password (min 6 chars)" autocomplete="new-password" required/></div>
+      <button type="submit" class="auth-btn">Create Account →</button>
+      <p class="auth-err hidden" id="registerErr"></p>
+    </form>
+  </div>
+</div>
+
+<!-- auth success banner -->
+<div class="auth-banner hidden" id="authSuccessBanner">
+  <span class="ab-icon">✅</span><span id="authSuccessText">Signed in successfully</span>
+</div>
+
+<!-- ═══════════════════════════════════ GATE ═════════════════════════════════ -->
+<section class="gate" id="gateSection">
+  <div class="gate-grid"></div>
+  <div class="gate-glow"></div>
+  <div class="gate-inner">
+
+    <!-- ═══ CYBER-ORB LOGO ═══ -->
+    <div class="cyber-orb-logo" id="cyberOrbLogo" aria-label="GameNexus AI">
+      <svg class="col-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <!-- core sphere gradient -->
+          <radialGradient id="colSphere" cx="38%" cy="35%" r="65%">
+            <stop offset="0%"   stop-color="#004466" stop-opacity="1"/>
+            <stop offset="45%"  stop-color="#001829" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#000810" stop-opacity="1"/>
+          </radialGradient>
+          <!-- inner glow -->
+          <radialGradient id="colGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"   stop-color="#00e5ff" stop-opacity="0.28"/>
+            <stop offset="50%"  stop-color="#a855f7" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+          </radialGradient>
+          <!-- specular highlight -->
+          <radialGradient id="colSpec" cx="38%" cy="28%" r="40%">
+            <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </radialGradient>
+          <!-- aurora conic — approximated with linearGradient arcs -->
+          <linearGradient id="colArc1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#00e5ff"/>
+            <stop offset="50%"  stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#00ff88"/>
+          </linearGradient>
+          <linearGradient id="colArc2" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%"   stop-color="#00ff88"/>
+            <stop offset="50%"  stop-color="#ff6b9d"/>
+            <stop offset="100%" stop-color="#00e5ff"/>
+          </linearGradient>
+          <!-- drop shadow filter -->
+          <filter id="colShadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#00e5ff" flood-opacity="0.35"/>
+          </filter>
+          <filter id="colGlowF" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <!-- clip the aurora to a ring -->
+          <clipPath id="colRingClip">
+            <path d="M110,110 m-100,0 a100,100 0 1,0 200,0 a100,100 0 1,0 -200,0 M110,110 m-80,0 a80,80 0 1,0 160,0 a80,80 0 1,0 -160,0" fill-rule="evenodd"/>
+          </clipPath>
+          <clipPath id="colRing2Clip">
+            <path d="M110,110 m-108,0 a108,108 0 1,0 216,0 a108,108 0 1,0 -216,0 M110,110 m-96,0 a96,96 0 1,0 192,0 a96,96 0 1,0 -192,0" fill-rule="evenodd"/>
+          </clipPath>
+        </defs>
+
+        <!-- ── outer aurora ring 2 (slow) ── -->
+        <g clip-path="url(#colRing2Clip)">
+          <rect x="0" y="0" width="220" height="220" fill="url(#colArc2)" opacity="0.18">
+            <animateTransform attributeName="transform" type="rotate" from="0 110 110" to="-360 110 110" dur="12s" repeatCount="indefinite"/>
+          </rect>
+        </g>
+
+        <!-- ── outer aurora ring 1 (main) ── -->
+        <g clip-path="url(#colRingClip)">
+          <rect x="0" y="0" width="220" height="220" fill="url(#colArc1)" opacity="0.55">
+            <animateTransform attributeName="transform" type="rotate" from="0 110 110" to="360 110 110" dur="5s" repeatCount="indefinite"/>
+          </rect>
+        </g>
+
+        <!-- ── sphere body ── -->
+        <circle cx="110" cy="110" r="76" fill="url(#colSphere)" filter="url(#colShadow)"/>
+
+        <!-- ── inner ambient glow ── -->
+        <circle cx="110" cy="110" r="76" fill="url(#colGlow)">
+          <animate attributeName="opacity" values="0.7;1;0.7" dur="3.2s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- ── specular highlight ── -->
+        <circle cx="110" cy="110" r="76" fill="url(#colSpec)"/>
+
+        <!-- ── equator latitude line ── -->
+        <ellipse cx="110" cy="110" rx="76" ry="18" fill="none" stroke="#00e5ff" stroke-width="0.6" opacity="0.22"/>
+
+        <!-- ── upper latitude arc ── -->
+        <path d="M 54 85 Q 110 72 166 85" fill="none" stroke="#00e5ff" stroke-width="0.5" opacity="0.18"/>
+
+        <!-- ── lower latitude arc ── -->
+        <path d="M 54 135 Q 110 148 166 135" fill="none" stroke="#00e5ff" stroke-width="0.5" opacity="0.18"/>
+
+        <!-- ── meridian ── -->
+        <ellipse cx="110" cy="110" rx="22" ry="76" fill="none" stroke="#a855f7" stroke-width="0.5" opacity="0.2"/>
+
+        <!-- ── core pulse dot ── -->
+        <circle cx="110" cy="110" r="7" fill="#00e5ff" opacity="0.9" filter="url(#colGlowF)">
+          <animate attributeName="r" values="7;10;7" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.9;0.4;0.9" dur="2s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- ── crossing light ray ── -->
+        <line x1="86" y1="86" x2="134" y2="134" stroke="#ffffff" stroke-width="0.7" opacity="0.12"/>
+
+        <!-- ── orbit dot (small planet) ── -->
+        <circle r="5" fill="#00ff88" opacity="0.85" filter="url(#colGlowF)">
+          <animateMotion dur="6s" repeatCount="indefinite">
+            <mpath href="#colOrbitPath"/>
+          </animateMotion>
+        </circle>
+        <path id="colOrbitPath" d="M 110 25 A 85 85 0 1 1 109.99 25" fill="none"/>
+
+        <!-- ── second orbit dot ── -->
+        <circle r="3.5" fill="#a855f7" opacity="0.75" filter="url(#colGlowF)">
+          <animateMotion dur="9s" repeatCount="indefinite" keyPoints="0.5;1;0.5" keyTimes="0;0.5;1" calcMode="linear">
+            <mpath href="#colOrbitPath2"/>
+          </animateMotion>
+        </circle>
+        <path id="colOrbitPath2" d="M 15 110 A 95 30 0 1 1 14.99 110" fill="none" transform="rotate(-30 110 110)"/>
+      </svg>
+      <div class="col-wordmark">
+        <span class="col-wm-top">GAMENEXUS</span>
+        <span class="col-wm-bot">AI <span class="col-wm-eng">ENGINE</span></span>
+      </div>
+    </div>
+    <!-- ═══ END CYBER-ORB LOGO ═══ -->
+
+    <div class="gate-badge"><span class="ldot"></span> AI ENGINE &nbsp;·&nbsp; NLP + ML + LLM PIPELINE</div>
+    <h1 class="gate-h1">
+      <span class="gh-top">Speak to an AI That</span>
+      <span class="gh-main glitch" data-text="Knows Your Taste">Knows Your Taste</span>
+    </h1>
+    <p class="gate-desc">New user? The AI asks which genres you love, then learns as you talk. Returning? It greets you by name, recalls your preferences and past games, and picks up exactly where you left off.</p>
+    <button class="gate-btn" onclick="openAuth()">
+      <span class="gate-orb-mini"></span> Sign In to Start
+    </button>
+    <div class="gate-steps">
+      <div class="gs-item"><div class="gs-n">01</div><div class="gs-l">Genre Onboarding</div></div><div class="gs-arr">→</div>
+      <div class="gs-item"><div class="gs-n">02</div><div class="gs-l">NLP Extraction</div></div><div class="gs-arr">→</div>
+      <div class="gs-item"><div class="gs-n">03</div><div class="gs-l">TF-IDF · Cosine</div></div><div class="gs-arr">→</div>
+      <div class="gs-item"><div class="gs-n">04</div><div class="gs-l">Collab Filter</div></div><div class="gs-arr">→</div>
+      <div class="gs-item gs-last"><div class="gs-n">05</div><div class="gs-l">LLM Response</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ GENRE ONBOARDING SCREEN (new users) ══════════════════════ -->
+<section class="onboarding hidden" id="onboardingSection">
+  <div class="ob-glow"></div>
+  <div class="ob-inner">
+    <div class="ob-ai-icon">
+      <svg viewBox="0 0 120 120" width="80" height="80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="obSph" cx="38%" cy="35%" r="65%"><stop offset="0%" stop-color="#004466"/><stop offset="100%" stop-color="#000810"/></radialGradient>
+          <radialGradient id="obGl" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00e5ff" stop-opacity=".28"/><stop offset="100%" stop-color="#00ff88" stop-opacity="0"/></radialGradient>
+          <linearGradient id="obArc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00e5ff"/><stop offset="50%" stop-color="#a855f7"/><stop offset="100%" stop-color="#00ff88"/></linearGradient>
+          <clipPath id="obClip"><path d="M60,60 m-54,0 a54,54 0 1,0 108,0 a54,54 0 1,0 -108,0 M60,60 m-44,0 a44,44 0 1,0 88,0 a44,44 0 1,0 -88,0" fill-rule="evenodd"/></clipPath>
+          <filter id="obSh"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#00e5ff" flood-opacity=".4"/></filter>
+        </defs>
+        <g clip-path="url(#obClip)"><rect x="0" y="0" width="120" height="120" fill="url(#obArc)" opacity=".6"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="5s" repeatCount="indefinite"/></rect></g>
+        <circle cx="60" cy="60" r="41" fill="url(#obSph)" filter="url(#obSh)"/>
+        <circle cx="60" cy="60" r="41" fill="url(#obGl)"><animate attributeName="opacity" values=".7;1;.7" dur="3s" repeatCount="indefinite"/></circle>
+        <circle cx="60" cy="60" r="4" fill="#00e5ff" opacity=".9"><animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite"/></circle>
+        <circle r="3" fill="#00ff88" opacity=".8"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#obOrbit"/></animateMotion></circle>
+        <path id="obOrbit" d="M 60 16 A 44 44 0 1 1 59.99 16" fill="none"/>
+      </svg>
+    </div>
+    <h2 class="ob-title" id="obTitle">Hi there! What kind of games do you love?</h2>
+    <p class="ob-sub" id="obSub">Choose your favourite genres — I'll use these to personalise every recommendation. You can pick more than one.</p>
+    <div class="ob-genres" id="obGenres">
+      <button class="ob-genre-btn" data-genre="Action RPG" onclick="toggleGenreBtn(this)"><span>🗡️</span><b>Action RPG</b><small>Souls-like, Fantasy, Combat</small></button>
+      <button class="ob-genre-btn" data-genre="FPS Shooter" onclick="toggleGenreBtn(this)"><span>🔫</span><b>FPS Shooter</b><small>First-person, Tactical, Competitive</small></button>
+      <button class="ob-genre-btn" data-genre="Open World" onclick="toggleGenreBtn(this)"><span>🌍</span><b>Open World</b><small>Exploration, Sandbox, Freedom</small></button>
+      <button class="ob-genre-btn" data-genre="Horror" onclick="toggleGenreBtn(this)"><span>👻</span><b>Horror</b><small>Survival, Scary, Atmospheric</small></button>
+      <button class="ob-genre-btn" data-genre="Strategy" onclick="toggleGenreBtn(this)"><span>🏰</span><b>Strategy</b><small>Turn-based, Tactical, 4X</small></button>
+      <button class="ob-genre-btn" data-genre="Sports" onclick="toggleGenreBtn(this)"><span>⚽</span><b>Sports</b><small>Football, Racing, Competitive</small></button>
+      <button class="ob-genre-btn" data-genre="Indie" onclick="toggleGenreBtn(this)"><span>🌸</span><b>Indie</b><small>Cozy, Pixel Art, Unique</small></button>
+      <button class="ob-genre-btn" data-genre="Simulation" onclick="toggleGenreBtn(this)"><span>🏗️</span><b>Simulation</b><small>Building, Management, Farming</small></button>
+      <button class="ob-genre-btn" data-genre="RPG" onclick="toggleGenreBtn(this)"><span>🧙</span><b>RPG</b><small>Story-rich, Choices, Characters</small></button>
+      <button class="ob-genre-btn" data-genre="Battle Royale" onclick="toggleGenreBtn(this)"><span>🏆</span><b>Battle Royale</b><small>Last one standing, Multiplayer</small></button>
+      <button class="ob-genre-btn" data-genre="Puzzle" onclick="toggleGenreBtn(this)"><span>🧩</span><b>Puzzle</b><small>Logic, Brain-teasers, Relaxing</small></button>
+      <button class="ob-genre-btn" data-genre="Platformer" onclick="toggleGenreBtn(this)"><span>🎯</span><b>Platformer</b><small>Jumping, Side-scrolling, Skillful</small></button>
+    </div>
+    <div class="ob-actions">
+      <div class="ob-selected-label" id="obSelectedLabel">No genres selected yet</div>
+      <button class="ob-confirm-btn" id="obConfirmBtn" onclick="confirmGenres()" disabled>Let's Go →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ MAIN APP ════════════════════════════ -->
+<section class="app hidden" id="appSection">
+
+  <!-- top bar -->
+  <div class="app-bar">
+    <div class="ab-profile">
+      <div class="ab-avatar" id="pcAvatar">?</div>
+      <div>
+        <div class="ab-name" id="pcName">Player</div>
+        <div class="ab-meta" id="pcMeta">AI session active</div>
+      </div>
+    </div>
+    <div class="ab-controls">
+      <button class="ctrl-btn" id="voiceToggleBtn" onclick="toggleVoiceOutput()">
+        <span id="voiceToggleIcon">🔊</span><span id="voiceToggleLabel">Voice On</span>
+      </button>
+      <button class="ctrl-btn" onclick="resetSession()">↺ New Search</button>
+    </div>
+  </div>
+
+  <!-- RETURNING USER WELCOME CARD (shown only on re-login) -->
+  <div class="return-card hidden" id="returnCard">
+    <div class="rc-content">
+      <div class="rc-left">
+        <div class="rc-avatar" id="rcAvatar">?</div>
+        <div>
+          <div class="rc-greeting" id="rcGreeting">Welcome back!</div>
+          <div class="rc-sub" id="rcSub">Here's your profile</div>
+        </div>
+      </div>
+      <button class="rc-close" onclick="dismissReturnCard()">✕</button>
+    </div>
+    <div class="rc-history">
+      <div class="rch-col" id="rchGenresCol">
+        <div class="rch-label">YOUR GENRES</div>
+        <div class="rch-tags" id="rchGenres"></div>
+      </div>
+      <div class="rch-divider"></div>
+      <div class="rch-col" id="rchGamesCol">
+        <div class="rch-label">PREVIOUSLY ADDED TO CART</div>
+        <div class="rch-tags" id="rchGames"></div>
+      </div>
+    </div>
+    <div class="rc-actions">
+      <button class="rca-btn rca-continue" onclick="continueFromHistory()">Continue with same preferences →</button>
+      <button class="rca-btn rca-fresh" onclick="startFresh()">Start fresh with new genres</button>
+    </div>
+  </div>
+
+  <!-- ── AURORA ORBS CONSOLE ── -->
+  <div class="vc-wrap">
+    <div class="vc-glow"></div>
+
+    <!-- AURORA ORB (Siri-inspired, not a mic) -->
+    <button class="aurora-orb" id="voiceOrb" onclick="toggleVoiceInput()" aria-label="Tap to speak to GameNexus AI">
+      <span class="ao-aurora" id="aoAurora"></span>
+      <span class="ao-icon"   id="voiceOrbIcon">✦</span>
+      <span class="ao-bars"   id="voiceOrbWave"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+
+    <p class="vc-status" id="vcStatus">Tap the orb and tell me what you're after</p>
+
+    <button class="stop-btn hidden" id="vcStopBtn" onclick="stopSpeaking()">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      Stop
+    </button>
+
+    <!-- heard / reply cards -->
+    <div class="heard-box hidden" id="vcHeard">
+      <span class="hb-label">YOU SAID</span>
+      <p id="vcHeardText"></p>
+    </div>
+    <div class="reply-box hidden" id="vcReply">
+      <div class="rb-header"><span class="rb-label">🧠 GAMENEXUS AI</span><span class="rb-tag" id="vcReplyTag"></span></div>
+      <p id="vcReplyText"></p>
+    </div>
+
+    <!-- suggestion chips -->
+    <div class="suggestions">
+      <span class="sug-label">💬 Try asking:</span>
+      <div class="sug-chips" id="vcsChips"></div>
+    </div>
+    <p class="mic-note" id="vcMicHint">Works best in Chrome &amp; Edge — tap a suggestion if mic access isn't available</p>
+  </div>
+
+  <!-- NLU LIVE MODEL -->
+  <div class="info-row">
+    <div class="info-card">
+      <div class="ic-head">
+        <span class="ic-title">🧬 Live Preference Model</span>
+        <span class="ic-badge">NLU Extraction</span>
+      </div>
+      <p class="ic-sub">Updates in real time as the NLP layer parses each query</p>
+      <div class="pref-grid">
+        <div class="pg-col"><div class="pg-label">Genre Signal</div><div class="pg-tags" id="prefGenres"><span class="pg-empty">Waiting…</span></div></div>
+        <div class="pg-col"><div class="pg-label">Mood / Tone</div><div class="pg-tags" id="prefMood"><span class="pg-empty">Waiting…</span></div></div>
+        <div class="pg-col"><div class="pg-label">Referenced Titles</div><div class="pg-tags" id="prefRefs"><span class="pg-empty">None yet</span></div></div>
+        <div class="pg-col"><div class="pg-label">Exclusions</div><div class="pg-tags" id="prefExclusions"><span class="pg-empty">None yet</span></div></div>
+      </div>
+      <div class="conf-row">
+        <span class="conf-lbl">Model Confidence</span>
+        <div class="conf-track"><div class="conf-bar" id="confFill" style="width:0%"></div></div>
+        <span class="conf-pct" id="confPct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-section">
+    <!-- Cyber-Orb results header — shown once AI returns picks -->
+    <div class="rs-orb-header" id="rsOrbHeader" style="display:none">
+      <div class="rsoh-left">
+        <svg class="rsoh-orb" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="rsohSph" cx="38%" cy="35%" r="65%">
+              <stop offset="0%"  stop-color="#004466"/><stop offset="100%" stop-color="#000810"/>
+            </radialGradient>
+            <radialGradient id="rsohGl" cx="50%" cy="50%" r="50%">
+              <stop offset="0%"  stop-color="#00e5ff" stop-opacity=".3"/>
+              <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="rsohArc" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%"  stop-color="#00e5ff"/>
+              <stop offset="50%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#00ff88"/>
+            </linearGradient>
+            <clipPath id="rsohClip">
+              <path d="M45,45 m-40,0 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0 M45,45 m-31,0 a31,31 0 1,0 62,0 a31,31 0 1,0 -62,0" fill-rule="evenodd"/>
+            </clipPath>
+            <filter id="rsohSh"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#00e5ff" flood-opacity=".45"/></filter>
+          </defs>
+          <g clip-path="url(#rsohClip)">
+            <rect x="0" y="0" width="90" height="90" fill="url(#rsohArc)" opacity=".65">
+              <animateTransform attributeName="transform" type="rotate" from="0 45 45" to="360 45 45" dur="5s" repeatCount="indefinite"/>
+            </rect>
+          </g>
+          <circle cx="45" cy="45" r="30" fill="url(#rsohSph)" filter="url(#rsohSh)"/>
+          <circle cx="45" cy="45" r="30" fill="url(#rsohGl)">
+            <animate attributeName="opacity" values=".7;1;.7" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <ellipse cx="45" cy="45" rx="30" ry="7" fill="none" stroke="#00e5ff" stroke-width=".5" opacity=".2"/>
+          <circle cx="45" cy="45" r="4" fill="#00e5ff" opacity=".9">
+            <animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite"/>
+          </circle>
+          <circle r="2.5" fill="#00ff88" opacity=".85">
+            <animateMotion dur="5s" repeatCount="indefinite">
+              <mpath href="#rsohOrbit"/>
+            </animateMotion>
+          </circle>
+          <path id="rsohOrbit" d="M45 12 A33 33 0 1 1 44.99 12" fill="none"/>
+        </svg>
+        <div class="rsoh-text">
+          <div class="rsoh-title">GameNexus <span class="c">AI</span> Recommendations</div>
+          <div class="rsoh-sub" id="rsohSub">Ranked by TF-IDF cosine similarity + collaborative filtering</div>
+        </div>
+      </div>
+      <span class="rsoh-tag" id="rsohTag">AI Output</span>
+    </div>
+
+    <div class="rs-head" id="rsHeadFallback">
+      <span class="rs-title">🎯 AI-Recommended Games</span>
+      <span class="rs-tag" id="resultsTag">TF-IDF + CF ranked</span>
+    </div>
+    <div class="results-grid" id="resultsGrid">
+      <div class="rg-empty">
+        <span>✦</span>
+        <p>Tap the orb and tell the AI what you're after — your personalised picks will appear here.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIPELINE EXPLAINER -->
+  <div class="pipeline-section">
+    <div class="ps-label">// SYSTEM ARCHITECTURE</div>
+    <h2 class="ps-title">How the <span class="c">AI Engine</span> Works</h2>
+    <p class="ps-sub">A 5-stage hybrid pipeline: NLP entity extraction → TF-IDF content model → collaborative filtering → LLM explanation → speech synthesis.</p>
+    <div class="pipe-grid">
+      <div class="pipe-card"><div class="pi-n">01</div><div class="pi-ico">🎙️</div><h3>Voice / ASR</h3><p>Web Speech API transcribes spoken queries live. Text and voice enter the same NLU pipeline — the system treats both identically.</p></div>
+      <div class="pipe-card"><div class="pi-n">02</div><div class="pi-ico">🔤</div><h3>NLP Entity Extraction</h3><p>Word-boundary regex over a synonym-expanded lexicon extracts genres, mood, referenced titles and exclusions from free-form speech.</p></div>
+      <div class="pipe-card"><div class="pi-n">03</div><div class="pi-ico">📐</div><h3>TF-IDF Vector Model</h3><p>Every game's tags are TF-IDF encoded. User preferences form a query vector; cosine similarity ranks all 88 games by relevance.</p></div>
+      <div class="pipe-card"><div class="pi-n">04</div><div class="pi-ico">🤝</div><h3>Collaborative Filtering</h3><p>Co-play graph from 500K+ simulated sessions boosts titles loved by players with similar taste — social signal on top of content.</p></div>
+      <div class="pipe-card"><div class="pi-n">05</div><div class="pi-ico">🧠</div><h3>LLM Explanation</h3><p>Claude explains WHY the ML-selected games fit. Selection is always pure ML — the LLM cannot invent games outside the catalogue.</p></div>
+    </div>
+  </div>
+
+</section>
+
+<div id="toast"></div>
+
+<footer class="footer">
+  <div class="ft-grid">
+    <div class="ft-brand"><div class="ftb-logo">⬡ Game<span class="c">Nexus</span></div><p>The intelligent gaming marketplace. AI-powered, player-first.</p></div>
+    <div class="ft-col"><h4>Shop</h4><a href="collections.html">Collections</a><a href="checkout.html">Checkout</a></div>
+    <a href="ai-engine.html">AI Engine</a></div>
+    <div class="ft-col"><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a></div>
+  </div>
+  <div class="ft-bottom">
+    <span>© 2025 GameNexus.</span>
+    <span>NLP+ML+LLM: <span class="c">GameNexus AI</span> · <span class="c">Claude (Anthropic)</span></span>
+  </div>
+</footer>
+
+<script src="cart.js"></script>
+<script src="ai-engine.js"></script>
+</body>
+</html>

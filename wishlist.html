@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GameNexus — My Wishlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#020609;--card:#0b1825;--b:rgba(0,229,255,.13);
+  --cyan:#00e5ff;--green:#00ff88;--purple:#a855f7;
+  --gold:#ffd700;--red:#ff3d3d;--pink:#ff4d6a;
+  --t1:#ddeef5;--t2:#5a8ba8;--t3:#1e3d52;
+  --f1:'Orbitron',monospace;--f2:'Rajdhani',sans-serif;--f3:'Share Tech Mono',monospace;
+  --r:12px;--ease:cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:var(--f2);overflow-x:hidden;}
+a{text-decoration:none;}
+button{cursor:pointer;font-family:var(--f2);border:none;outline:none;background:none;}
+img{display:block;max-width:100%;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.2);border-radius:3px;}
+
+/* SCAN LINE */
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);}
+
+/* ═══ NAV ═══ */
+.nav{position:fixed;inset:0 0 auto 0;z-index:900;display:flex;align-items:center;gap:1rem;
+  padding:.82rem 5vw;background:rgba(2,6,9,.94);backdrop-filter:blur(22px);
+  border-bottom:1px solid var(--b);transition:border-color .3s,box-shadow .3s;}
+.nav.lit{border-bottom-color:rgba(0,229,255,.28);box-shadow:0 4px 40px rgba(0,229,255,.06);}
+.brand{display:flex;align-items:center;gap:.45rem;font-family:var(--f1);font-size:1.05rem;
+  font-weight:900;letter-spacing:.08em;color:var(--t1);}
+.c{color:var(--cyan);}
+.nav-links{display:flex;gap:0;list-style:none;margin-left:auto;}
+.nav-links a{padding:.38rem .72rem;border-radius:var(--r);font-size:.84rem;font-weight:500;
+  letter-spacing:.03em;color:var(--t2);transition:color .2s,background .2s;}
+.nav-links a:hover,.nav-links a.on{color:var(--cyan);background:rgba(0,229,255,.07);}
+.nav-links a.on{border-bottom:2px solid var(--cyan);}
+.nav-right{display:flex;align-items:center;gap:.6rem;}
+
+/* Wishlist nav icon */
+.wish-nav{position:relative;width:40px;height:40px;border-radius:50%;
+  border:1px solid rgba(255,77,106,.45);color:var(--pink);
+  display:flex;align-items:center;justify-content:center;transition:all .22s;
+  background:rgba(255,77,106,.08);}
+.wish-nav:hover{border-color:rgba(255,77,106,.7);background:rgba(255,77,106,.15);}
+.wish-nav svg{width:17px;height:17px;fill:var(--pink);stroke:var(--pink);stroke-width:0;}
+.wn-badge{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;
+  background:var(--pink);color:#fff;font-family:var(--f1);font-size:.55rem;font-weight:900;
+  display:none;align-items:center;justify-content:center;}
+.wn-badge.show{display:flex;}
+
+/* Cart button */
+.cart-btn{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--b);
+  color:var(--t1);display:flex;align-items:center;justify-content:center;transition:all .22s;}
+.cart-btn:hover{border-color:rgba(0,229,255,.35);color:var(--cyan);background:rgba(0,229,255,.07);}
+.cart-badge{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;
+  background:var(--cyan);color:var(--bg);font-family:var(--f1);font-size:.55rem;font-weight:900;
+  display:none;align-items:center;justify-content:center;}
+.cart-badge.show{display:flex;animation:badgePop .3s var(--ease);}
+@keyframes badgePop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.nav-cta{padding:.44rem 1.1rem;background:linear-gradient(135deg,var(--cyan),#0088aa);
+  color:var(--bg);font-weight:700;font-size:.82rem;letter-spacing:.06em;border-radius:var(--r);}
+.hbg{display:none;flex-direction:column;gap:5px;padding:.3rem;flex-shrink:0;}
+.hbg span{display:block;width:22px;height:2px;background:var(--cyan);}
+
+/* ═══ HERO ═══ */
+.page-hero{position:relative;z-index:10;padding:6.5rem 5vw 2.5rem;
+  background:linear-gradient(180deg,rgba(255,77,106,.04) 0%,transparent 100%);
+  border-bottom:1px solid rgba(255,77,106,.12);}
+.ph-inner{max-width:1400px;margin:0 auto;display:flex;align-items:flex-end;
+  justify-content:space-between;flex-wrap:wrap;gap:1.2rem;}
+.ph-kicker{font-family:var(--f3);font-size:.68rem;color:var(--pink);letter-spacing:.18em;
+  opacity:.8;margin-bottom:.45rem;}
+.ph-title{font-family:var(--f1);font-size:clamp(1.8rem,4vw,3.2rem);font-weight:900;
+  letter-spacing:.04em;line-height:1.05;}
+.ph-title em{font-style:normal;color:var(--pink);}
+.ph-sub{font-size:.93rem;color:var(--t2);margin-top:.45rem;line-height:1.6;max-width:400px;}
+.ph-meta{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;}
+.ph-stat{text-align:right;}
+.ph-num{font-family:var(--f1);font-size:1.6rem;font-weight:900;color:var(--pink);line-height:1;}
+.ph-label{font-family:var(--f3);font-size:.58rem;color:var(--t2);letter-spacing:.06em;margin-top:.2rem;}
+.ph-divider{width:1px;height:36px;background:rgba(255,77,106,.15);}
+.ph-actions{display:flex;gap:.75rem;align-items:center;}
+.btn-clear{padding:.42rem 1rem;border-radius:50px;border:1px solid rgba(255,77,106,.3);
+  color:rgba(255,77,106,.7);font-family:var(--f3);font-size:.65rem;letter-spacing:.07em;
+  transition:all .22s;}
+.btn-clear:hover{border-color:var(--pink);color:var(--pink);background:rgba(255,77,106,.07);}
+.btn-shop{padding:.42rem 1rem;border-radius:50px;background:rgba(0,229,255,.08);
+  border:1px solid rgba(0,229,255,.25);color:var(--cyan);font-family:var(--f3);font-size:.65rem;
+  letter-spacing:.07em;transition:all .22s;}
+.btn-shop:hover{background:rgba(0,229,255,.14);border-color:rgba(0,229,255,.45);}
+
+/* ═══ GAME GRID ═══ */
+.catalog-wrap{position:relative;z-index:10;padding:2rem 5vw 5rem;max-width:1400px;margin:0 auto;}
+.games-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2rem;}
+
+/* ═══ GAME CARD ═══ */
+.gc{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:2/3;
+  cursor:pointer;border:1px solid rgba(255,255,255,.06);
+  transition:border-color .4s var(--ease),box-shadow .4s var(--ease),
+             opacity .3s var(--ease),transform .3s var(--ease);
+  background:var(--card);}
+.gc.removing{opacity:0;transform:scale(.88);pointer-events:none;}
+.gc:hover{border-color:rgba(255,77,106,.32);
+  box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px rgba(255,77,106,.15),0 0 40px rgba(255,77,106,.05);}
+.gc-img{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center top;transition:transform .6s var(--ease),filter .4s;}
+.gc:hover .gc-img{transform:scale(1.07);filter:brightness(.65);}
+.gc-img-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--f1);font-size:.6rem;letter-spacing:.08em;color:var(--t3);text-align:center;padding:1rem;}
+.gc-base{position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(2,6,9,.97) 0%,rgba(2,6,9,.5) 42%,transparent 70%);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:.85rem .8rem .75rem;transition:opacity .35s;}
+.gc:hover .gc-base{opacity:0;}
+.gc-base-name{font-family:var(--f1);font-size:.74rem;font-weight:700;letter-spacing:.03em;
+  color:var(--t1);line-height:1.2;margin-bottom:.3rem;}
+.gc-base-foot{display:flex;align-items:center;justify-content:space-between;}
+.gc-base-genre{font-family:var(--f3);font-size:.56rem;color:var(--pink);letter-spacing:.07em;opacity:.8;}
+.gc-base-price{font-family:var(--f1);font-size:.76rem;font-weight:700;color:var(--green);}
+.gc-base-price.free{color:var(--purple);}
+.gc-base-price.disc{color:var(--red);}
+
+/* Badge */
+.gc-badge{position:absolute;top:.6rem;left:.6rem;z-index:10;padding:.13rem .48rem;
+  border-radius:50px;font-family:var(--f1);font-size:.52rem;font-weight:700;letter-spacing:.06em;pointer-events:none;}
+.badge-sale{background:var(--red);color:#fff;}
+.badge-new{background:var(--green);color:#001a08;}
+.badge-pick{background:var(--gold);color:#1a1000;}
+.badge-exc{background:var(--purple);color:#fff;}
+
+/* Wishlist remove button — always active/red */
+.gc-wish{position:absolute;top:.58rem;right:.58rem;z-index:10;width:32px;height:32px;border-radius:50%;
+  background:rgba(255,77,106,.22);border:1px solid rgba(255,77,106,.55);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .22s;backdrop-filter:blur(5px);}
+.gc-wish:hover{background:rgba(255,77,106,.38);border-color:var(--pink);transform:scale(1.12);}
+.gc-wish.beat{animation:hBeat .46s var(--ease) forwards;}
+@keyframes hBeat{0%{transform:scale(1);}22%{transform:scale(1.5);}48%{transform:scale(.88);}72%{transform:scale(1.2);}100%{transform:scale(1);}}
+.wish-heart{width:14px;height:14px;display:block;}
+.wish-heart .hp{fill:#ff4d6a;stroke:#ff4d6a;stroke-width:2;stroke-linejoin:round;transition:fill .28s,stroke .28s;}
+.gc-wish:hover .hp{fill:#fff;stroke:#fff;}
+.wish-spark{position:absolute;top:50%;left:50%;width:5px;height:5px;border-radius:50%;
+  pointer-events:none;animation:sparkOut .65s ease-out forwards;}
+@keyframes sparkOut{0%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(1.2);opacity:1;}
+  100%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(-24px) scale(0);opacity:0;}}
+
+/* Hover overlay */
+.gc-hover{position:absolute;inset:0;
+  background:linear-gradient(160deg,rgba(2,6,9,.58) 0%,rgba(2,6,9,.88) 45%,rgba(2,6,9,.97) 100%);
+  display:flex;flex-direction:column;justify-content:space-between;padding:.8rem .85rem .8rem;
+  opacity:0;transition:opacity .35s var(--ease);}
+.gc:hover .gc-hover{opacity:1;}
+.gc-h-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.3rem;
+  transform:translateY(-8px);opacity:0;transition:transform .38s .05s var(--ease),opacity .38s .05s;}
+.gc:hover .gc-h-top{transform:translateY(0);opacity:1;}
+.gc-h-genre{padding:.18rem .5rem;border-radius:50px;font-family:var(--f3);font-size:.56rem;
+  letter-spacing:.07em;background:rgba(255,77,106,.1);border:1px solid rgba(255,77,106,.3);color:var(--pink);}
+.gc-h-rating{display:flex;align-items:center;gap:.22rem;font-family:var(--f3);font-size:.62rem;}
+.gc-h-stars{color:var(--gold);letter-spacing:-.5px;}
+.gc-h-rval{color:var(--gold);font-weight:700;}
+.gc-h-mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:.4rem 0;
+  transform:translateY(8px);opacity:0;transition:transform .38s .08s var(--ease),opacity .38s .08s;}
+.gc:hover .gc-h-mid{transform:translateY(0);opacity:1;}
+.gc-h-name{font-family:var(--f1);font-size:.85rem;font-weight:900;letter-spacing:.03em;
+  color:var(--t1);line-height:1.2;margin-bottom:.45rem;}
+.gc-h-tagline{font-size:.75rem;color:var(--t2);line-height:1.5;margin-bottom:.55rem;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.gc-h-plats{display:flex;gap:.25rem;flex-wrap:wrap;}
+.gc-h-plat{padding:.1rem .4rem;border-radius:3px;font-family:var(--f3);font-size:.52rem;font-weight:700;}
+.plat-pc{background:rgba(100,100,100,.25);border:1px solid rgba(150,150,150,.3);color:#aaa;}
+.plat-ps{background:rgba(0,112,204,.2);border:1px solid rgba(0,112,204,.35);color:#4da6ff;}
+.plat-xbox{background:rgba(16,124,16,.2);border:1px solid rgba(16,124,16,.35);color:#5dca5d;}
+.plat-ns{background:rgba(230,0,18,.18);border:1px solid rgba(230,0,18,.3);color:#ff6670;}
+.plat-mobile{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:var(--purple);}
+.gc-h-bot{display:flex;align-items:center;gap:.55rem;
+  transform:translateY(8px);opacity:0;transition:transform .38s .12s var(--ease),opacity .38s .12s;}
+.gc:hover .gc-h-bot{transform:translateY(0);opacity:1;}
+.gc-h-price-wrap{flex:1;}
+.gc-h-price{font-family:var(--f1);font-size:.95rem;font-weight:900;color:var(--green);line-height:1;}
+.gc-h-price.free-price{color:var(--purple);}
+.gc-h-was{font-size:.68rem;color:var(--t3);text-decoration:line-through;margin-top:.1rem;font-family:var(--f3);}
+.gc-h-disc{display:inline-block;padding:.07rem .3rem;background:rgba(255,61,61,.15);
+  border:1px solid rgba(255,61,61,.28);border-radius:3px;
+  font-family:var(--f3);font-size:.54rem;color:var(--red);margin-left:.28rem;vertical-align:middle;}
+.gc-add{padding:.46rem .82rem;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--cyan),#007799);
+  color:var(--bg);font-family:var(--f1);font-weight:700;font-size:.62rem;letter-spacing:.07em;
+  white-space:nowrap;transition:transform .2s,box-shadow .2s,background .25s;flex-shrink:0;}
+.gc-add:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,229,255,.5);}
+.gc-add.added{background:linear-gradient(135deg,var(--green),#008844);color:#001a08;}
+
+/* Empty state */
+.rg-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1.2rem;padding:8rem 2rem;color:var(--t2);text-align:center;}
+.rg-empty-heart{font-size:3.5rem;opacity:.15;}
+.rg-empty h3{font-family:var(--f1);font-size:1rem;color:var(--t1);margin-bottom:.3rem;}
+.rg-empty p{font-size:.88rem;line-height:1.6;max-width:320px;}
+.rg-empty-cta{margin-top:.5rem;padding:.7rem 1.8rem;border-radius:50px;
+  background:linear-gradient(135deg,var(--pink),#cc2244);color:#fff;
+  font-family:var(--f1);font-size:.72rem;font-weight:700;letter-spacing:.07em;
+  transition:transform .2s,box-shadow .2s;}
+.rg-empty-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,77,106,.4);}
+
+/* ═══════════════════════════════════════════════════
+   CART SIDEBAR — SLIDE FROM RIGHT (transform-based)
+═══════════════════════════════════════════════════ */
+.cart-dimmer{
+  position:fixed;inset:0;z-index:9500;
+  background:rgba(2,6,9,.55);
+  backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;
+  transition:opacity .35s var(--ease),visibility .35s;
+}
+.cart-dimmer.open{opacity:1;visibility:visible;}
+
+.cart-side{
+  position:fixed;top:0;right:0;
+  width:min(400px,100vw);height:100vh;
+  z-index:9600;
+  display:flex;flex-direction:column;
+  background:rgba(8,18,28,.97);
+  backdrop-filter:blur(28px);
+  border-left:1px solid rgba(0,229,255,.18);
+  transform:translateX(100%);
+  transition:transform .38s var(--ease),box-shadow .38s var(--ease);
+  box-shadow:none;
+}
+.cart-side.open{
+  transform:translateX(0);
+  box-shadow:-24px 0 80px rgba(0,0,0,.8);
+}
+
+/* Cart header */
+.cs-hd{
+  display:flex;align-items:center;gap:.6rem;
+  padding:1.3rem 1.4rem 1.1rem;
+  border-bottom:1px solid var(--b);
+  flex-shrink:0;
+}
+.cs-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.18);}
+.cs-icon svg{width:14px;height:14px;fill:none;stroke:var(--cyan);stroke-width:2;stroke-linecap:round;}
+.cs-title{font-family:var(--f1);font-size:.88rem;font-weight:700;letter-spacing:.06em;color:var(--t1);}
+.cs-cnt{padding:.12rem .44rem;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);
+  border-radius:50px;font-family:var(--f3);font-size:.58rem;color:var(--cyan);}
+.cs-close{margin-left:auto;width:28px;height:28px;border-radius:8px;
+  border:1px solid var(--b);color:var(--t2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;transition:all .2s;}
+.cs-close:hover{color:var(--red);border-color:rgba(255,61,61,.3);background:rgba(255,61,61,.06);}
+
+/* Cart items list */
+.cs-list{flex:1;overflow-y:auto;padding:.8rem 1.1rem;
+  display:flex;flex-direction:column;gap:.55rem;}
+.cs-list::-webkit-scrollbar{width:3px;}
+.cs-list::-webkit-scrollbar-thumb{background:rgba(0,229,255,.15);border-radius:2px;}
+
+/* Empty cart */
+.cs-empty{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:.7rem;color:var(--t2);padding:2rem;text-align:center;}
+.cs-empty svg{opacity:.2;}
+.cs-empty h3{font-family:var(--f1);font-size:.82rem;color:var(--t1);}
+.cs-empty p{font-size:.8rem;line-height:1.5;max-width:200px;}
+.cs-empty-shop{margin-top:.3rem;padding:.5rem 1.2rem;border-radius:50px;
+  border:1px solid rgba(0,229,255,.25);color:var(--cyan);font-family:var(--f3);font-size:.62rem;
+  letter-spacing:.06em;transition:all .2s;}
+.cs-empty-shop:hover{background:rgba(0,229,255,.07);border-color:rgba(0,229,255,.4);}
+
+/* Cart item card */
+.ci{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.65rem .75rem;
+  background:rgba(255,255,255,.024);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:10px;
+  transition:border-color .2s,background .2s;
+}
+.ci:hover{background:rgba(255,255,255,.038);border-color:rgba(0,229,255,.12);}
+.ci-cover{
+  width:42px;height:58px;border-radius:6px;overflow:hidden;
+  flex-shrink:0;background:var(--card);
+}
+.ci-cover img{width:100%;height:100%;object-fit:cover;}
+.ci-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.28rem;}
+.ci-name{font-family:var(--f1);font-size:.66rem;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t1);}
+.ci-price{font-family:var(--f3);font-size:.68rem;color:var(--green);line-height:1;}
+.ci-controls{display:flex;align-items:center;gap:.4rem;margin-top:.1rem;}
+.ci-qbtn{width:22px;height:22px;border-radius:5px;
+  border:1px solid rgba(0,229,255,.18);color:var(--t2);
+  font-size:.82rem;display:flex;align-items:center;justify-content:center;
+  transition:all .18s;line-height:1;}
+.ci-qbtn:hover{border-color:rgba(0,229,255,.4);color:var(--cyan);background:rgba(0,229,255,.07);}
+.ci-qv{font-family:var(--f1);font-size:.65rem;min-width:18px;text-align:center;color:var(--t1);}
+.ci-rm{width:22px;height:22px;border-radius:5px;border:1px solid rgba(255,61,61,.15);
+  color:rgba(255,61,61,.45);font-size:.7rem;margin-left:auto;
+  display:flex;align-items:center;justify-content:center;transition:all .18s;flex-shrink:0;align-self:flex-start;}
+.ci-rm:hover{color:var(--red);border-color:rgba(255,61,61,.4);background:rgba(255,61,61,.07);}
+
+/* Cart footer */
+.cs-foot{
+  flex-shrink:0;
+  border-top:1px solid var(--b);
+  padding:1rem 1.4rem 1.3rem;
+  background:rgba(0,0,0,.25);
+}
+.cs-rows{margin-bottom:.9rem;display:flex;flex-direction:column;gap:.3rem;}
+.cs-row{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--t2);}
+.cs-row span:last-child{font-family:var(--f3);}
+.cs-row.total{
+  font-family:var(--f1);font-size:.9rem;color:var(--t1);font-weight:700;
+  padding-top:.65rem;margin-top:.35rem;
+  border-top:1px solid var(--b);
+}
+.cs-row.total span:last-child{color:var(--green);}
+.cs-delivery-note{font-family:var(--f3);font-size:.58rem;color:var(--t3);
+  text-align:center;margin-bottom:.75rem;letter-spacing:.04em;}
+.cs-delivery-note.free{color:rgba(0,255,136,.5);}
+.cs-checkout{
+  width:100%;padding:.78rem;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--green),#008844);color:#001a08;
+  font-family:var(--f1);font-weight:700;font-size:.82rem;letter-spacing:.1em;
+  transition:transform .2s,box-shadow .2s;margin-bottom:.42rem;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+}
+.cs-checkout:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,255,136,.35);}
+.cs-cont{
+  width:100%;padding:.55rem;border-radius:var(--r);
+  border:1px solid var(--b);color:var(--t3);font-size:.78rem;
+  transition:all .2s;text-align:center;letter-spacing:.03em;
+}
+.cs-cont:hover{color:var(--t2);border-color:rgba(0,229,255,.25);}
+
+/* ═══ TOAST ═══ */
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);z-index:99999;
+  padding:.65rem 1.3rem;border-radius:var(--r);font-family:var(--f3);font-size:.78rem;
+  backdrop-filter:blur(14px);display:none;white-space:nowrap;}
+#toast.ok{background:rgba(0,255,136,.11);border:1px solid rgba(0,255,136,.32);color:var(--green);}
+#toast.info{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.32);color:var(--cyan);}
+#toast.wish{background:rgba(255,77,106,.1);border:1px solid rgba(255,77,106,.32);color:var(--pink);}
+#toast.show{display:block;animation:toastIn .3s var(--ease);}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ═══ FOOTER ═══ */
+footer{position:relative;z-index:10;border-top:1px solid var(--b);padding:2.5rem 5vw 1.8rem;}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;max-width:1400px;margin:0 auto 1.8rem;}
+.ftb{font-family:var(--f1);font-size:1rem;font-weight:900;margin-bottom:.4rem;}
+.ftb-s{color:var(--t2);font-size:.8rem;max-width:220px;line-height:1.55;}
+.fg h4{font-family:var(--f1);font-size:.7rem;letter-spacing:.1em;color:var(--t1);margin-bottom:.55rem;}
+.fg a{display:block;font-size:.8rem;color:var(--t2);margin-bottom:.28rem;transition:color .2s;}
+.fg a:hover{color:var(--cyan);}
+.ft-bot{display:flex;justify-content:space-between;align-items:center;padding-top:1.2rem;
+  border-top:1px solid var(--b);font-size:.73rem;color:var(--t2);flex-wrap:wrap;gap:.5rem;
+  max-width:1400px;margin:0 auto;}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:1200px){.games-grid{grid-template-columns:repeat(4,1fr);}}
+@media(max-width:900px){
+  .nav-links{display:none;}.hbg{display:flex;}
+  .games-grid{grid-template-columns:repeat(3,1fr);}
+  .ft{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:640px){.games-grid{grid-template-columns:repeat(2,1fr);gap:.85rem;}.ph-meta{display:none;}}
+@media(max-width:400px){.games-grid{grid-template-columns:repeat(2,1fr);gap:.6rem;}.catalog-wrap{padding:1.5rem 3vw 4rem;}}
+@media(hover:none){.gc-hover{display:none!important;}}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+
+<nav class="nav" id="NAV">
+  <a href="index.html" class="brand">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><polygon points="12 2 22 7 22 17 12 22 2 17 2 7 12 2" stroke="#00e5ff" stroke-width="1.8" fill="rgba(0,229,255,.08)"/></svg>
+    Game<span class="c">Nexus</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="ai-engine.html">AI Engine</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <!-- Wishlist icon — filled/active since we're ON the wishlist page -->
+    <a class="wish-nav" href="wishlist.html" title="My Wishlist">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span class="wn-badge" id="wishNavBadge">0</span>
+    </a>
+    <button class="cart-btn" onclick="openCart()" title="Cart">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6l1.6-8.4H6"/></svg>
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <a class="nav-cta" href="ai-engine.html">AI Engine</a>
+  </div>
+  <button class="hbg" id="HBG"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="ph-inner">
+    <div>
+      <p class="ph-kicker">// YOUR SAVED GAMES</p>
+      <h1 class="ph-title">My <em>Wishlist.</em></h1>
+      <p class="ph-sub">Your saved games, all in one place. Add to cart or let the <a href="ai-engine.html" style="color:var(--pink)">AI Engine</a> find your next favourite.</p>
+    </div>
+    <div class="ph-meta">
+      <div class="ph-stat"><div class="ph-num" id="wishCount">0</div><div class="ph-label">Saved Games</div></div>
+      <div class="ph-divider"></div>
+      <div class="ph-actions">
+        <button class="btn-shop" onclick="window.location.href='collections.html'">+ Browse More</button>
+        <button class="btn-clear" onclick="clearWishlist()">Clear All</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GRID -->
+<div class="catalog-wrap">
+  <div class="games-grid" id="gamesGrid"></div>
+</div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-dimmer" id="cartDimmer" onclick="closeCart()"></div>
+<div class="cart-side" id="cartSide">
+  <div class="cs-hd">
+    <div class="cs-icon">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6l1.6-8.4H6"/></svg>
+    </div>
+    <span class="cs-title">Cart</span>
+    <span class="cs-cnt" id="csCount">0 items</span>
+    <button class="cs-close" onclick="closeCart()">&#x2715;</button>
+  </div>
+  <div class="cs-list" id="csList"></div>
+  <div class="cs-foot" id="csFoot" style="display:none">
+    <div class="cs-rows" id="csRows"></div>
+    <p class="cs-delivery-note" id="deliveryNote"></p>
+    <button class="cs-checkout" onclick="goCheckout()">
+      Checkout
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <button class="cs-cont" onclick="closeCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<footer>
+  <div class="ft">
+    <div>
+      <div class="ftb">Game<span class="c">Nexus</span></div>
+      <div class="ftb-s">The intelligent gaming marketplace. Multi-platform, AI-powered, player-first.</div>
+    </div>
+    <div class="fg"><h4>Browse</h4><a href="index.html">Home</a><a href="collections.html">Collections</a><a href="#">New Releases</a></div>
+    <a href="ai-engine.html">AI Engine</a></div>
+    <div class="fg"><h4>GameNexus</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="#">Privacy</a></div>
+  </div>
+  <div class="ft-bot">
+    <span>&copy; 2025 GameNexus. All rights reserved.</span>
+    <span>Data: <span class="c">Steam · PlayStation · Xbox · Nintendo · Mobile</span></span>
+  </div>
+</footer>
+
+<script>
+'use strict';
+const GAMES=[
+  {id:1245620,name:'Elden Ring',genre:'Action RPG',plats:["PC", "PS5", "Xbox"],price:49.99,was:59.99,disc:17,rating:4.9,badge:"pick",tagline:'An open world forged by FromSoftware and George R.R. Martin. The defining RPG of the decade.'},
+  {id:814380,name:'Sekiro: Shadows Die Twice',genre:'Souls-like',plats:["PC", "PS5", "Xbox"],price:39.99,was:null,disc:0,rating:4.8,badge:null,tagline:'One sword. One arm. A thousand deaths. The most precise combat FromSoftware ever designed.'},
+  {id:1948080,name:'Armored Core VI',genre:'Mech Action',plats:["PC", "PS5", "Xbox"],price:54.99,was:null,disc:0,rating:4.7,badge:"new",tagline:"FromSoftware's mech franchise reborn — fast, brutal, and endlessly customisable."},
+  {id:1627720,name:'Lies of P',genre:'Souls-like',plats:["PC", "PS5", "Xbox"],price:44.99,was:54.99,disc:18,rating:4.6,badge:"sale",tagline:'A dark Pinocchio reimagining that earns every Soulsborne comparison thrown at it.'},
+  {id:374320,name:'Dark Souls III',genre:'Souls-like',plats:["PC", "PS4", "Xbox"],price:29.99,was:39.99,disc:25,rating:4.8,badge:"sale",tagline:'The most accessible entry point into the Souls trilogy. Still unmatched for boss design.'},
+  {id:335300,name:'Dark Souls II: Scholar',genre:'Souls-like',plats:["PC", "PS4", "Xbox"],price:19.99,was:null,disc:0,rating:4.5,badge:null,tagline:'The divisive middle child — more punishing than its siblings but uniquely rewarding.'},
+  {id:570940,name:'Dark Souls Remastered',genre:'Souls-like',plats:["PC", "PS4", "Xbox"],price:34.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Lordran in 60fps. The game that started a genre, now polished for modern hardware.'},
+  {id:1325200,name:'Nioh 2',genre:'Action RPG',plats:["PC", "PS5", "PS4"],price:39.99,was:49.99,disc:20,rating:4.7,badge:"sale",tagline:'The samurai souls-like perfected. More build variety than any FromSoftware title.'},
+  {id:2243870,name:'Wo Long: Fallen Dynasty',genre:'Souls-like',plats:["PC", "PS5", "Xbox"],price:54.99,was:null,disc:0,rating:4.4,badge:null,tagline:"Three Kingdoms China, dark fantasy style. Team Ninja's fastest and most aggressive title yet."},
+  {id:1501750,name:'Lords of the Fallen',genre:'Souls-like',plats:["PC", "PS5", "Xbox"],price:49.99,was:59.99,disc:17,rating:4.3,badge:"sale",tagline:'A dual-world Souls-like where the living and dead overlap. Gorgeous and challenging.'},
+  {id:1897290,name:'Remnant II',genre:'Action RPG',plats:["PC", "PS5", "Xbox"],price:44.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'A third-person shooter roguelike with exceptional boss design and co-op play.'},
+  {id:1210001,name:'Mortal Shell',genre:'Souls-like',plats:["PC", "PS5", "Xbox"],price:24.99,was:34.99,disc:28,rating:4.3,badge:"sale",tagline:'Inhabit the shells of fallen warriors. A focused, atmospheric Souls-like with a clever mechanic.'},
+  {id:678960,name:'Code Vein',genre:'Souls-like',plats:["PC", "PS4", "Xbox"],price:29.99,was:49.99,disc:40,rating:4.3,badge:"sale",tagline:'Anime vampires in a post-apocalyptic world. More forgiving than Souls with a strong companion system.'},
+  {id:2114740,name:'Blasphemous 2',genre:'Action Platformer',plats:["PC", "PS5", "Xbox", "Switch"],price:22.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'A pixel-art fever dream of Catholic imagery and brutal 2D combat. A worthy successor.'},
+  {id:2054970,name:"Dragon's Dogma 2",genre:'Action RPG',plats:["PC", "PS5", "Xbox"],price:54.99,was:null,disc:0,rating:4.5,badge:"new",tagline:"Pawn companions, massive emergent battles, and an open world unlike any other. Capcom's boldest."},
+  {id:1887560,name:'Star Wars Jedi: Survivor',genre:'Action Adventure',plats:["PC", "PS5", "Xbox"],price:49.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Cal Kestis returns with more Force abilities, better combat, and a genuinely emotional story.'},
+  {id:1778820,name:'Wo Long: Fallen Dynasty',genre:'Action RPG',plats:["PC"],price:34.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Three Kingdoms period China through a supernatural lens. Deflection mastery is deeply satisfying.'},
+  {id:1086940,name:"Baldur's Gate 3",genre:'RPG',plats:["PC", "PS5"],price:54.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'The most ambitious RPG ever made. 174 hours of story, thousands of choices, full co-op.'},
+  {id:292030,name:'The Witcher 3',genre:'Open World RPG',plats:["PC", "PS5", "Xbox", "Switch"],price:7.99,was:29.99,disc:73,rating:4.9,badge:"sale",tagline:'Still the gold standard for open-world storytelling. The DLC alone is worth it.'},
+  {id:1091500,name:'Cyberpunk 2077',genre:'Action RPG',plats:["PC", "PS5", "Xbox"],price:34.99,was:59.99,disc:42,rating:4.7,badge:"sale",tagline:'Night City fully realised. After Phantom Liberty this is the immersive RPG it always promised.'},
+  {id:632470,name:'Disco Elysium',genre:'Detective RPG',plats:["PC", "PS5", "PS4"],price:35.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'Every skill is a voice in your head. The most original game of the last decade.'},
+  {id:524220,name:'NieR: Automata',genre:'Action RPG',plats:["PC", "PS4", "Xbox"],price:24.99,was:44.99,disc:44,rating:4.8,badge:"sale",tagline:"Play it three times — you won't understand the full story until your third playthrough."},
+  {id:2012440,name:'Hogwarts Legacy',genre:'Open World RPG',plats:["PC", "PS5", "Xbox"],price:39.99,was:59.99,disc:33,rating:4.5,badge:"sale",tagline:'The Hogwarts experience fans have wanted for decades, delivered in full.'},
+  {id:1593500,name:'God of War',genre:'Action Adventure',plats:["PC", "PS5", "PS4"],price:39.99,was:49.99,disc:20,rating:4.9,badge:"pick",tagline:'Kratos as a father. Filmed in one continuous shot. Redefines what action games can say.'},
+  {id:1174180,name:'Red Dead Redemption 2',genre:'Open World',plats:["PC", "PS4", "Xbox"],price:34.99,was:54.99,disc:36,rating:4.9,badge:"sale",tagline:'The most immersive open world ever made. Arthur Morgan is the finest protagonist in any game.'},
+  {id:2215430,name:'Ghost of Tsushima: DC',genre:'Open World',plats:["PC", "PS5", "PS4"],price:44.99,was:null,disc:0,rating:4.8,badge:"new",tagline:'A love letter to Kurosawa-era samurai cinema. The most beautiful open world ever made.'},
+  {id:870780,name:'Control',genre:'Action / Metroidvania',plats:["PC", "PS5", "PS4", "Xbox"],price:19.99,was:34.99,disc:43,rating:4.6,badge:"sale",tagline:"The Federal Bureau of Control is under siege. Remedy's strangest, most atmospheric world yet."},
+  {id:2050650,name:'Resident Evil 4 Remake',genre:'Survival Horror',plats:["PC", "PS5", "PS4", "Xbox"],price:44.99,was:54.99,disc:18,rating:4.8,badge:"sale",tagline:'The definitive version of a genre-defining game. Rebuilt completely from the ground up.'},
+  {id:1874260,name:'Alan Wake 2',genre:'Psychological Horror',plats:["PC", "PS5", "Xbox"],price:49.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:"Remedy's most ambitious game — a meta-horror in which fiction and reality dissolve."},
+  {id:367520,name:'Hollow Knight',genre:'Metroidvania',plats:["PC", "PS4", "Xbox", "Switch"],price:11.99,was:null,disc:0,rating:4.9,badge:null,tagline:'40+ hours in a handcrafted underground kingdom. The best £12 you will spend on any game.'},
+  {id:504230,name:'Celeste',genre:'Precision Platformer',plats:["PC", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'A game about climbing a mountain that is really about mental health. Brutally good.'},
+  {id:1145360,name:'Hades',genre:'Roguelike',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'The rogue-like that proved the genre could have a great story. Supergiant at their peak.'},
+  {id:588650,name:'Dead Cells',genre:'Roguelike',plats:["PC", "PS4", "Xbox", "Switch"],price:22.99,was:null,disc:0,rating:4.8,badge:null,tagline:'Perfect controls. Relentless enemy design. Hundreds of hours of build variety. Gold standard.'},
+  {id:646570,name:'Slay the Spire',genre:'Roguelike Deckbuilder',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:19.99,was:null,disc:0,rating:4.9,badge:null,tagline:'The deckbuilder that started a genre. Infinitely replayable, perfectly balanced.'},
+  {id:1794680,name:'Vampire Survivors',genre:'Bullet Hell',plats:["PC", "PS5", "PS4", "Xbox", "Switch", "Mobile"],price:3.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'£3.99. 200 hours. The most addictive game made in the last five years.'},
+  {id:413150,name:'Stardew Valley',genre:'Farming Sim',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:10.99,was:null,disc:0,rating:4.9,badge:null,tagline:'One developer. Ten years. Countless updates. The definitive cosy farming game.'},
+  {id:1868140,name:'Dave the Diver',genre:'Hybrid Adventure',plats:["PC", "Switch", "Mobile"],price:17.99,was:null,disc:0,rating:4.8,badge:"new",tagline:'Dive by day, run a sushi restaurant by night. Impossibly charming and surprisingly deep.'},
+  {id:264710,name:'Subnautica',genre:'Survival',plats:["PC", "PS5", "PS4", "Xbox"],price:24.99,was:34.99,disc:29,rating:4.8,badge:"sale",tagline:'Survive on an alien ocean planet. The most atmospheric survival game ever made.'},
+  {id:892970,name:'Valheim',genre:'Survival / Crafting',plats:["PC", "Xbox"],price:17.99,was:null,disc:0,rating:4.8,badge:null,tagline:'Viking afterlife survival with procedural worlds. The best co-op survival game available.'},
+  {id:1145360,name:'Hades II (Early Access)',genre:'Roguelike',plats:["PC"],price:22.99,was:null,disc:0,rating:4.8,badge:"new",tagline:"The sequel that improves on an already-perfect formula. Melinoe's journey is gripping."},
+  {id:1057090,name:'Ori and the Will of the Wisps',genre:'Platformer',plats:["PC", "Xbox", "Switch"],price:19.99,was:24.99,disc:20,rating:4.9,badge:"sale",tagline:'The most gorgeous platformer ever made. A story that will genuinely move you.'},
+  {id:1687950,name:'Persona 5 Royal',genre:'JRPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:34.99,was:49.99,disc:30,rating:4.9,badge:"sale",tagline:'Style, story, and systems combine into something irreplaceable. A JRPG masterpiece.'},
+  {id:638970,name:'Yakuza 0',genre:'Action / Drama',plats:["PC", "PS4", "Xbox"],price:14.99,was:19.99,disc:25,rating:4.9,badge:"sale",tagline:'1980s Osaka and Kamurocho in meticulous detail. The best entry point into the Like a Dragon series.'},
+  {id:1364780,name:'Street Fighter 6',genre:'Fighting',plats:["PC", "PS5", "PS4", "Xbox"],price:49.99,was:54.99,disc:9,rating:4.7,badge:null,tagline:'The fighting game renaissance Capcom promised. The best new-player experience in the genre.'},
+  {id:1196590,name:'Resident Evil Village',genre:'Survival Horror',plats:["PC", "PS5", "PS4", "Xbox"],price:29.99,was:39.99,disc:25,rating:4.7,badge:"sale",tagline:"Lady Dimitrescu's village conceals terrors beyond one iconic vampire. Varied and brilliant."},
+  {id:391540,name:'Undertale',genre:'RPG',plats:["PC", "PS4", "Switch"],price:6.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:"Complete this without killing anyone — and discover one of gaming's most emotional stories."},
+  {id:105600,name:'Terraria',genre:'Sandbox / Action',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:8.99,was:null,disc:0,rating:4.9,badge:null,tagline:'14 years of updates. The most content-rich game for under £10.'},
+  {id:1659040,name:'Hitman: World of Assassination',genre:'Stealth',plats:["PC", "PS5", "PS4", "Xbox"],price:39.99,was:59.99,disc:33,rating:4.8,badge:"sale",tagline:'The complete trilogy. The most creative use of space in any stealth game.'},
+  {id:480490,name:'Prey',genre:'Immersive Sim',plats:["PC", "PS4", "Xbox"],price:9.99,was:29.99,disc:67,rating:4.7,badge:"sale",tagline:"A space station overrun by shapeshifters. Arkane's most underrated and most ambitious game."},
+  {id:403640,name:'Dishonored 2',genre:'Stealth Action',plats:["PC", "PS4", "Xbox"],price:14.99,was:29.99,disc:50,rating:4.7,badge:"sale",tagline:'A clockwork mansion puzzle box. Stealth or chaos — both are equally valid, equally beautiful.'},
+  {id:1446780,name:'Monster Hunter Rise',genre:'Action RPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:29.99,was:39.99,disc:25,rating:4.7,badge:"sale",tagline:'The most mobile and exhilarating Monster Hunter. Silkbind attacks transform the formula.'},
+  {id:1151640,name:'Horizon Zero Dawn',genre:'Open World RPG',plats:["PC", "PS4"],price:19.99,was:34.99,disc:43,rating:4.7,badge:"sale",tagline:"Robot dinosaurs on a reclaimed Earth. The backstory reveal is one of gaming's finest plot twists."},
+  {id:1252330,name:'Deathloop',genre:'FPS / Roguelike',plats:["PC", "PS5", "Xbox"],price:19.99,was:39.99,disc:50,rating:4.6,badge:"sale",tagline:"Kill eight targets before midnight resets. Arkane's most elegant immersive sim."},
+  {id:630,name:'Dota 2',genre:'Strategy / MOBA',plats:["PC"],price:0.0,was:null,disc:0,rating:4.5,badge:null,tagline:'The deepest, most complex MOBA ever made. Free to play, a lifetime to master.'},
+  {id:730,name:'Counter-Strike 2',genre:'FPS',plats:["PC"],price:0.0,was:null,disc:0,rating:4.6,badge:"new",tagline:'The definitive competitive FPS. Smoke overhauls and Source 2 make CS better than ever.'},
+  {id:252490,name:'Rust',genre:'Survival / Multiplayer',plats:["PC", "PS4", "Xbox"],price:34.99,was:null,disc:0,rating:4.4,badge:null,tagline:"Naked on a beach. Gather resources. Don't trust anyone. The original brutal survival."},
+  {id:1085118,name:'Like a Dragon: Ishin',genre:'Action RPG',plats:["PC", "PS5", "Xbox"],price:54.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Kiryu in the Bakumatsu era. Stunning recreation of Kyo through the Like a Dragon lens.'},
+  {id:2291450,name:'Like a Dragon: Infinite Wealth',genre:'JRPG',plats:["PC", "PS5", "Xbox"],price:54.99,was:null,disc:0,rating:4.8,badge:"new",tagline:'Hawaii-set JRPG adventure. Ichiban and Kiryu together for the first time. Exceptional.'},
+  {id:834530,name:'Yakuza Kiwami',genre:'Action / Drama',plats:["PC", "PS4"],price:14.99,was:19.99,disc:25,rating:4.6,badge:null,tagline:'The original Yakuza 1 fully rebuilt. The best way to start the series after Yakuza 0.'},
+  {id:1113000,name:'Persona 4 Golden',genre:'JRPG',plats:["PC"],price:14.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'A murder mystery in a small town, a TV dungeon, and the most loveable cast in any JRPG.'},
+  {id:1662010,name:'Tales of Arise',genre:'JRPG',plats:["PC", "PS5", "PS4", "Xbox"],price:39.99,was:49.99,disc:20,rating:4.6,badge:"sale",tagline:'The most accessible Tales entry, with some of the best action combat in any JRPG.'},
+  {id:1971650,name:'Octopath Traveler 2',genre:'JRPG',plats:["PC", "PS5", "PS4", "Switch"],price:49.99,was:null,disc:0,rating:4.7,badge:null,tagline:'HD-2D pixel art at its absolute finest. Eight intertwined stories, each expertly told.'},
+  {id:1328670,name:'Mass Effect Legendary Edition',genre:'Action RPG',plats:["PC", "PS4", "Xbox"],price:39.99,was:59.99,disc:33,rating:4.9,badge:"sale",tagline:'All three games, hundreds of DLC, fully remastered. The best space opera in gaming.'},
+  {id:310530,name:'Divinity: Original Sin 2',genre:'RPG',plats:["PC", "PS4", "Xbox", "Switch"],price:34.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'Turn-based tactical RPG with full co-op and extraordinary systemic depth. A landmark.'},
+  {id:1158310,name:'Crusader Kings 3',genre:'Grand Strategy',plats:["PC"],price:39.99,was:49.99,disc:20,rating:4.8,badge:null,tagline:'Rule a medieval dynasty across centuries. Part strategy, part soap opera, entirely unique.'},
+  {id:281990,name:'Stellaris',genre:'Grand Strategy',plats:["PC", "PS4", "Xbox"],price:19.99,was:34.99,disc:43,rating:4.7,badge:"sale",tagline:'Build and manage a space-faring empire from first contact to galactic dominance.'},
+  {id:394360,name:'Hearts of Iron 4',genre:'Grand Strategy',plats:["PC"],price:19.99,was:39.99,disc:50,rating:4.6,badge:"sale",tagline:"The definitive WWII grand strategy. Rewrite history from any nation's perspective."},
+  {id:255710,name:'Cities: Skylines',genre:'City Builder',plats:["PC", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.7,badge:null,tagline:"The most detailed city builder ever made. An entire career's worth of urban planning."},
+  {id:323190,name:'Frostpunk',genre:'Survival Strategy',plats:["PC", "PS4", "Xbox"],price:14.99,was:24.99,disc:40,rating:4.8,badge:"sale",tagline:'Manage the last city on Earth as coal runs out. Brutal, tense, morally draining.'},
+  {id:1649880,name:'Frostpunk 2',genre:'Survival Strategy',plats:["PC"],price:44.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'A century after Frostpunk 1 — bigger city, bigger factions, bigger moral crises.'},
+  {id:282070,name:'This War of Mine',genre:'Survival',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:11.99,was:null,disc:0,rating:4.7,badge:null,tagline:'War from a civilian perspective. One of the most emotionally affecting games ever made.'},
+  {id:1599340,name:'Factorio',genre:'Factory Building',plats:["PC"],price:30.0,was:null,disc:0,rating:4.9,badge:"pick",tagline:'Build and automate factories that eventually span entire planets. Impossible to put down.'},
+  {id:526870,name:'Satisfactory',genre:'Factory Building',plats:["PC"],price:32.99,was:null,disc:0,rating:4.8,badge:null,tagline:'3D Factorio with a gorgeous alien world. Building in three dimensions changes everything.'},
+  {id:1557960,name:'Dyson Sphere Program',genre:'Factory Building',plats:["PC"],price:19.99,was:null,disc:0,rating:4.8,badge:null,tagline:'Build a Dyson sphere around a star. The most visually spectacular factory game.'},
+  {id:294100,name:'RimWorld',genre:'Colony Sim',plats:["PC"],price:29.99,was:null,disc:0,rating:4.9,badge:null,tagline:'Three AI storytellers generate crises for your colony. Dwarf Fortress accessible.'},
+  {id:975370,name:'Dwarf Fortress (Steam)',genre:'Colony Sim',plats:["PC"],price:24.99,was:null,disc:0,rating:4.8,badge:"new",tagline:'The original colony sim — now with graphics. 20 years of depth condensed into a UI you can read.'},
+  {id:1407368,name:'Deep Rock Galactic',genre:'Co-op Shooter',plats:["PC", "PS5", "PS4", "Xbox"],price:24.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'Space dwarves vs alien bugs. The finest co-op shooter made, no exceptions.'},
+  {id:1336490,name:'Against the Storm',genre:'City Builder',plats:["PC"],price:18.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'Build settlements in a never-ending storm. The most innovative city builder in years.'},
+  {id:1363080,name:'Manor Lords',genre:'City Builder',plats:["PC"],price:24.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'Medieval city management with real-time battles. The most beautiful village builder available.'},
+  {id:420,name:'Portal 2',genre:'Puzzle',plats:["PC", "PS3", "Xbox 360"],price:9.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'The greatest puzzle game ever made. Co-op adds another 8 hours that are equally perfect.'},
+  {id:400,name:'Portal',genre:'Puzzle',plats:["PC"],price:9.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:"The cake is a lie. Valve's first masterpiece — a puzzle game with a personality."},
+  {id:49520,name:'Borderlands 2',genre:'Looter Shooter',plats:["PC", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.7,badge:null,tagline:'The looter shooter that defined a genre. Billions of guns, great characters, brilliant co-op.'},
+  {id:397540,name:'Borderlands 3',genre:'Looter Shooter',plats:["PC", "PS4", "Xbox"],price:24.99,was:39.99,disc:38,rating:4.5,badge:"sale",tagline:'More guns, better mechanics, fun co-op. The gameplay loop is as satisfying as ever.'},
+  {id:2379780,name:"Baldur's Gate: Enhanced Edition",genre:'RPG',plats:["PC", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.7,badge:null,tagline:'The RPG that defined a genre, now enhanced and updated for modern systems.'},
+  {id:1262350,name:'Sea of Stars',genre:'JRPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:32.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'A love letter to classic 16-bit JRPGs. Eclipse-powered magic and exceptional pixel art.'},
+  {id:1244460,name:'Inscryption',genre:'Roguelike / Horror',plats:["PC"],price:16.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'A card game that becomes something else entirely. One of the most inventive games ever made.'},
+  {id:1418000,name:'Balatro',genre:'Roguelike Deckbuilder',plats:["PC", "PS5", "PS4", "Xbox", "Switch", "Mobile"],price:12.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'Poker-based roguelike deckbuilder. Impossible to stop once you start. GOTY 2024 contender.'},
+  {id:1870870,name:'Dave the Diver DLC',genre:'Hybrid Adventure',plats:["PC"],price:4.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Godzilla x Dave the Diver — an enormous monster comes to the sushi restaurant.'},
+  {id:251570,name:'7 Days to Die',genre:'Survival / Horror',plats:["PC", "PS4", "Xbox"],price:24.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Survive zombie hordes while building defences. Crafting, looting, and base-building combined.'},
+  {id:440900,name:'Prey: Mooncrash',genre:'Immersive Sim',plats:["PC", "Xbox"],price:8.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A roguelike expansion to Prey. Five characters, one moon base, infinite replays.'},
+  {id:1468010,name:'Pathfinder: Wrath of the Righteous',genre:'RPG',plats:["PC", "PS5", "PS4", "Xbox"],price:44.99,was:null,disc:0,rating:4.6,badge:null,tagline:"The most mechanically complex cRPG since Baldur's Gate 2. For hardcore fans only."},
+  {id:1030680,name:'Wasteland 3',genre:'RPG',plats:["PC", "PS4", "Xbox"],price:24.99,was:44.99,disc:44,rating:4.5,badge:"sale",tagline:'Post-apocalyptic Colorado. A classic isometric RPG with excellent writing and dark humour.'},
+  {id:881020,name:'Outer Wilds',genre:'Exploration / Mystery',plats:["PC", "PS5", "PS4", "Xbox"],price:21.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'A solar system that explodes every 22 minutes. Discover why. An unforgettable mystery.'},
+  {id:2103120,name:'Storyteller',genre:'Puzzle',plats:["PC", "Switch"],price:8.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Construct stories panel by panel. A puzzle game about narrative logic and creative play.'},
+  {id:1190460,name:'Cult of the Lamb',genre:'Roguelike / Sim',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:21.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'Build and manage a cult between roguelike dungeon runs. Darkly charming.'},
+  {id:382900,name:'Risk of Rain 2',genre:'Roguelike',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:24.99,was:null,disc:0,rating:4.7,badge:null,tagline:'A third-person roguelike with bullet-hell elements. Multiplayer makes it sing.'},
+  {id:250900,name:'Binding of Isaac: Repentance',genre:'Roguelike',plats:["PC", "PS5", "PS4", "Xbox", "Switch", "Mobile"],price:14.99,was:null,disc:0,rating:4.9,badge:null,tagline:'Years of DLC have made this a masterclass in procedural design. 100+ hours of content.'},
+  {id:1332010,name:'Noita',genre:'Roguelike',plats:["PC"],price:14.99,was:null,disc:0,rating:4.8,badge:null,tagline:'Every pixel is physically simulated. The most technically ambitious roguelike ever made.'},
+  {id:311690,name:'Enter the Gungeon',genre:'Roguelike',plats:["PC", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.8,badge:null,tagline:'A gun dungeon themed around guns. Every item is a gun pun. Deeply satisfying action.'},
+  {id:1811790,name:'New Tales from the Borderlands',genre:'Adventure',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:29.99,was:44.99,disc:33,rating:4.1,badge:"sale",tagline:'A narrative return to Pandora. Choose your story across five chapters of corporate satire.'},
+  {id:1145360,name:'Hades 2 (EA)',genre:'Roguelike',plats:["PC"],price:24.99,was:null,disc:0,rating:4.8,badge:"new",tagline:'An early access sequel that already surpasses most finished games. Melinoe is magnificent.'},
+  {id:230410,name:'Warframe',genre:'Free-to-Play Action',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:0.0,was:null,disc:0,rating:4.5,badge:null,tagline:'One of the best free-to-play games ever made. Ten years of content, fantastic movement.'},
+  {id:1174922,name:'Forza Horizon 4',genre:'Racing',plats:["PC", "Xbox"],price:54.99,was:null,disc:0,rating:4.8,badge:"sale",tagline:'Britain through four seasons. The greatest open-world racing game ever made.'},
+  {id:1551360,name:'Forza Horizon 5',genre:'Racing',plats:["PC", "Xbox"],price:54.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'Mexico in stunning detail. The best-looking and most content-rich Forza yet.'},
+  {id:2443350,name:'Forza Motorsport',genre:'Racing',plats:["PC", "Xbox"],price:64.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'Classic Forza track racing rebuilt from the ground up. Meticulous car physics.'},
+  {id:1237320,name:'Halo Infinite',genre:'FPS',plats:["PC", "Xbox"],price:39.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Master Chief returns with the best movement in the series. Multiplayer is free to play.'},
+  {id:1716740,name:'Palworld',genre:'Survival',plats:["PC", "Xbox"],price:25.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Pokémon with guns, factories, and dark humour. Early access sensation.'},
+  {id:1716550,name:'Sons of the Forest',genre:'Survival Horror',plats:["PC"],price:24.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'A woodland horror with outstanding building mechanics and relentless cannibal AI.'},
+  {id:1627590,name:'Sons of the Forest Companion',genre:'Survival Horror',plats:["PC"],price:24.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Co-op survival in the forest. Virginia and Kelvin are the best NPC companions in the genre.'},
+  {id:1659420,name:'Lethal Company',genre:'Co-op Horror',plats:["PC"],price:7.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'Collect scrap for an evil corporation while trying not to die. The co-op horror of 2023.'},
+  {id:892710,name:'Phasmophobia',genre:'Co-op Horror',plats:["PC"],price:12.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Identify ghosts in haunted locations. The tension this generates on a budget is remarkable.'},
+  {id:1447690,name:'Gunfire Reborn',genre:'Roguelike FPS',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.6,badge:null,tagline:"A roguelike FPS with elemental builds and excellent co-op. China's finest roguelike export."},
+  {id:582010,name:'MONSTER HUNTER: WORLD',genre:'Action RPG',plats:["PC", "PS4", "Xbox"],price:24.99,was:49.99,disc:50,rating:4.8,badge:"sale",tagline:'The series that made Monster Hunter mainstream. Epic hunts, incredible weapon variety.'},
+  {id:1284210,name:'Elden Ring (Preorder)',genre:'Action RPG',plats:["PC"],price:0,was:null,disc:0,rating:4.9,badge:null,tagline:'Coming soon placeholder'},
+  {id:1593030,name:'Returnal',genre:'Roguelike',plats:["PC", "PS5"],price:49.99,was:null,disc:0,rating:4.6,badge:"new",tagline:"A bullet-hell roguelike narrative on an alien world. PS5's defining launch experience."},
+  {id:2457220,name:'Robocop: Rogue City',genre:'FPS',plats:["PC", "PS5", "Xbox"],price:44.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Be RoboCop. Arrest people. Punch cars. A love letter to an icon that totally works.'},
+  {id:1809000,name:'Wild Hearts',genre:'Action RPG',plats:["PC", "PS5", "Xbox"],price:54.99,was:69.99,disc:22,rating:4.4,badge:"sale",tagline:"EA's answer to Monster Hunter. Building Karakuri traps mid-hunt is genuinely brilliant."},
+  {id:2096450,name:'The Talos Principle 2',genre:'Puzzle',plats:["PC", "PS5", "Xbox"],price:34.99,was:null,disc:0,rating:4.7,badge:"new",tagline:"A philosophical puzzle game about AI and humanity. Croteam's most beautiful and ambitious yet."},
+  {id:2096860,name:'Like a Dragon Gaiden',genre:'Action',plats:["PC", "PS5", "PS4", "Xbox"],price:34.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Kiryu as a spy between the events of Yakuza 6 and Infinite Wealth. A love letter to the character.'},
+  {id:553850,name:'DOOM Eternal',genre:'FPS',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:29.99,was:39.99,disc:25,rating:4.8,badge:"sale",tagline:'The fastest, most demanding FPS ever made. Every arena is a survival dance of death.'},
+  {id:379720,name:'DOOM (2016)',genre:'FPS',plats:["PC", "PS4", "Xbox", "Switch"],price:19.99,was:24.99,disc:20,rating:4.8,badge:"sale",tagline:'The resurrection of DOOM. A masterclass in speed, design, and power fantasy.'},
+  {id:440,name:'Team Fortress 2',genre:'Multiplayer FPS',plats:["PC"],price:0.0,was:null,disc:0,rating:4.5,badge:null,tagline:'Free. Twelve years old. Still played by millions. The character FPS that set the template.'},
+  {id:578080,name:'PUBG',genre:'Battle Royale',plats:["PC", "PS4", "Xbox"],price:29.99,was:null,disc:0,rating:4.4,badge:null,tagline:'The original battle royale. 100 players, one map, tactical survival at its purest.'},
+  {id:1091500,name:'Apex Legends',genre:'Battle Royale',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:0.0,was:null,disc:0,rating:4.5,badge:null,tagline:'The finest movement in any shooter. Free to play, highly polished, diverse Legend roster.'},
+  {id:1517290,name:'Battlefield 2042',genre:'FPS',plats:["PC", "PS5", "PS4", "Xbox"],price:19.99,was:59.99,disc:67,rating:4.2,badge:"sale",tagline:'The Breakthrough mode is exceptional. 128 players, specialists, and enormous maps.'},
+  {id:1273010,name:'Battlefield 1',genre:'FPS',plats:["PC", "PS4", "Xbox"],price:14.99,was:29.99,disc:50,rating:4.7,badge:"sale",tagline:'WWI never looked like this. Atmospheric, beautiful, diverse campaign anthology.'},
+  {id:1237950,name:'Battlefield V',genre:'FPS',plats:["PC", "PS4", "Xbox"],price:14.99,was:29.99,disc:50,rating:4.4,badge:"sale",tagline:'WWII FPS with incredible individual moments. The Pacific DLC is some of the finest content made.'},
+  {id:359550,name:"Tom Clancy's Rainbow Six Siege",genre:'Tactical Shooter',plats:["PC", "PS5", "PS4", "Xbox"],price:19.99,was:null,disc:0,rating:4.5,badge:null,tagline:'The most tactically demanding multiplayer shooter. Eight years of maps, operators, and depth.'},
+  {id:2369390,name:'Call of Duty: Modern Warfare III',genre:'FPS',plats:["PC", "PS5", "PS4", "Xbox"],price:59.99,was:null,disc:0,rating:4.1,badge:null,tagline:'The complete multiplayer experience with improved movement and maps from MW2.'},
+  {id:1962663,name:'Call of Duty: Modern Warfare II',genre:'FPS',plats:["PC", "PS5", "PS4", "Xbox"],price:49.99,was:null,disc:0,rating:4.2,badge:null,tagline:'Revamped gunplay and DMZ extraction mode. The most polished Modern Warfare to date.'},
+  {id:221100,name:'DayZ',genre:'Survival Multiplayer',plats:["PC", "PS4", "Xbox"],price:34.99,was:null,disc:0,rating:4.3,badge:null,tagline:'The original hardcore survival. Permadeath, massive maps, betrayal from every direction.'},
+  {id:107410,name:'Arma 3',genre:'Military Sim',plats:["PC"],price:29.99,was:null,disc:0,rating:4.6,badge:null,tagline:'The most realistic military simulation available. DayZ and PUBG both began here.'},
+  {id:1938090,name:'Warhammer 40K: Space Marine 2',genre:'Action',plats:["PC", "PS5", "Xbox"],price:44.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'Third-person grimdark carnage for the Emperor. The best 40K game made. Full stop.'},
+  {id:2161700,name:'Ghostrunner 2',genre:'Action / Platformer',plats:["PC", "PS5", "Xbox"],price:29.99,was:39.99,disc:25,rating:4.6,badge:"sale",tagline:'One-hit kills both ways. Cyberpunk parkour action that demands perfection.'},
+  {id:1446010,name:'Ghostrunner',genre:'Action / Platformer',plats:["PC", "PS5", "PS4", "Xbox"],price:24.99,was:29.99,disc:17,rating:4.6,badge:"sale",tagline:"Mirror's Edge meets Hotline Miami in a cyberpunk tower. Fail fast, die faster, feel incredible."},
+  {id:1637450,name:'Loopmancer',genre:'Action Platformer',plats:["PC"],price:17.99,was:null,disc:0,rating:4.3,badge:null,tagline:'A cyberpunk roguelite beat-em-up. Die, restart the timeline, improve with each run.'},
+  {id:1203220,name:'TUNIC',genre:'Action / Puzzle',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:24.99,was:null,disc:0,rating:4.7,badge:null,tagline:'An isometric adventure where decoding the in-game manual IS the game. Extraordinarily rewarding.'},
+  {id:1569740,name:'Neon White',genre:'Action Platformer',plats:["PC", "PS5", "Switch"],price:14.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'Kill demons, collect their soul cards, find the fastest route. A racing game disguised as an FPS.'},
+  {id:1229490,name:'Ultrakill',genre:'FPS',plats:["PC"],price:12.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'FPS without equal for style, speed, and depth. Early access and already perfect.'},
+  {id:2254010,name:'Katana Zero',genre:'Action Platformer',plats:["PC", "Switch"],price:12.99,was:null,disc:0,rating:4.8,badge:null,tagline:'A neo-noir action platformer where time slows to a crawl. Every kill is a choreographed dance.'},
+  {id:891160,name:'SUPERHOT',genre:'Puzzle FPS',plats:["PC", "PS4", "Xbox"],price:14.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Time only moves when you move. A simple premise that makes for an extraordinary experience.'},
+  {id:617290,name:'SUPERHOT: Mind Control Delete',genre:'FPS Roguelike',plats:["PC", "PS4", "Xbox"],price:24.99,was:null,disc:0,rating:4.5,badge:"sale",tagline:'SUPERHOT expanded into a full roguelike. More guns, more hackers, more of what works.'},
+  {id:1604030,name:'Returnal (PC)',genre:'Roguelike',plats:["PC"],price:49.99,was:null,disc:0,rating:4.6,badge:"new",tagline:"Housemarque's PS5 masterpiece arrives on PC with even better performance and visuals."},
+  {id:381210,name:'Hunt: Showdown',genre:'Extraction FPS',plats:["PC", "PS5", "PS4", "Xbox"],price:39.99,was:44.99,disc:11,rating:4.5,badge:null,tagline:'Hunt bounty monsters in a Louisiana bayou against other hunters. Exceptional tension.'},
+  {id:1282100,name:'Riders Republic',genre:'Sports',plats:["PC", "PS5", "PS4", "Xbox"],price:29.99,was:59.99,disc:50,rating:4.4,badge:"sale",tagline:'Extreme sports in massive open-world America. Bikes, skis, wingsuits, and chaos.'},
+  {id:2257700,name:'EA Sports FC 24',genre:'Football',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:49.99,was:59.99,disc:17,rating:4.3,badge:"sale",tagline:'The first EA Sports FC — Ultimate Team, VOLTA, and the Career Mode FIFA fans know.'},
+  {id:2328090,name:'F1 23',genre:'Racing',plats:["PC", "PS5", "PS4", "Xbox"],price:44.99,was:54.99,disc:18,rating:4.5,badge:"sale",tagline:'The official F1 game. Braking Point story mode and the most detailed car handling.'},
+  {id:2569040,name:'EA Sports FC 25',genre:'Football',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:59.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'Rush mode, refined Career, and the most lifelike player animations in a football game.'},
+  {id:1389990,name:'NBA 2K24',genre:'Basketball',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:49.99,was:59.99,disc:17,rating:4.1,badge:null,tagline:'The most polished basketball simulation. MyCareer narrative mode is genuinely enjoyable.'},
+  {id:1888930,name:'The Last of Us Part I',genre:'Survival Action',plats:["PC", "PS5"],price:34.99,was:49.99,disc:30,rating:4.7,badge:"new",tagline:"Joel and Ellie's post-pandemic journey rebuilt completely. The benchmark for storytelling."},
+  {id:2028190,name:'God of War: Ragnarök',genre:'Action Adventure',plats:["PC", "PS5", "PS4"],price:59.99,was:null,disc:0,rating:4.9,badge:"new",tagline:'The conclusion to the Norse saga. More combat depth, bigger set pieces, devastating emotion.'},
+  {id:1504920,name:'Hollow Knight: Silksong',genre:'Metroidvania',plats:["PC", "PS5", "Xbox", "Switch"],price:0.0,was:null,disc:0,rating:4.9,badge:null,tagline:"The sequel years in the making. Team Cherry's next epic is almost here. (Coming soon)"},
+  {id:1551360,name:'Forza Horizon 5: Rally Adventure',genre:'Racing',plats:["PC", "Xbox"],price:19.99,was:null,disc:0,rating:4.6,badge:null,tagline:'An expansive rally expansion with new biomes, events, and cars for Forza Horizon 5.'},
+  {id:2217000,name:'Tekken 8',genre:'Fighting',plats:["PC", "PS5", "Xbox"],price:54.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'The most visually spectacular fighting game ever made. Heat system adds genuine strategy.'},
+  {id:2529280,name:'Mortal Kombat 1',genre:'Fighting',plats:["PC", "PS5", "Xbox", "Switch"],price:54.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'A reboot of the rebooted timeline. Invasions, Kameo fighters, and brutal new fatalities.'},
+  {id:1818750,name:'MultiVersus',genre:'Platform Fighter',plats:["PC", "PS5", "PS4", "Xbox"],price:0.0,was:null,disc:0,rating:4.2,badge:null,tagline:'Warner Bros fighters in a platform brawler. Free to play with an ever-growing roster.'},
+  {id:1284190,name:'Guilty Gear -Strive-',genre:'Fighting',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:29.99,was:49.99,disc:40,rating:4.7,badge:"sale",tagline:'The most mechanically rich Arc System Works game. Rock music, anime, and frame-perfect inputs.'},
+  {id:1547960,name:'Dead Island 2',genre:'Action',plats:["PC", "PS5", "PS4", "Xbox"],price:44.99,was:54.99,disc:18,rating:4.5,badge:"new",tagline:'Los Angeles overrun by zombies. Excellent gore system and better-than-expected writing.'},
+  {id:1250410,name:'Disco Elysium: The Final Cut',genre:'Detective RPG',plats:["PC", "PS5", "PS4"],price:35.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'The Final Cut adds full voice acting to the most original RPG of the decade.'},
+  {id:1229070,name:'Midnight Suns',genre:'Strategy / RPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:44.99,was:59.99,disc:25,rating:4.5,badge:"sale",tagline:'X-Men deckbuilder by Firaxis. Better than it sounds — by a significant margin.'},
+  {id:1778820,name:'Disco Elysium',genre:'Detective RPG',plats:["PC"],price:35.99,was:null,disc:0,rating:4.8,badge:null,tagline:'A version of the best game in a decade played without voice acting — the purest form.'},
+  {id:1850640,name:'Need for Speed Unbound',genre:'Racing',plats:["PC", "PS5", "Xbox"],price:34.99,was:59.99,disc:42,rating:4.4,badge:"sale",tagline:'A stylised cel-shaded racer with a hip-hop aesthetic. The most distinctive NFS in years.'},
+  {id:1240440,name:'Gran Turismo 7',genre:'Racing',plats:["PS5", "PS4"],price:54.99,was:null,disc:0,rating:4.6,badge:"exc",tagline:'The most technically accurate driving simulation on a console. 400+ cars at launch.'},
+  {id:1643320,name:'Lies of P',genre:'Souls-like',plats:["PC", "PS5", "Xbox"],price:29.99,was:null,disc:0,rating:4.6,badge:null,tagline:'A more forgiving Souls-like with exceptional level design and a rich Pinocchio storyline.'},
+  {id:1466860,name:'Beacon Pines',genre:'Adventure',plats:["PC", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.5,badge:null,tagline:"A choose-your-own-adventure about a small town's dark secret. Charming and unsettling."},
+  {id:2115100,name:'A Plague Tale: Requiem',genre:'Action Adventure',plats:["PC", "PS5", "Xbox", "Switch"],price:49.99,was:59.99,disc:17,rating:4.6,badge:"sale",tagline:'Amicia and Hugo flee a new inquisition. Rat swarms on a scale that must be seen.'},
+  {id:1062820,name:'A Plague Tale: Innocence',genre:'Action Adventure',plats:["PC", "PS4", "Xbox", "Switch"],price:14.99,was:34.99,disc:57,rating:4.7,badge:"sale",tagline:'A harrowing story of siblings fleeing the Black Death. Narrative-first design done right.'},
+  {id:1811188,name:'Resident Evil 2 Remake',genre:'Survival Horror',plats:["PC", "PS5", "PS4", "Xbox"],price:24.99,was:39.99,disc:38,rating:4.8,badge:"sale",tagline:"Leon S. Kennedy. Raccoon City. Zombies. The remake that started Capcom's renaissance."},
+  {id:952060,name:'Resident Evil 3 Remake',genre:'Survival Horror',plats:["PC", "PS5", "PS4", "Xbox"],price:19.99,was:34.99,disc:43,rating:4.5,badge:"sale",tagline:'Nemesis is relentless. A tighter, more action-focused entry in the remake series.'},
+  {id:2173020,name:'Dead Space Remake',genre:'Survival Horror',plats:["PC", "PS5", "Xbox"],price:54.99,was:null,disc:0,rating:4.7,badge:"new",tagline:"Isaac Clarke's nightmare on the Ishimura, rebuilt in Frostbite. One of horror's finest remakes."},
+  {id:2297000,name:'Silent Hill 2 (2024)',genre:'Survival Horror',plats:["PC", "PS5"],price:59.99,was:null,disc:0,rating:4.7,badge:"new",tagline:"Bloober Team's faithful remake of Konami's horror masterpiece. Pyramid Head returns."},
+  {id:1740310,name:'The Callisto Protocol',genre:'Survival Horror',plats:["PC", "PS5", "PS4", "Xbox"],price:29.99,was:49.99,disc:40,rating:4.2,badge:"sale",tagline:"Glen Schofield's spiritual Dead Space successor. Visceral melee, spectacular gore."},
+  {id:1399570,name:'Amnesia: The Bunker',genre:'Survival Horror',plats:["PC", "PS4", "Xbox"],price:24.99,was:null,disc:0,rating:4.5,badge:null,tagline:'WW1 bunker, a monster stalking the dark, and a revolver with six bullets. Masterful tension.'},
+  {id:282140,name:'Alien: Isolation',genre:'Survival Horror',plats:["PC", "PS4", "Xbox"],price:24.99,was:39.99,disc:38,rating:4.9,badge:"pick",tagline:'The Xenomorph is hunting you. The most faithful Alien experience in any medium.'},
+  {id:342020,name:'Little Nightmares II',genre:'Puzzle Platformer',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:24.99,disc:20,rating:4.6,badge:null,tagline:'A boy and a girl navigating a world of monstrous proportions. Atmospheric horror-platforming.'},
+  {id:329010,name:'Little Nightmares',genre:'Puzzle Platformer',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:9.99,was:14.99,disc:33,rating:4.6,badge:"sale",tagline:'A tiny girl in a raincoat in a world that wants to eat her. Exceptionally unsettling.'},
+  {id:1126290,name:'The Medium',genre:'Psychological Horror',plats:["PC", "PS5", "Xbox"],price:29.99,was:39.99,disc:25,rating:4.3,badge:"sale",tagline:"Two worlds simultaneously. Bloober Team's most ambitious horror, scored by Akira Yamaoka."},
+  {id:1272220,name:'Ghostwire: Tokyo',genre:'Action / Mystery',plats:["PC", "PS5", "Xbox"],price:29.99,was:49.99,disc:40,rating:4.5,badge:"sale",tagline:"A Shibuya emptied of humans, haunted by spirits. Tango Gameworks' folklore-drenched world."},
+  {id:1588790,name:'Returnal: Ascension',genre:'Roguelike',plats:["PS5"],price:49.99,was:null,disc:0,rating:4.6,badge:"exc",tagline:'The co-op expansion to Returnal. Face the alien cycle with a friend for the first time.'},
+  {id:1245350,name:'Spirit Farer',genre:'Cosy Management',plats:["PC", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'A game about death that is entirely about living. You will cry. Buy tissues first.'},
+  {id:1049410,name:'Spiritfarer',genre:'Cosy Management',plats:["PC", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.8,badge:null,tagline:'Captain a magical ferryboat and build a home for spirits. Endlessly warm and occasionally devastating.'},
+  {id:1226560,name:'Monster Train',genre:'Roguelike Deckbuilder',plats:["PC", "Switch"],price:24.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Defend the last burning train to Hell. The Slay the Spire alternative with better mechanics.'},
+  {id:1623730,name:'Loop Hero',genre:'Roguelike',plats:["PC", "Switch"],price:13.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Place tiles to build the world around a looping hero. An idle game with extraordinary depth.'},
+  {id:1070710,name:'Cyberpunk 2077: Phantom Liberty',genre:'DLC',plats:["PC", "PS5", "Xbox"],price:24.99,was:null,disc:0,rating:4.8,badge:"new",tagline:'The expansion that completed Night City. Dog Town, Reed, and the best single mission in any RPG.'},
+  {id:2230880,name:'Mortal Shell: Virtuous Cycle',genre:'Souls-like',plats:["PC", "PS5", "PS4", "Xbox"],price:9.99,was:null,disc:0,rating:4.3,badge:null,tagline:'A roguelite take on the Mortal Shell formula with random enchantments and item progression.'},
+  {id:3000001,name:'Spider-Man 2',genre:'Action Adventure',plats:["PS5"],price:59.99,was:null,disc:0,rating:4.8,badge:"exc",tagline:"Peter and Miles. Venom. A love letter to Marvel's finest hero. Insomniac's crowning achievement."},
+  {id:3000002,name:"Demon's Souls",genre:'Souls-like',plats:["PS5"],price:59.99,was:null,disc:0,rating:4.7,badge:"exc",tagline:"Bluepoint's stunning PS5 launch remake. The origin of a genre, now in full visual fidelity."},
+  {id:3000003,name:'Ratchet & Clank: Rift Apart',genre:'Platformer',plats:["PC", "PS5"],price:39.99,was:59.99,disc:33,rating:4.8,badge:"sale",tagline:'Dimension-hopping platforming action. The most technically impressive game on PS5 at launch.'},
+  {id:3000004,name:'Stellar Blade',genre:'Action',plats:["PS5"],price:59.99,was:null,disc:0,rating:4.5,badge:"exc",tagline:"Eve fights to reclaim Earth from alien creatures. Korean studio Shift Up's breakout title."},
+  {id:3000005,name:'Rise of the Ronin',genre:'Action RPG',plats:["PS5"],price:59.99,was:null,disc:0,rating:4.3,badge:"exc",tagline:"Team Ninja's open-world samurai epic set in Meiji Restoration Japan. The scope is enormous."},
+  {id:3000006,name:'Helldivers 2',genre:'Co-op Shooter',plats:["PC", "PS5"],price:34.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'Spread managed democracy. The satirical co-op shooter that broke records in 2024.'},
+  {id:3000007,name:'Spider-Man: Miles Morales',genre:'Action Adventure',plats:["PC", "PS5", "PS4"],price:44.99,was:null,disc:0,rating:4.8,badge:"sale",tagline:"Miles Morales steps out of Peter's shadow in a gorgeous, emotional standalone adventure."},
+  {id:3000008,name:"Astro's Playroom",genre:'Platformer',plats:["PS5"],price:0.0,was:null,disc:0,rating:4.8,badge:null,tagline:'Free with every PS5. A love letter to PlayStation history and an exceptional showcase for DualSense.'},
+  {id:3000009,name:'Returnal (PS5)',genre:'Roguelike',plats:["PS5"],price:59.99,was:null,disc:0,rating:4.6,badge:"exc",tagline:'The roguelike that redefined the genre with AAA production values and brutal challenge.'},
+  {id:3000010,name:'The Last of Us Part II Remastered',genre:'Survival Action',plats:["PS5"],price:49.99,was:null,disc:0,rating:4.8,badge:"new",tagline:"Ellie's story with No Return roguelike mode, lost levels, and 4K/60fps performance."},
+  {id:3000011,name:'Hogwarts Legacy (PS4)',genre:'Open World RPG',plats:["PS4"],price:39.99,was:59.99,disc:33,rating:4.5,badge:"sale",tagline:'The magical open world on last-gen hardware — still a remarkable achievement.'},
+  {id:3000012,name:'Forspoken',genre:'Action RPG',plats:["PC", "PS5"],price:24.99,was:59.99,disc:58,rating:4.1,badge:"sale",tagline:"Luminous Productions' freerunning action game. Magick traversal that is genuinely novel."},
+  {id:3000013,name:'The Plucky Squire',genre:'Action Adventure',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.5,badge:"new",tagline:"A storybook hero leaps out of the book into a 3D real world. Devolver's most charming release."},
+  {id:3000014,name:'Kena: Bridge of Spirits',genre:'Action Adventure',plats:["PC", "PS5", "PS4"],price:29.99,was:39.99,disc:25,rating:4.7,badge:"sale",tagline:'Spirit guide Kena battles corrupted creatures in a lush forest world. A stunning debut.'},
+  {id:3000015,name:'Pacific Drive',genre:'Driving / Horror',plats:["PC", "PS5"],price:24.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Survive the Olympic Exclusion Zone in a supernatural station wagon. A remarkably original game.'},
+  {id:3000016,name:'Humanity',genre:'Puzzle',plats:["PC", "PS5", "PS4"],price:24.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Guide a Shiba Inu leading an infinite mass of humans through obstacles. Meditative and brilliant.'},
+  {id:3000017,name:'Trepang2',genre:'FPS',plats:["PC"],price:19.99,was:null,disc:0,rating:4.7,badge:null,tagline:'F.E.A.R. is back in spirit. Bullet time, supernatural enemies, and explosive encounters.'},
+  {id:3000018,name:'Clash: Artifacts of Chaos',genre:'Action',plats:["PC", "PS5", "PS4", "Xbox"],price:29.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Brutal combat in a surreal world. Zeno Clash developers return with their most polished game.'},
+  {id:3000019,name:'The Forgotten City',genre:'Adventure / RPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:24.99,was:null,disc:0,rating:4.7,badge:null,tagline:'A Roman city trapped in a time loop. Adapted from a Skyrim mod — and better than most full games.'},
+  {id:3000020,name:'Signalis',genre:'Survival Horror',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:'A retrograde survival horror that channels the best of classic RE and Silent Hill. Unmissable.'},
+  {id:3000021,name:'Beacon Pines DLC',genre:'Adventure',plats:["PC"],price:5.99,was:null,disc:0,rating:4.4,badge:null,tagline:"Additional chapters exploring Pines' world beyond the main story's conclusion."},
+  {id:3000022,name:'Loop Hero DLC',genre:'Roguelike',plats:["PC"],price:4.99,was:null,disc:0,rating:4.4,badge:null,tagline:'New equipment, enemies, and an extended loop for the already-deep idle roguelike.'},
+  {id:3000023,name:'Mario Kart 8 Deluxe',genre:'Racing',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.9,badge:"exc",tagline:'The finest kart racer ever made. 96 tracks across the base game and Booster Course Pass.'},
+  {id:3000024,name:'Super Mario Odyssey',genre:'Platformer',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.9,badge:"exc",tagline:'A globe-trotting 3D platformer of extraordinary variety. Cappy transforms the formula entirely.'},
+  {id:3000025,name:'The Legend of Zelda: TotK',genre:'Action Adventure',plats:["Switch"],price:59.99,was:null,disc:0,rating:4.9,badge:"exc",tagline:'Tears of the Kingdom. The Ultrahand ability redefines a sequel. A worthy follow-up to BotW.'},
+  {id:3000026,name:'The Legend of Zelda: BotW',genre:'Action Adventure',plats:["Switch", "Wii U"],price:49.99,was:null,disc:0,rating:4.9,badge:"exc",tagline:'Breath of the Wild. The game that redefined open-world design. Climbing everything is the mechanic.'},
+  {id:3000027,name:'Super Smash Bros. Ultimate',genre:'Platform Fighter',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.9,badge:"exc",tagline:'The entire roster of Smash Bros history in one game. The ultimate platform fighter.'},
+  {id:3000028,name:'Splatoon 3',genre:'Third-Person Shooter',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.7,badge:"exc",tagline:"Ink-based multiplayer chaos. Nintendo's most polished competitive shooter, now with Salmon Run Plus."},
+  {id:3000029,name:'Animal Crossing: New Horizons',genre:'Life Sim',plats:["Switch"],price:39.99,was:null,disc:0,rating:4.8,badge:null,tagline:"Build your island life at your own pace. The pandemic's great comfort game."},
+  {id:3000030,name:'Metroid Dread',genre:'Metroidvania',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.8,badge:"exc",tagline:'Samus returns in a 2.5D Metroid sequel 19 years in the making. EMMI robots are terrifying.'},
+  {id:3000031,name:'Metroid Prime Remastered',genre:'FPS Adventure',plats:["Switch"],price:34.99,was:null,disc:0,rating:4.9,badge:"exc",tagline:'The 2002 GameCube classic rebuilt with modern visuals. The best remaster ever produced.'},
+  {id:3000032,name:'Fire Emblem: Three Houses',genre:'Tactical RPG',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.8,badge:"exc",tagline:'Teach students, forge bonds, fight wars. The most narrative-rich Fire Emblem game.'},
+  {id:3000033,name:'Xenoblade Chronicles 3',genre:'JRPG',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.8,badge:"exc",tagline:'The JRPG of the Switch era. A 100+ hour epic that earns every minute. Noah and Mio.'},
+  {id:3000034,name:'Kirby and the Forgotten Land',genre:'Platformer',plats:["Switch"],price:44.99,was:null,disc:0,rating:4.7,badge:"exc",tagline:"Kirby in a post-apocalyptic world. His first full 3D adventure, and it's charming to its core."},
+  {id:3000035,name:'Pokémon Legends: Arceus',genre:'Action RPG',plats:["Switch"],price:44.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Pokémon in the ancient past. Catching mechanics reimagined for the first time in the series.'},
+  {id:3000036,name:'Pikmin 4',genre:'Strategy',plats:["Switch"],price:44.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'Lead Pikmin through a recovered alien planet. The most accessible and polished entry.'},
+  {id:3000037,name:'Triangle Strategy',genre:'Tactical RPG',plats:["PC", "Switch"],price:49.99,was:null,disc:0,rating:4.6,badge:null,tagline:"HD-2D tactics with branching narrative choices that actually change the story's direction."},
+  {id:3000038,name:'Bayonetta 3',genre:'Action',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.6,badge:"exc",tagline:'Bayonetta fights across dimensions with a new Demon Masquerade system. Spectacle at max.'},
+  {id:3000039,name:"Luigi's Mansion 3",genre:'Puzzle Adventure',plats:["Switch"],price:44.99,was:null,disc:0,rating:4.7,badge:"exc",tagline:"Luigi vacuums ghosts in a hotel. Nintendo's most polished single-player game of 2019."},
+  {id:3000040,name:'Advance Wars 1+2 Re-Boot Camp',genre:'Tactical',plats:["Switch"],price:39.99,was:null,disc:0,rating:4.6,badge:"exc",tagline:'Beloved GBA tactics games remade with modern visuals. Turn-based strategy at its purest.'},
+  {id:3000041,name:'Sea of Thieves',genre:'Multiplayer Adventure',plats:["PC", "Xbox"],price:39.99,was:null,disc:0,rating:4.5,badge:null,tagline:"Be a pirate. Fight skeletons. Sink ships. Rare's shared-world adventure keeps on growing."},
+  {id:3000042,name:'Grounded',genre:'Survival',plats:["PC", "Xbox"],price:29.99,was:null,disc:0,rating:4.6,badge:null,tagline:"Shrunk to ant-size, survive a back garden. Obsidian Entertainment's most charming game."},
+  {id:3000043,name:'Pentiment',genre:'Adventure',plats:["PC", "Xbox"],price:19.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:'A medieval illustrated manuscript mystery. Obsidian at their most artistically ambitious.'},
+  {id:3000044,name:'Psychonauts 2',genre:'Platformer',plats:["PC", "PS4", "Xbox"],price:34.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:'Raz returns to the Psychonauts. A rare sequel that truly surpasses its original.'},
+  {id:3000045,name:'As Dusk Falls',genre:'Narrative',plats:["PC", "Xbox"],price:24.99,was:null,disc:0,rating:4.4,badge:null,tagline:'An illustrated narrative game about two families at a motel. Excellent for co-op play.'},
+  {id:3000046,name:'Starfield',genre:'Action RPG',plats:["PC", "Xbox"],price:54.99,was:null,disc:0,rating:4.3,badge:"new",tagline:"1000 planets. Bethesda's space RPG is ambitious beyond measure — and divisive as a result."},
+  {id:3000047,name:'Indiana Jones: Great Circle',genre:'FPS Adventure',plats:["PC", "Xbox"],price:54.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'Machine Games crafts an authentic Indiana Jones adventure between Raiders and Temple of Doom.'},
+  {id:3000048,name:'Hades (Xbox)',genre:'Roguelike',plats:["Xbox"],price:19.99,was:null,disc:0,rating:4.9,badge:null,tagline:"Supergiant's perfect roguelike, fully playable on Xbox Game Pass. Story and action combined."},
+  {id:3000049,name:'Minecraft',genre:'Sandbox',plats:["PC", "PS5", "PS4", "Xbox", "Switch", "Mobile"],price:19.99,was:null,disc:0,rating:4.9,badge:null,tagline:'Build anything. A game with no ceiling and no floor. The best-selling game of all time.'},
+  {id:3000050,name:'Among Us',genre:'Party / Social',plats:["PC", "PS5", "PS4", "Xbox", "Switch", "Mobile"],price:3.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Find the impostor. The social deduction game that became a global phenomenon.'},
+  {id:3000051,name:'Fall Guys',genre:'Battle Royale',plats:["PC","PS5","PS4","Xbox","Switch"],price:0.0,was:null,disc:0,rating:4.4,badge:null,tagline:'60 beans race through chaos. Free to play party game that brought chaos and joy.'},
+  {id:3000052,name:'Rocket League',genre:'Sports',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:0.0,was:null,disc:0,rating:4.7,badge:null,tagline:'Football with rocket-powered cars. Free to play and one of the finest competitive games.'},
+  {id:3000053,name:'Path of Exile',genre:'Action RPG',plats:["PC", "PS4", "Xbox"],price:0.0,was:null,disc:0,rating:4.5,badge:null,tagline:'The diablo alternative that surpassed Diablo. Deep build system, league mechanics, free.'},
+  {id:3000054,name:'Diablo IV',genre:'Action RPG',plats:["PC", "PS5", "PS4", "Xbox"],price:39.99,was:69.99,disc:43,rating:4.4,badge:"sale",tagline:'Sanctuary revisited in a gothic tone. The Vessel of Hatred expansion expands an already vast game.'},
+  {id:3000055,name:'Diablo III',genre:'Action RPG',plats:["PC", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.6,badge:"sale",tagline:'14 seasons of content have perfected the loot loop. The ideal couch co-op action RPG.'},
+  {id:3000056,name:'World of Warcraft',genre:'MMO',plats:["PC"],price:14.99,was:null,disc:0,rating:4.5,badge:null,tagline:'The MMO that defined a genre. Twenty years of content across multiple expansion eras.'},
+  {id:3000057,name:'Final Fantasy XIV',genre:'MMO JRPG',plats:["PC", "PS5", "PS4", "Xbox"],price:19.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'The MMO redemption story. Free trial through A Realm Reborn and Heavensward with no time limit.'},
+  {id:3000058,name:'Genshin Impact',genre:'Action RPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch", "Mobile"],price:0.0,was:null,disc:0,rating:4.3,badge:null,tagline:'An open world gacha RPG with exceptional production values. Free, and fair to non-payers.'},
+  {id:3000059,name:'Destiny 2',genre:'FPS MMO',plats:["PC", "PS5", "PS4", "Xbox"],price:0.0,was:null,disc:0,rating:4.3,badge:null,tagline:'The finest gunfeel in any shooter. Free to play core game with paid seasonal content.'},
+  {id:3000060,name:'Lost Ark',genre:'MMORPG',plats:["PC"],price:0.0,was:null,disc:0,rating:4.2,badge:null,tagline:'An MMORPG that plays like a Diablo. Isometric action with Guild Wars-level production.'},
+  {id:3000061,name:'New World: Aeternum',genre:'MMO',plats:["PC", "PS5", "Xbox"],price:39.99,was:null,disc:0,rating:4.2,badge:"new",tagline:"Amazon's revamped MMO arrives on console with new content. Player-driven economy."},
+  {id:3000062,name:'Elder Scrolls Online',genre:'MMO RPG',plats:["PC", "PS5", "PS4", "Xbox"],price:19.99,was:null,disc:0,rating:4.3,badge:null,tagline:'Tamriel as an MMO. Any zone, any time, solo or in a group. The most flexible MMO available.'},
+  {id:3000063,name:'Deep Rock Galactic: Survivor',genre:'Roguelike',plats:["PC"],price:10.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'The DRG universe as a survivors-style roguelite. Rock and Stone, alone this time.'},
+  {id:3000064,name:'Monster Hunter: World Iceborne',genre:'Action RPG',plats:["PC", "PS4", "Xbox"],price:39.99,was:49.99,disc:20,rating:4.8,badge:"sale",tagline:'The complete Monster Hunter World expansion. Master Rank hunts and the Velkhana reveal.'},
+  {id:3000065,name:'Dead by Daylight',genre:'Asymmetric Horror',plats:["PC", "PS5", "PS4", "Xbox", "Switch", "Mobile"],price:19.99,was:null,disc:0,rating:4.2,badge:null,tagline:'4v1 survivor horror with horror icons. Licensed killers from Halloween, RE, and Stranger Things.'},
+  {id:3000066,name:'Phasmophobia',genre:'Co-op Horror',plats:["PC", "PS5"],price:12.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Identify ghosts in haunted locations with up to three friends. Remarkable tension on a budget.'},
+  {id:3000067,name:'Lethal Company (PC)',genre:'Co-op Horror',plats:["PC"],price:7.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'Collect scrap for an evil corporation. The co-op horror phenomenon of late 2023.'},
+  {id:3000068,name:'Dredge',genre:'Fishing / Horror',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'Fish by day, horror by night. A fishing game that slowly reveals cosmic terror. Wonderful.'},
+  {id:3000069,name:'Venba',genre:'Narrative Cooking',plats:["PC","PS5","Xbox","Switch"],price:12.99,was:null,disc:0,rating:4.5,badge:"new",tagline:"A Tamil family's immigrant story told through cooking recipes. Deeply affecting and brief."},
+  {id:3000070,name:'Season: A Letter to the Future',genre:'Adventure',plats:["PC", "PS5", "PS4"],price:23.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Document the world before the season changes forever. A gentle, contemplative bicycle journey.'},
+  {id:3000071,name:'Tchia',genre:'Adventure',plats:["PC", "PS5", "PS4"],price:24.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Explore New Caledonia by possessing animals and objects. A joyful tribute to an island culture.'},
+  {id:3000072,name:'Gris',genre:'Platformer',plats:["PC", "PS4", "Switch", "Mobile"],price:13.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Wordless grief rendered in watercolour. A 2D platformer that doubles as visual poetry.'},
+  {id:3000073,name:'Journey',genre:'Adventure',plats:["PC", "PS4"],price:14.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'Two hours. No words. A silent journey with a stranger through desert ruins. A masterwork.'},
+  {id:3000074,name:'Florence',genre:'Narrative',plats:["Mobile", "PC"],price:2.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'A love story told through interactions rather than words. Mobile gaming at its most artful.'},
+  {id:3000075,name:'Monument Valley 3',genre:'Puzzle',plats:["Mobile"],price:4.99,was:null,disc:0,rating:4.7,badge:null,tagline:'M.C. Escher-inspired architecture puzzles. The most beautiful puzzle game on mobile.'},
+  {id:3000076,name:"Alto's Odyssey",genre:'Endless Runner',plats:["Mobile", "PC"],price:4.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Sandboard down desert dunes in a hypnotic, meditative endless runner. A visual delight.'},
+  {id:3000077,name:'Call of Duty: Mobile',genre:'FPS',plats:["Mobile"],price:0.0,was:null,disc:0,rating:4.3,badge:null,tagline:'Full CoD multiplayer and battle royale on mobile. Surprisingly faithful to the core experience.'},
+  {id:3000078,name:'Battlegrounds Mobile India',genre:'Battle Royale',plats:["Mobile"],price:0.0,was:null,disc:0,rating:4.3,badge:null,tagline:"PUBG Mobile's successor. The full battle royale experience optimised for phone screens."},
+  {id:3000079,name:'Dead Cells (Mobile)',genre:'Roguelike',plats:["Mobile"],price:7.99,was:null,disc:0,rating:4.6,badge:null,tagline:'The definitive roguelike platformer translated to touchscreen. Controls surprisingly well.'},
+  {id:3000080,name:'Grimvalor',genre:'Action Platformer',plats:["Mobile"],price:6.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A Souls-inspired 2D action game built specifically for mobile. One of the finest mobile games.'},
+  {id:3000081,name:'Oceanhorn 2',genre:'Action Adventure',plats:["Mobile", "Switch", "PC"],price:14.99,was:null,disc:0,rating:4.3,badge:null,tagline:'A Zelda-like built for Apple Arcade. Wind Waker vibes on an iPhone screen.'},
+  {id:3000082,name:'Honkai: Star Rail',genre:'Turn-Based RPG',plats:["PC", "PS5", "Mobile"],price:0.0,was:null,disc:0,rating:4.5,badge:"new",tagline:"HoYoverse's space-faring turn-based RPG. Excellent gacha pity system, great writing."},
+  {id:3000083,name:'Wuthering Waves',genre:'Action RPG',plats:["PC", "Mobile"],price:0.0,was:null,disc:0,rating:4.3,badge:"new",tagline:'A Genshin Impact rival with faster combat, deeper lore, and a more forgiving monetisation.'},
+  {id:3000084,name:'Zenless Zone Zero',genre:'Action RPG',plats:["PC", "PS5", "Mobile"],price:0.0,was:null,disc:0,rating:4.4,badge:"new",tagline:"HoYoverse's urban action RPG. Combat system is the finest of any gacha game to date."},
+  {id:3000085,name:"Alto's Adventure",genre:'Endless Runner',plats:["Mobile", "PC"],price:4.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Snowboard through snowy mountains in a hauntingly beautiful endless runner.'},
+  {id:3000086,name:'Pokémon GO',genre:'AR Game',plats:["Mobile"],price:0.0,was:null,disc:0,rating:4.2,badge:null,tagline:'Walk the world to catch Pokémon. Eight years in, still the definitive augmented reality game.'},
+  {id:3000087,name:'Clash Royale',genre:'Strategy',plats:["Mobile"],price:0.0,was:null,disc:0,rating:4.1,badge:null,tagline:"Real-time card battles. Supercell's most strategically nuanced mobile game."},
+  {id:3000088,name:'Brawl Stars',genre:'Multiplayer',plats:["Mobile"],price:0.0,was:null,disc:0,rating:4.2,badge:null,tagline:'Top-down multiplayer brawler. Multiple modes, excellent Brawler variety, genuinely competitive.'},
+  {id:3000089,name:'Candy Crush Saga',genre:'Puzzle',plats:["Mobile", "PC"],price:0.0,was:null,disc:0,rating:3.8,badge:null,tagline:'The gateway drug of mobile gaming. Thousands of levels, endlessly addictive match-3.'},
+  {id:3000090,name:'Pokémon Scarlet',genre:'RPG',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.2,badge:null,tagline:'An open-world Pokémon adventure. The most freedom ever in a mainline game despite performance issues.'},
+  {id:3000091,name:'Pokémon Violet',genre:'RPG',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.2,badge:null,tagline:'Explore the Paldea region without restriction. The performance issues are real but the game is great.'},
+  {id:3000092,name:'Pokémon Sword',genre:'RPG',plats:["Switch"],price:44.99,was:49.99,disc:10,rating:4.3,badge:null,tagline:'The first mainline Pokémon on Switch. Wild Area exploration hints at what the series can become.'},
+  {id:3000093,name:'Super Mario Bros. Wonder',genre:'Platformer',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.9,badge:"exc",tagline:'Wonder Flower power redefines 2D Mario. Nintendo at their most inventive since Galaxy.'},
+  {id:3000094,name:'Mario + Rabbids: Sparks of Hope',genre:'Tactical',plats:["Switch"],price:39.99,was:49.99,disc:20,rating:4.5,badge:"sale",tagline:'Ubisoft and Nintendo again — bigger, better, and with a Daryl Hall cameo. Genuinely great.'},
+  {id:3000095,name:'Ring Fit Adventure',genre:'Fitness RPG',plats:["Switch"],price:59.99,was:null,disc:0,rating:4.7,badge:"exc",tagline:"Exercise IS the game. Fight monsters by doing squats. Nintendo's healthiest creation."},
+  {id:3000096,name:'Nintendo Switch Sports',genre:'Sports',plats:["Switch"],price:39.99,was:null,disc:0,rating:4.3,badge:null,tagline:'Wii Sports returns. Tennis, bowling, badminton and more for up to 8 players.'},
+  {id:3000097,name:"Kirby's Return to Dream Land DX",genre:'Platformer',plats:["Switch"],price:39.99,was:null,disc:0,rating:4.6,badge:null,tagline:'The Wii classic rebuilt with modern graphics. Four-player co-op platforming fun.'},
+  {id:3000098,name:'Captain Toad: Treasure Tracker',genre:'Puzzle Platformer',plats:["Switch", "Wii U"],price:39.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Puzzle solving in miniature dioramas. A charming, non-violent, beautiful Nintendo gem.'},
+  {id:3000099,name:'Astral Chain',genre:'Action',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.7,badge:"exc",tagline:"PlatinumGames' most technically complex action game. Two characters, one controller, chaos."},
+  {id:3000100,name:'Fire Emblem Engage',genre:'Tactical RPG',plats:["Switch"],price:49.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Engage Rings summon Emblem heroes from Fire Emblem history. The deepest tactical combat in the series.'},
+  {id:2396532,name:'Like a Dragon: Yakuza Collection',genre:'Action RPG',plats:["PC", "PS5", "PS4", "Xbox"],price:54.99,was:null,disc:0,rating:4.7,badge:null,tagline:'The complete Yakuza/Like a Dragon collection — eight games spanning multiple decades of Kamurocho.'},
+  {id:1281680,name:'Halo: Master Chief Collection',genre:'FPS',plats:["PC", "Xbox"],price:34.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'Halo 1 through 4 in 4K/60fps. The complete Master Chief story, magnificently preserved.'},
+  {id:1449560,name:'Control: Ultimate Edition',genre:'Action / Metroidvania',plats:["PC", "PS5", "PS4", "Xbox"],price:24.99,was:39.99,disc:38,rating:4.7,badge:"sale",tagline:"Both expansions included. Jesse Faden's complete paranormal adventure at its best value."},
+  {id:2073670,name:'Evil West',genre:'Action',plats:["PC", "PS5", "PS4", "Xbox"],price:34.99,was:49.99,disc:30,rating:4.4,badge:"sale",tagline:"Cowboys vs vampires. Flying Wild Hog's most ambitious action game — and their most fun."},
+  {id:1687570,name:'Hi-Fi Rush',genre:'Action Rhythm',plats:["PC", "PS5", "Xbox"],price:24.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'Music-synchronised action from Tango Gameworks. The most joyful game of 2023.'},
+  {id:2076916,name:'Warhammer 40,000: Boltgun',genre:'FPS',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A retro boomer FPS set in the 40K universe. Kills heretics at 60fps in glorious pixel art.'},
+  {id:2218750,name:'Jusant',genre:'Puzzle / Climbing',plats:["PC", "PS5", "Xbox"],price:19.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Climb an impossibly tall tower while reading fragments of those who came before. Meditative.'},
+  {id:2379780,name:'Terra Nil',genre:'Strategy',plats:["PC", "Mobile"],price:17.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A reverse city builder — restore a polluted wasteland to life, then remove all trace of your work.'},
+  {id:2530290,name:'Chants of Sennaar',genre:'Puzzle',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:'Decipher ancient languages to understand civilisations. A linguistic puzzle game of rare beauty.'},
+  {id:2408020,name:'Viewfinder',genre:'Puzzle',plats:["PC", "PS5"],price:19.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Take photographs of the world, place them back in to create new geometry. Mind-bending design.'},
+  {id:1966900,name:'Stray',genre:'Adventure',plats:["PC", "PS5", "PS4"],price:24.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'Be a cat in a cyberpunk city populated only by robots. A genuine emotional experience.'},
+  {id:2161720,name:'Planet of Lana',genre:'Puzzle Platformer',plats:["PC", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'A girl and her creature companion rescue a world from machine invaders. Studio Ghibli-influenced.'},
+  {id:1677740,name:'The Forgotten City',genre:'Adventure',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:21.99,was:null,disc:0,rating:4.7,badge:null,tagline:'A Skyrim mod adapted into a full game about a Roman city in a time loop. One of the best of 2021.'},
+  {id:1244550,name:'Omno',genre:'Adventure',plats:["PC", "PS4", "Xbox", "Switch"],price:12.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Glide, surf, and climb through a world of ancient wonder. A solo-developed gem.'},
+  {id:1637320,name:'Solar Ash',genre:'Action Platformer',plats:["PC", "PS5", "PS4", "Xbox"],price:24.99,was:29.99,disc:17,rating:4.4,badge:"sale",tagline:"The creators of Hyper Light Drifter go 3D. Traversal through voidrunner's collapsing world."},
+  {id:2016590,name:'Neon White',genre:'Card FPS',plats:["PC", "PS5", "Switch"],price:14.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Kill angels using cards. Time attack levels reward mastery with one of the best soundtracks of 2022.'},
+  {id:2150170,name:'Metal: Hellsinger',genre:'Rhythm FPS',plats:["PC", "PS5", "PS4", "Xbox"],price:24.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Kill demons to the beat in a metal hell. The rhythm mechanic genuinely improves your performance.'},
+  {id:1745510,name:'Warhammer 40,000: Darktide',genre:'Co-op FPS',plats:["PC", "Xbox"],price:34.99,was:44.99,disc:22,rating:4.3,badge:"sale",tagline:'Vermintide but in the 41st millennium. Fight hordes of Nurgle-infected in cathedral hive cities.'},
+  {id:2104200,name:'Midnight Fight Express',genre:'Action',plats:["PC", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.4,badge:null,tagline:"A bird's-eye brawler set in one relentless night of combat. Like Hotline Miami with punching."},
+  {id:1550250,name:'Prodeus',genre:'FPS',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.6,badge:null,tagline:'A premium boomer shooter that blends retro aesthetics with modern rendering techniques.'},
+  {id:1358228,name:'Hrot',genre:'FPS',plats:["PC"],price:16.99,was:null,disc:0,rating:4.4,badge:null,tagline:'A Quake-inspired FPS set in communist Czechoslovakia. Atmospheric and aggressively retro.'},
+  {id:379740,name:'DUSK',genre:'FPS',plats:["PC"],price:19.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:"Three episodes of boomer FPS glory. New Blood Interactive's finest work."},
+  {id:440920,name:'AMID EVIL',genre:'FPS',plats:["PC"],price:17.99,was:null,disc:0,rating:4.7,badge:null,tagline:'A retro FPS across seven fantasy episodes. Level design on par with the 90s greats.'},
+  {id:383120,name:'Ion Fury',genre:'FPS',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.6,badge:null,tagline:"3D Realms DNA runs through every pixel. Shelly G's shotgun symphony in Build engine."},
+  {id:1361252,name:'Turbo Golf Racing',genre:'Sports',plats:["PC", "Xbox"],price:14.99,was:null,disc:0,rating:4.2,badge:null,tagline:'Golf but in rocket-powered cars. Rocket League crossover energy in a fresh competitive format.'},
+  {id:2195250,name:'Trombone Champ',genre:'Rhythm',plats:["PC"],price:14.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'Toot along to classical music on a trombone. The most chaotic rhythm game ever made.'},
+  {id:1435790,name:'Buckshot Roulette',genre:'Horror',plats:["PC"],price:1.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'Russian roulette with a shotgun and a grotesque house dealer. Terrifyingly tense for £1.99.'},
+  {id:2060230,name:'Pizza Tower',genre:'Platformer',plats:["PC"],price:17.99,was:null,disc:0,rating:4.9,badge:"pick",tagline:'A spiritual Wario Land sequel with hand-drawn insanity. The platformer of 2023.'},
+  {id:1062090,name:'Donut County',genre:'Puzzle',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:7.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Be a hole. Swallow an entire town. A 90-minute art game that earns its price completely.'},
+  {id:1477090,name:'Unpacking',genre:'Puzzle',plats:["PC", "PS5", "PS4", "Xbox", "Switch", "Mobile"],price:14.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:'Unpack boxes in a new home. Infer a life story from objects. Zen gaming at its finest.'},
+  {id:973230,name:'Omori',genre:'RPG / Horror',plats:["PC", "Switch", "PS4", "Xbox"],price:19.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'A vibrant world concealing deep psychological horror. One of the most affecting indie games.'},
+  {id:1533390,name:'Everhood',genre:'RPG / Rhythm',plats:["PC", "Switch"],price:10.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A rhythm game with JRPG combat. Strange, funny, dark, and utterly original.'},
+  {id:1190000,name:'Disco Elysium (Free Trial)',genre:'Detective RPG',plats:["PC"],price:0.0,was:null,disc:0,rating:4.8,badge:null,tagline:'The first chapter of Disco Elysium free to play. Try the most original RPG of the decade.'},
+  {id:1812620,name:'Against the Storm',genre:'City Builder',plats:["PC"],price:18.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:'Roguelite city building in a world of endless rain. Every settlement is a unique challenge.'},
+  {id:1611690,name:'PowerWash Simulator',genre:'Simulation',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Clean things with a pressure washer. Inexplicably therapeutic, endlessly satisfying.'},
+  {id:1455840,name:'Teardown',genre:'Sandbox',plats:["PC", "PS5", "Xbox"],price:19.99,was:null,disc:0,rating:4.8,badge:null,tagline:'Voxel destruction physics as a heist game. Plan a route through a destructible building.'},
+  {id:1507010,name:'Twelve Minutes',genre:'Puzzle',plats:["PC", "Xbox", "Switch"],price:12.99,was:null,disc:0,rating:4.2,badge:null,tagline:'A time loop thriller in a tiny apartment. Tom Holland, Daisy Ridley, and Willem Dafoe voice the cast.'},
+  {id:2344520,name:'Lies of P: DLC',genre:'Souls-like',plats:["PC", "PS5", "Xbox"],price:11.99,was:null,disc:0,rating:4.5,badge:null,tagline:'The Overture DLC expands Krat with new areas, new weapons, and a new chapter of the story.'},
+  {id:365450,name:'Hacknet',genre:'Simulation / Hacking',plats:["PC"],price:3.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Actually hack. Real terminal commands. The most authentic hacking simulation in a game.'},
+  {id:736260,name:'Baba Is You',genre:'Puzzle',plats:["PC", "Switch"],price:12.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'Rewrite the rules themselves. The most conceptually inventive puzzle game ever made.'},
+  {id:2244730,name:'Bomb Rush Cyberfunk',genre:'Skating / Music',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.5,badge:"new",tagline:"Jet Set Radio's spiritual successor. Spray graffiti, grind rails, listen to Hideki Naganuma."},
+  {id:794600,name:'Eastshade',genre:'Painting Sim',plats:["PC"],price:19.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Travel a world as a wandering painter. No combat, no death. Pure exploration and creativity.'},
+  {id:1406690,name:'Forgotton Anne',genre:'Adventure',plats:["PC", "PS4", "Xbox", "Switch"],price:12.99,was:null,disc:0,rating:4.4,badge:null,tagline:'An animated film as a game. Forgotten objects come to life in a hand-drawn world.'},
+  {id:1091580,name:'Ori and the Blind Forest',genre:'Platformer',plats:["PC", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.8,badge:"sale",tagline:'The predecessor to Will of the Wisps. Equally gorgeous, equally essential.'},
+  {id:294100,name:'RimWorld',genre:'Colony Sim',plats:["PC"],price:29.99,was:null,disc:0,rating:4.9,badge:null,tagline:'Dwarf Fortress-adjacent colony building with three AI storyteller personalities.'},
+  {id:1533390,name:'Chicory: A Colorful Tale',genre:'Adventure',plats:["PC", "PS5", "PS4", "Switch"],price:19.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Paint the world with a giant paintbrush. A tender story about creativity and impostor syndrome.'},
+  {id:1469800,name:'Stray',genre:'Cat Adventure',plats:["PC", "PS5", "PS4"],price:24.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Explore a cyberpunk city as a cat. Meow at robots. Knock things off shelves. A masterwork.'},
+  {id:1627720,name:'Blasphemous',genre:'Action Platformer',plats:["PC", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Pixel art Catholic imagery meets brutal 2D combat. Dark, atmospheric, unforgettable.'},
+  {id:1341820,name:'Forager',genre:'Farming / RPG',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:7.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Harvest, craft, build, and expand across procedurally generated islands. Loop heaven.'},
+  {id:1533420,name:'Coffee Talk',genre:'Visual Novel',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:11.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A fantasy world coffee shop. Brew drinks, listen to stories, live a quiet, beautiful game.'},
+  {id:1620222,name:'Wanderstop',genre:'Simulation',plats:["PC", "PS5"],price:24.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Run a tea shop in an enchanted forest. A gentle anti-burnout narrative from Annapurna.'},
+  {id:2551530,name:'Botany Manor',genre:'Puzzle Sim',plats:["PC", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Grow plants by figuring out their ideal conditions. Calm, clever, and botanical.'},
+  {id:1845910,name:'Coral Island',genre:'Farming Sim',plats:["PC", "PS5", "Xbox"],price:24.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'Stardew Valley meets tropical island restoration. Charming Kickstarter success.'},
+  {id:1812640,name:'Garden Story',genre:'Farming RPG',plats:["PC", "Switch"],price:14.99,was:null,disc:0,rating:4.2,badge:null,tagline:'A small grape tends a garden town and heals the community. A compact, lovely indie.'},
+  {id:2067730,name:'Aka',genre:'Relaxing Adventure',plats:["PC", "Switch"],price:14.99,was:null,disc:0,rating:4.0,badge:null,tagline:'Retired warrior monkey settles on an island. A relaxing game about putting down the sword.'},
+  {id:1945000,name:'Haiku, the Robot',genre:'Metroidvania',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.6,badge:null,tagline:"A robot exploring a desolate planet. Hollow Knight's spiritual successor in tone and depth."},
+  {id:1028500,name:'Aeterna Noctis',genre:'Metroidvania',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.4,badge:null,tagline:'A king of darkness on a journey of redemption. Handcrafted pixel art and demanding platforming.'},
+  {id:2012180,name:'9 Years of Shadows',genre:'Metroidvania',plats:["PC"],price:14.99,was:null,disc:0,rating:4.3,badge:null,tagline:'A warrior explores an ancient castle. Musical magic, lovely pixel art, tight metroidvania design.'},
+  {id:1118000,name:'GRIME',genre:'Action Metroidvania',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A black-hole protagonist in a surreal world made of stone and flesh. Absorb enemies to evolve.'},
+  {id:2375560,name:"Another Crab's Treasure",genre:'Souls-like',plats:["PC", "PS5", "Xbox", "Switch"],price:29.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'A hermit crab collects trash as armor in an underwater Souls-like. Funnier than it sounds.'},
+  {id:2461110,name:'Pepper Grinder',genre:'Action Platformer',plats:["PC", "Switch"],price:14.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Drill through the ground like Drill Dozer. A short, precise, and mechanically satisfying game.'},
+  {id:1606980,name:'Curse of the Dead Gods',genre:'Roguelike',plats:["PC", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Hack through a temple where death is the currency. Tight roguelite action with a risk/reward altar system.'},
+  {id:1296610,name:'Rogue Legacy 2',genre:'Roguelike Platformer',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:24.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Build a dynasty across deaths. Each heir inherits traits that change the playstyle completely.'},
+  {id:1687060,name:'Cobalt Core',genre:'Roguelike Deckbuilder',plats:["PC", "Switch"],price:19.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'Space ship card battles in a time loop. One of the most polished deckbuilders in years.'},
+  {id:2012840,name:'Backpack Hero',genre:'Roguelike',plats:["PC", "Switch"],price:17.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'Items have physical shapes that must be arranged in a grid inventory. Tetris meets Slay the Spire.'},
+  {id:1679290,name:'Turbo Overkill',genre:'FPS',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Chainsaw legs, bullet time, neon cities. A cyberpunk boomer shooter of relentless energy.'},
+  {id:1794010,name:'Brotato',genre:'Survivor',plats:["PC", "Switch", "Mobile"],price:4.99,was:null,disc:0,rating:4.6,badge:null,tagline:'A potato shooting with multiple weapons simultaneously. The most refined Survivor-like besides VS.'},
+  {id:1966050,name:'Halls of Torment',genre:'Survivor',plats:["PC"],price:9.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Diablo-styled Vampire Survivors. Dark, atmospheric, and genuinely menacing.'},
+  {id:2138710,name:'Roboquest',genre:'FPS Roguelike',plats:["PC", "Xbox"],price:19.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Cel-shaded FPS roguelite with tight movement and excellent co-op. Hidden gem.'},
+  {id:1997830,name:'Ravenswatch',genre:'Co-op Roguelite',plats:["PC"],price:17.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'Fairytale heroes fight nightmares in a co-op roguelite. Beautifully illustrated.'},
+  {id:2229980,name:'Loot River',genre:'Action Roguelike',plats:["PC", "Xbox"],price:19.99,was:null,disc:0,rating:4.3,badge:null,tagline:'Slide dungeon platforms while fighting. A sliding-tile-puzzle dungeon crawler. Unique design.'},
+  {id:1946550,name:'Neon Abyss 2',genre:'Roguelike',plats:["PC"],price:19.99,was:null,disc:0,rating:4.2,badge:"new",tagline:'Cyberpunk bullet-hell roguelite. Run fast, shoot faster, collect every item on the floor.'},
+  {id:2358720,name:'Mullet MadJack',genre:'FPS Roguelike',plats:["PC"],price:14.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'Kill enemies to keep your health up. An anime FPS roguelite built around adrenaline.'},
+  {id:2073270,name:'Dredge: The Iron Rig',genre:'Fishing Horror',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:13.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'The most ambitious Dredge expansion. An oil rig at sea and creatures beneath it.'},
+  {id:2139640,name:'Coral Island (Console)',genre:'Farming Sim',plats:["PS5", "Xbox", "Switch"],price:34.99,was:null,disc:0,rating:4.2,badge:null,tagline:'The Kickstarter farming sim arrives on console. Snorkelling for coral restoration included.'},
+  {id:1955140,name:'Sherlock Holmes The Awakened',genre:'Adventure',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:29.99,was:null,disc:0,rating:4.2,badge:null,tagline:"Holmes investigates a Lovecraftian conspiracy. Frogwares' darkest and most polished adventure."},
+  {id:1914750,name:'Weird West',genre:'Action RPG',plats:["PC", "PS4", "Xbox"],price:29.99,was:39.99,disc:25,rating:4.4,badge:"sale",tagline:'Five protagonists in a supernatural frontier. Immersive sim meets western folklore.'},
+  {id:1671978,name:'Hardspace: Shipbreaker',genre:'Simulation',plats:["PC", "PS5", "Xbox"],price:24.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Dismantle derelict spaceships for profit while your debt mounts. Uniquely satisfying.'},
+  {id:1366540,name:'Astroneer',genre:'Survival / Exploration',plats:["PC", "PS4", "Xbox", "Switch"],price:23.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Terraform planets with a soil manipulator. Co-op space exploration at its most charming.'},
+  {id:1148640,name:'Icarus',genre:'Survival',plats:["PC"],price:28.99,was:null,disc:0,rating:4.2,badge:null,tagline:'Deforestation survival on a terraform-ruined planet. Session-based with a persistent meta.'},
+  {id:275850,name:"No Man's Sky",genre:'Survival / Space',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:34.99,was:null,disc:0,rating:4.6,badge:"sale",tagline:'The game that redeemed itself. 18 quintillion planets and years of free updates later.'},
+  {id:253250,name:'Rocket League',genre:'Sports',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:0.0,was:null,disc:0,rating:4.7,badge:null,tagline:'Car soccer that took the world by storm. Now free to play with cross-platform competition.'},
+  {id:444220,name:'Paladins',genre:'Team Shooter',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:0.0,was:null,disc:0,rating:4.0,badge:null,tagline:'A team-based hero shooter. Free to play with a substantial champion roster.'},
+  {id:1250660,name:'Total War: Warhammer III',genre:'Turn-Based Strategy',plats:["PC"],price:39.99,was:59.99,disc:33,rating:4.6,badge:"sale",tagline:'The concluding Warhammer trilogy game. Realms of Chaos campaigns are the best in the series.'},
+  {id:281990,name:'Stellaris: Overlord',genre:'Grand Strategy',plats:["PC"],price:14.99,was:null,disc:0,rating:4.4,badge:null,tagline:'The empire management expansion. Create a federation or a hegemony of subjugated worlds.'},
+  {id:236850,name:'Europa Universalis IV',genre:'Grand Strategy',plats:["PC"],price:19.99,was:39.99,disc:50,rating:4.5,badge:"sale",tagline:'Shape the early modern period from any nation. No other strategy game offers this scope.'},
+  {id:1082490,name:'The Forgotten City (Original Mod)',genre:'RPG',plats:["PC"],price:0.0,was:null,disc:0,rating:4.7,badge:null,tagline:'The original Skyrim mod that became the full game. Free, and a genuine archaeological wonder.'},
+  {id:2401700,name:'Warhammer 40K: Rogue Trader',genre:'RPG',plats:["PC", "PS5", "Xbox"],price:44.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'An isometric cRPG in the Warhammer 40K universe from Owlcat Games. Deep and brutal.'},
+  {id:2475590,name:'Wartales',genre:'Tactical RPG',plats:["PC", "PS5", "Xbox", "Switch"],price:29.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Lead a mercenary band in a dark medieval world. Turn-based strategy meets open-world exploration.'},
+  {id:1343400,name:'Solasta: Crown of the Magister',genre:'RPG',plats:["PC", "PS5", "Xbox"],price:34.99,was:null,disc:0,rating:4.5,badge:null,tagline:'D&D 5e rules in a cRPG. Less polished than BG3 but more mechanically faithful to the tabletop.'},
+  {id:1971510,name:"Baldur's Gate 3: Early Access",genre:'RPG',plats:["PC"],price:54.99,was:null,disc:0,rating:4.9,badge:null,tagline:"The full release of Baldur's Gate 3. Three full acts and an epilogue of extraordinary writing."},
+  {id:1049760,name:'Ancestors: The Humankind Odyssey',genre:'Survival',plats:["PC", "PS4", "Xbox"],price:24.99,was:null,disc:0,rating:4.1,badge:null,tagline:'Evolve from ape to homo sapiens. A genuinely unique game that tells you almost nothing.'},
+  {id:2072450,name:'Dune: Spice Wars',genre:'Strategy',plats:["PC"],price:24.99,was:null,disc:0,rating:4.3,badge:null,tagline:"RTS meets 4X on Arrakis. Control factions across the dunes of Frank Herbert's universe."},
+  {id:2178190,name:'Songs of Conquest',genre:'Turn-Based Strategy',plats:["PC"],price:24.99,was:null,disc:0,rating:4.5,badge:null,tagline:"Heroes of Might & Magic reborn with pixel-perfect presentation. A fan's dream fulfilled."},
+  {id:1643320,name:'Wartales: Opening Chapter',genre:'Tactical RPG',plats:["PC"],price:4.99,was:null,disc:0,rating:4.4,badge:null,tagline:'The opening chapter of Wartales free to play. A generous introduction to the mercenary world.'},
+  {id:2263710,name:'Coral Island',genre:'Farming Sim',plats:["PC"],price:24.99,was:null,disc:0,rating:4.3,badge:null,tagline:'Stardew Valley with a conservation angle. Restore a coral reef between festival activities.'},
+  {id:2180060,name:'Tails of Iron 2',genre:'Action RPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'Rat prince fights a frog invasion in a Dark Souls-lite. Hand-drawn animation and Doug Cockle narrating.'},
+  {id:2013740,name:'Tails of Iron',genre:'Action RPG',plats:["PC", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.4,badge:null,tagline:'The original Ratcrown adventure. A Dark Souls-lite with stunning hand-drawn art and weight to every hit.'},
+  {id:2106900,name:'Skald: Against the Black Priory',genre:'RPG',plats:["PC"],price:17.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'Old-school RPG inspired by Ultima and Wizardry. Pixel art and dark Norse horror.'},
+  {id:1606980,name:'Dicefolk',genre:'Roguelike',plats:["PC"],price:15.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'Dice-based monster-taming roguelike. The tactile satisfaction of rolling dice manifested digitally.'},
+  {id:1477720,name:'Bear and Breakfast',genre:'Simulation',plats:["PC", "Switch"],price:17.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A bear builds a B&B in the woods. Charming narrative, cosy management, surprisingly touching.'},
+  {id:2234090,name:'Cassette Beasts',genre:'RPG',plats:["PC", "Switch"],price:17.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Monster taming on a remote island. Cassette-recorded monster fusions are genuinely creative.'},
+  {id:1584723,name:'Everspace 2',genre:'Space Shooter',plats:["PC", "PS5", "Xbox"],price:39.99,was:null,disc:0,rating:4.5,badge:null,tagline:'An open-world space looter with arcade combat. The most accessible space game in the genre.'},
+  {id:2369920,name:'Star Wars Outlaws',genre:'Action Adventure',plats:["PC", "PS5", "Xbox"],price:59.99,was:null,disc:0,rating:4.2,badge:"new",tagline:'The first open-world Star Wars game. Explore four planets as scoundrel Kay Vess.'},
+  {id:2260570,name:'Avatar: Frontiers of Pandora',genre:'Action Adventure',plats:["PC", "PS5", "Xbox"],price:54.99,was:null,disc:0,rating:4.0,badge:"new",tagline:'Ubisoft meets Pandora. Beautiful world, familiar open-world structure, impressive scale.'},
+  {id:2246660,name:'Skull and Bones',genre:'Action / Naval',plats:["PC", "PS5", "Xbox"],price:49.99,was:59.99,disc:17,rating:3.8,badge:"sale",tagline:'Naval combat in the Indian Ocean. Premium loot grind in a pirate world.'},
+  {id:1971770,name:'Matchpoint: Tennis Championships',genre:'Sports',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:29.99,was:null,disc:0,rating:4.0,badge:null,tagline:'The most mechanically precise tennis simulation. Rally mechanics reward timing and placement.'},
+  {id:1850350,name:'Riders Republic: Bike Tricks Pass',genre:'Sports',plats:["PC"],price:9.99,was:null,disc:0,rating:4.2,badge:null,tagline:"Expanded bike content for Ubisoft's extreme sports open world."},
+  {id:2369920,name:'PAYDAY 3',genre:'Co-op Heist',plats:["PC", "PS5", "Xbox"],price:29.99,was:49.99,disc:40,rating:3.9,badge:"sale",tagline:'Classic PAYDAY heist design with upgraded visuals and new mechanics. Online issues at launch.'},
+  {id:1771300,name:'Trek to Yomi',genre:'Action',plats:["PC", "PS5", "PS4", "Xbox"],price:17.99,was:null,disc:0,rating:4.2,badge:null,tagline:"A samurai's path through the afterlife in black-and-white cinema. Short, beautiful, atmospheric."},
+  {id:2228710,name:'Tinykin',genre:'Platformer',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Pikmin meets insect-sized exploration. Gather alien creatures and solve household puzzles.'},
+  {id:2082400,name:'Cult of the Lamb: Heresy',genre:'Roguelike / Sim',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:7.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Major free DLC expansion adding new followers, weapons, sins, and more to the cult.'},
+  {id:1869180,name:"Assassin's Creed Mirage",genre:'Action Adventure',plats:["PC", "PS5", "PS4", "Xbox"],price:34.99,was:49.99,disc:30,rating:4.3,badge:"sale",tagline:'Back to basics AC in 9th century Baghdad. Stealth and parkour over bloat and RPG grinding.'},
+  {id:2092170,name:"Assassin's Creed Valhalla",genre:'Action RPG',plats:["PC", "PS5", "PS4", "Xbox"],price:34.99,was:59.99,disc:42,rating:4.4,badge:"sale",tagline:'Eivor raids England in the largest AC world to date. Co-op discovery of Asgard.'},
+  {id:1898570,name:"Assassin's Creed Odyssey",genre:'Action RPG',plats:["PC", "PS4", "Xbox"],price:24.99,was:49.99,disc:50,rating:4.5,badge:"sale",tagline:'Ancient Greece at its most beautiful. The choice mechanic adds genuine narrative agency.'},
+  {id:2278760,name:'Far Cry 6',genre:'FPS / Open World',plats:["PC", "PS5", "PS4", "Xbox"],price:19.99,was:59.99,disc:67,rating:4.3,badge:"sale",tagline:'Giancarlo Esposito as a Caribbean dictator. Open world revolution in its most polished form.'},
+  {id:2050190,name:'Riders Republic',genre:'Sports',plats:["PC", "PS5", "PS4", "Xbox"],price:29.99,was:59.99,disc:50,rating:4.4,badge:"sale",tagline:"Extreme sports spectacle. Snowboard, ski, bike, and wingsuit across USA's national parks."},
+  {id:2034815,name:'Kingdom Hearts HD 2.8',genre:'Action RPG',plats:["PC", "PS4", "Xbox", "Switch"],price:39.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Three wildly different KH experiences in a single collection. Dream Drop Distance stands tallest.'},
+  {id:1971760,name:'Kingdom Hearts III Re:Mind',genre:'Action RPG',plats:["PC", "PS4", "Xbox"],price:29.99,was:null,disc:0,rating:4.4,badge:null,tagline:'The DLC epilogue to Kingdom Hearts 3. Lingering Will boss fight justifies the price alone.'},
+  {id:1517490,name:"Death Stranding: Director's Cut",genre:'Action',plats:["PC", "PS5"],price:39.99,was:null,disc:0,rating:4.5,badge:"sale",tagline:"Hideo Kojima's delivery game with new story content. A meditation on connection. Unique and divisive."},
+  {id:1262350,name:'Maneater',genre:'Action RPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:34.99,disc:43,rating:4.1,badge:"sale",tagline:'Be a shark. Eat people. Evolve. A B-movie action RPG that completely leans into its premise.'}
+,
+  {id:1533390,name:'Chicory: A Colorful Tale',genre:'Adventure',plats:["PC", "PS5", "PS4", "Switch"],price:19.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'Paint the world. A tender story about creativity, impostor syndrome, and friendship.'},
+  {id:1649080,name:'Toem',genre:'Photography Adventure',plats:["PC", "Switch"],price:14.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Take photos to solve every puzzle. A charming lo-fi adventure where kindness is the mechanic.'},
+  {id:1422050,name:'Lemon Cake',genre:'Cosy Sim',plats:["PC", "Switch", "Mobile"],price:7.99,was:null,disc:0,rating:4.0,badge:null,tagline:'Run a cake shop. Bake, decorate, serve. A relaxing mobile-style game on all platforms.'},
+  {id:1553530,name:'Toree 3D',genre:'Platformer',plats:["PC"],price:1.49,was:null,disc:0,rating:4.3,badge:null,tagline:'A 15-minute collectathon platformer for under £2. Remarkable craft for this price.'},
+  {id:1556850,name:'Islets',genre:'Metroidvania',plats:["PC", "Switch"],price:14.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Float islands and reconnect them in a gentle metroidvania. Lovely pastel visuals.'},
+  {id:1683230,name:'Shovel Knight: King of Cards',genre:'Platformer',plats:["PC", "PS4", "Xbox", "Switch"],price:9.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:"The fourth and finest Shovel Knight campaign. King Knight's card game is inspired."},
+  {id:448900,name:'Shovel Knight: Specter of Torment',genre:'Platformer',plats:["PC", "PS4", "Xbox", "Switch"],price:9.99,was:null,disc:0,rating:4.7,badge:null,tagline:"Specter Knight's origin story. Wall-running makes this the most mechanically varied campaign."},
+  {id:250700,name:'Shovel Knight: Treasure Trove',genre:'Platformer',plats:["PC", "PS4", "Xbox", "Switch"],price:24.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'All four Shovel Knight campaigns for one price. The definitive indie platformer collection.'},
+  {id:1635010,name:'SteamWorld Build',genre:'City Builder',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:24.99,was:null,disc:0,rating:4.3,badge:"new",tagline:"Robots build a Wild West town above underground mines. SteamWorld's freshest genre yet."},
+  {id:1058820,name:'SteamWorld Quest',genre:'RPG / Deckbuilder',plats:["Switch", "PC", "PS4", "Xbox"],price:24.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Card-based JRPG in the SteamWorld universe. Excellent blend of genres and robot charm.'},
+  {id:1163790,name:'SteamWorld Dig 2',genre:'Metroidvania',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:13.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Dig, discover, upgrade. The best SteamWorld title. A metroidvania built around tactile digging.'},
+  {id:1118730,name:'SteamWorld Dig',genre:'Metroidvania',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:9.99,was:null,disc:0,rating:4.5,badge:null,tagline:'The original Steam World adventure. One robot, one mine, one increasingly dangerous descent.'},
+  {id:3100001,name:'Celeste Classic 2',genre:'Platformer',plats:["PC"],price:0.0,was:null,disc:0,rating:4.5,badge:"pick",tagline:'The original Celeste game, free. The 2016 PICO-8 prototype that launched a masterpiece.'},
+  {id:1097150,name:'Islanders',genre:'City Builder',plats:["PC"],price:4.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Minimalist island city builder. Place buildings for points, unlock new islands. Meditative.'},
+  {id:1151640,name:'Horizon Forbidden West',genre:'Open World RPG',plats:["PC", "PS5", "PS4"],price:49.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Aloy explores a flooded world. Robot dinosaur combat upgraded in every dimension.'},
+  {id:2000001,name:"Death's Door",genre:'Action',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:'Reap souls as a crow. Atmospheric isometric action with exceptional boss design.'},
+  {id:2000002,name:'Nine Sols',genre:'Action',plats:["PC"],price:19.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'A Sekiro-inspired Taoist xianpunk action game. Parry-based combat with gorgeous hand-drawn art.'},
+  {id:2000003,name:'Bo: Path of the Teal Lotus',genre:'Action Platformer',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'A Hollow Knight-inspired 2D adventure rooted in Japanese folklore.'},
+  {id:2000004,name:'Animal Well',genre:'Metroidvania',plats:["PC", "PS5"],price:23.99,was:null,disc:0,rating:4.7,badge:"new",tagline:'A pixelated mystery of layered secrets. More hidden content than any other game its size.'},
+  {id:2000005,name:'Crow Country',genre:'Survival Horror',plats:["PC", "PS5"],price:16.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'A retro PS1-style survival horror set in an abandoned theme park. Affectionate and creepy.'},
+  {id:2000006,name:'Pseudoregalia',genre:'Platformer',plats:["PC"],price:4.99,was:null,disc:0,rating:4.6,badge:null,tagline:'A 3D movement-based platformer with exceptional feel. Made in a week. Feels like a masterpiece.'},
+  {id:2000007,name:'En Garde!',genre:'Action',plats:["PC", "PS5", "Xbox"],price:19.99,was:null,disc:0,rating:4.4,badge:null,tagline:'A swashbuckling fencing game with environmental awareness and comedic panache.'},
+  {id:2000008,name:'Sable',genre:'Exploration',plats:["PC", "Xbox", "Switch"],price:24.99,was:null,disc:0,rating:4.2,badge:null,tagline:'A rite of passage across a desert planet. Glide on a hoverbike, explore at your own pace.'},
+  {id:2000009,name:'Solar Powered',genre:'Exploration',plats:["PC"],price:9.99,was:null,disc:0,rating:4.1,badge:null,tagline:'A quiet game about harvesting solar energy. Build panels, store power, keep the lights on.'},
+  {id:2000010,name:"The Excavation of Hob's Barrow",genre:'Adventure',plats:["PC", "Switch"],price:15.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Victorian folk horror point-and-click. A woman investigates a remote moor barrow. Superb writing.'},
+  {id:2000011,name:'Norco',genre:'Adventure',plats:["PC", "PS5"],price:14.99,was:null,disc:0,rating:4.6,badge:"pick",tagline:'A southern gothic point-and-click about a collapsing Louisiana petrochemical town. Unique voice.'},
+  {id:2000012,name:'Slay the Princess',genre:'Visual Novel',plats:["PC"],price:9.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:"Choose to kill the princess. Or don't. Either way, the meta-narrative that follows is extraordinary."},
+  {id:2000013,name:'Mutazione',genre:'Adventure',plats:["PC", "PS4", "Switch", "Mobile"],price:17.99,was:null,disc:0,rating:4.4,badge:null,tagline:'A soap opera in a mutant village. Grow plants, tend relationships, unravel secrets.'},
+  {id:2000014,name:"Heaven's Vault",genre:'Adventure',plats:["PC", "PS4", "Switch"],price:14.99,was:null,disc:0,rating:4.3,badge:null,tagline:"Decipher an ancient language while exploring a dying nebula. Inkle's most ambitious adventure."},
+  {id:2000015,name:'Lacuna',genre:'Adventure',plats:["PC", "Switch"],price:12.99,was:null,disc:0,rating:4.3,badge:null,tagline:'A neo-noir detective adventure about a civil war. Every choice has a real consequence.'},
+  {id:2000016,name:'In Other Waters',genre:'Adventure',plats:["PC", "Switch"],price:11.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Navigate an alien ocean as an AI assisting a xenobiologist. Interface-as-game design.'},
+  {id:2000017,name:'Citizen Sleeper',genre:'RPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:'A sleeper android survives as a day labourer in a decaying space station. Dice-based storytelling.'},
+  {id:2000018,name:'Star Traders: Frontiers',genre:'RPG',plats:["PC", "Mobile"],price:9.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Command a spaceship crew through a dying empire. Deep roleplay in a roguelite space sim.'},
+  {id:2000019,name:'Wildermyth',genre:'RPG',plats:["PC", "Switch"],price:24.99,was:null,disc:0,rating:4.7,badge:null,tagline:'A procedural myth-building RPG. Your heroes transform through the stories you choose.'},
+  {id:2000020,name:'Exo One',genre:'Exploration',plats:["PC", "Xbox"],price:14.99,was:null,disc:0,rating:4.3,badge:null,tagline:'A gravity-defying UFO traverses alien atmospheres. Beautiful, meditative, and mysterious.'},
+  {id:2000021,name:'Moonglow Bay',genre:'Fishing Sim',plats:["PC", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.1,badge:null,tagline:'A voxel fishing RPG in a small Canadian coastal town. Cosy, queer, and full of heart.'},
+  {id:2000022,name:'Inkulinati',genre:'Strategy',plats:["PC", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'Medieval marginalia come to life as battle units. Beautifully illustrated tactical combat.'},
+  {id:2000023,name:'Fae Farm',genre:'Farming Sim',plats:["PC", "Switch"],price:39.99,was:null,disc:0,rating:4.1,badge:null,tagline:'Harvest Moon meets fantasy. Craft potions, tend fairies, restore an enchanted island.'},
+  {id:2000024,name:'Sun Haven',genre:'Farming RPG',plats:["PC"],price:24.99,was:null,disc:0,rating:4.2,badge:null,tagline:'Stardew Valley with magic. Farm in a world of elves, merpeople, and human towns.'},
+  {id:2000025,name:'Echoes of the Plum Grove',genre:'Farming Sim',plats:["PC"],price:16.99,was:null,disc:0,rating:4.1,badge:"new",tagline:'Life-sim farming with mortality as a mechanic. You age and eventually pass your farm to children.'},
+  {id:2000026,name:'Potionomics',genre:'RPG / Management',plats:["PC"],price:19.99,was:null,disc:0,rating:4.3,badge:null,tagline:'Run a potion shop in a fantasy town. A management card game about alchemy and capitalism.'},
+  {id:2000027,name:'Spellforce: Conquest of Eo',genre:'Strategy',plats:["PC"],price:29.99,was:null,disc:0,rating:4.3,badge:null,tagline:'Turn-based wizard simulator in a fantasy world. Build a tower, summon armies, conquer.'},
+  {id:2000028,name:'Songs of Syx',genre:'City Builder',plats:["PC"],price:15.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Manage a settlement that grows into an empire. RimWorld-adjacent depth with beautiful visuals.'},
+  {id:2000029,name:'Dinkum',genre:'Farming Sim',plats:["PC"],price:18.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Build a town in the Australian outback. Stardew Valley energy with a distinctly Antipodean flavour.'},
+  {id:2000030,name:'Kynseed',genre:'Farming RPG',plats:["PC"],price:16.99,was:null,disc:0,rating:4.2,badge:null,tagline:'A life simulation across generations in a hand-drawn world. Your legend grows over centuries.'},
+  {id:2000031,name:'Garden of the Sea',genre:'Cosy Sim',plats:["PC", "Mobile"],price:12.99,was:null,disc:0,rating:4.2,badge:null,tagline:'Restore a garden island. Plant flowers, befriend animals, fill the world with colour.'},
+  {id:2000032,name:'Slime Rancher 2',genre:'Cosy Sim',plats:["PC", "Xbox"],price:27.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Capture and ranch slimes on Rainbow Island. The most relaxing game with a vacuum gun.'},
+  {id:2000033,name:'Tavern Talk',genre:'Visual Novel',plats:["PC", "Switch"],price:14.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'Tend bar in a fantasy tavern while adventurers share tales. Inspired by tabletop sessions.'},
+  {id:2000034,name:'Rusted Moss',genre:'Metroidvania',plats:["PC"],price:14.99,was:null,disc:0,rating:4.4,badge:null,tagline:'A pixelated metroidvania with a grapple hook that actually obeys physics. Exceptional feel.'},
+  {id:2000035,name:'Venture to the Vile',genre:'Action Platformer',plats:["PC", "PS5", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'A giant monster and his world eaten from the inside. 2D action with a unique monster-host mechanic.'},
+  {id:2000036,name:'Ultros',genre:'Metroidvania',plats:["PC", "PS5", "PS4"],price:21.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'Psychedelic brutalism. Cycles of life and death in an alien womb-world. Art-first design.'},
+  {id:2000037,name:'Dungeons of Hinterberg',genre:'Action RPG',plats:["PC", "Xbox"],price:27.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'A tourist town built around dungeon delving. Social sim meets action dungeon crawler.'},
+  {id:2000038,name:'Enotria: The Last Song',genre:'Souls-like',plats:["PC", "PS5", "Xbox"],price:39.99,was:null,disc:0,rating:4.2,badge:"new",tagline:'A Soulslike set in an Italian folklore world. Vivid, sun-baked, and surprisingly distinct.'},
+  {id:2000039,name:'Visions of Mana',genre:'Action RPG',plats:["PC", "PS5", "PS4", "Xbox"],price:49.99,was:null,disc:0,rating:4.0,badge:"new",tagline:'The Mana series returns. Classic JRPG action in a colourful world of elemental spirits.'},
+  {id:2000040,name:'Flintlock: The Siege of Dawn',genre:'Action',plats:["PC", "PS5", "Xbox"],price:29.99,was:null,disc:0,rating:4.0,badge:"new",tagline:'Gunpowder fantasy soulslike. A flintlock pistol and an axe against an army of undead gods.'},
+  {id:2000041,name:'SteelRising',genre:'Souls-like',plats:["PC", "PS5", "Xbox"],price:29.99,was:44.99,disc:33,rating:4.1,badge:"sale",tagline:"Clockwork automaton fights Bastille-era robots in Paris. Nacon's most ambitious action game."},
+  {id:2000042,name:'Wanted: Dead',genre:'Action',plats:["PC", "PS5", "Xbox"],price:29.99,was:44.99,disc:33,rating:3.8,badge:"sale",tagline:'A bonkers spectacle action game from Soleil. PS2-era energy that knows exactly what it is.'},
+  {id:2000043,name:'Wo Long DLC: Three Kingdoms',genre:'Action RPG',plats:["PC", "PS5", "Xbox"],price:14.99,was:null,disc:0,rating:4.3,badge:null,tagline:'Additional campaign missions for Wo Long: Fallen Dynasty. New weapons and battlefields.'},
+  {id:2000044,name:'Season: Letter to the Future (Exp)',genre:'Adventure',plats:["PC"],price:6.99,was:null,disc:0,rating:4.3,badge:null,tagline:'A documentary add-on for the bicycle adventure game.'},
+  {id:2000045,name:'Pine',genre:'Action Adventure',plats:["PC", "Switch"],price:14.99,was:null,disc:0,rating:4.0,badge:null,tagline:'A human in a world of evolved creatures. Interact, trade, or fight your way to a new home.'},
+  {id:2000046,name:'Tunic: The Compass',genre:'Action / Puzzle',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:0.99,was:null,disc:0,rating:4.5,badge:null,tagline:'In-game compass hint system for the mysterious Tunic adventure.'},
+  {id:2000047,name:'Minoria',genre:'Action Platformer',plats:["PC", "Switch"],price:14.99,was:null,disc:0,rating:4.3,badge:null,tagline:'Nuns fight heretics in a dark 2D action game. Bloodstained precursor with watercolour art.'},
+  {id:2000048,name:'Salt and Sanctuary',genre:'Souls-like',plats:["PC", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A 2D Dark Souls with tremendous atmosphere. Build a sanctuary as you progress through bleakness.'},
+  {id:2000049,name:'Tails of Iron 2: Whiskers of Winter',genre:'Action RPG',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'A winter sequel to the beloved rat-warrior action RPG. Bigger, colder, and more dramatic.'},
+  {id:2000050,name:'Pepper Grinder (Switch)',genre:'Action Platformer',plats:["Switch"],price:14.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'The drill-action platformer in portable form. Nintendo Switch exclusive for the first month.'},
+  {id:2000051,name:'Worldless',genre:'Action Adventure',plats:["PC", "PS5", "Xbox", "Switch"],price:18.99,was:null,disc:0,rating:4.2,badge:null,tagline:'Navigate a minimalist cosmos, absorb entities. Abstract and meditative action-exploration.'},
+  {id:2000052,name:'Naiad',genre:'Exploration',plats:["PC", "Switch"],price:9.99,was:null,disc:0,rating:4.2,badge:null,tagline:'Float downstream as a water spirit, nurture a river ecosystem. Serene and ecological.'},
+  {id:2000053,name:'Where Winds Meet',genre:'Action RPG',plats:["PC"],price:44.99,was:null,disc:0,rating:4.1,badge:"new",tagline:'Open world wuxia action in Five Dynasties China from Everstone Studios.'},
+  {id:2000054,name:'Frostpunk 2: Utopia Builders',genre:'Strategy',plats:["PC"],price:14.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'Story DLC for Frostpunk 2 exploring an alternate vision of the frost-covered world.'},
+  {id:2000055,name:'The Land Beneath Us',genre:'Roguelike',plats:["PC", "Switch"],price:15.99,was:null,disc:0,rating:4.4,badge:"new",tagline:'Grid-based roguelike in Celtic mythology. King of the Otherworld must be defeated.'},
+  {id:2000056,name:'Cairn',genre:'Climbing Sim',plats:["PC"],price:19.99,was:null,disc:0,rating:4.3,badge:"new",tagline:'Technical rock climbing simulation. Plan each move carefully or fall.'},
+  {id:2000057,name:'Aether Gazer',genre:'Action RPG',plats:["PC", "Mobile"],price:0.0,was:null,disc:0,rating:4.2,badge:null,tagline:'A sci-fi action gacha RPG. Striking visual design and fast combat mechanics.'},
+  {id:2000058,name:'The First Descendant',genre:'Third-Person Shooter',plats:["PC", "PS5", "Xbox"],price:0.0,was:null,disc:0,rating:4.0,badge:"new",tagline:'Co-op looter shooter with Warframe energy. Free to play with impressive visual fidelity.'},
+  {id:2000059,name:'Xbox Game Pass (3 Month)',genre:'Subscription',plats:["Xbox", "PC"],price:19.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Access hundreds of games including day-one Xbox and Bethesda releases.'},
+  {id:2000060,name:'PlayStation Plus Extra (3M)',genre:'Subscription',plats:["PS5", "PS4"],price:24.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Access the PS Plus library of hundreds of curated titles across PS4 and PS5.'},
+  {id:2000061,name:'Nintendo Switch Online (12M)',genre:'Subscription',plats:["Switch"],price:17.99,was:null,disc:0,rating:4.3,badge:null,tagline:'Online play, NES/SNES/GB/GBA/N64/Sega library access for Switch.'},
+  {id:2000062,name:'PC Game Pass (1 Month)',genre:'Subscription',plats:["PC"],price:9.99,was:null,disc:0,rating:4.7,badge:null,tagline:'Access Xbox Game Pass PC library including EA Play. Best value in gaming subscriptions.'},
+  {id:2000063,name:'Loop Hero: Echoes',genre:'Roguelike',plats:["PC"],price:9.99,was:null,disc:0,rating:4.3,badge:null,tagline:'A short expansion to the acclaimed idle roguelike. New classes and endless tile variations.'},
+  {id:2000064,name:'Backpack Battles',genre:'Roguelike',plats:["PC"],price:11.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'Tetris inventory meets auto-battler combat. Asynchronous PvP and excellent item synergies.'},
+  {id:2000065,name:'Tiny Rogues',genre:'Roguelike',plats:["PC"],price:12.99,was:null,disc:0,rating:4.5,badge:"new",tagline:'A tight pixel-art roguelike with exceptional build variety and brutal difficulty scaling.'},
+  {id:2000066,name:'Brotato: Alpha',genre:'Survivor',plats:["PC"],price:7.99,was:null,disc:0,rating:4.5,badge:null,tagline:'The full Brotato experience. Dozens of characters, weapons, and increasingly absurd wave escalations.'},
+  {id:2000067,name:'20 Minutes Till Dawn',genre:'Survivor',plats:["PC", "Mobile"],price:7.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Survive waves of Lovecraftian horror. Short sessions with permanent upgrades and build variety.'},
+  {id:2000068,name:'Soul Survivors',genre:'Survivor',plats:["PC"],price:7.99,was:null,disc:0,rating:4.2,badge:null,tagline:'Vampire Survivors in a Norse afterlife. Skill trees and runic builds differentiate it.'},
+  {id:2000069,name:'Orcs Must Die! 3',genre:'Tower Defense',plats:["PC", "Xbox"],price:24.99,was:34.99,disc:29,rating:4.5,badge:"sale",tagline:'Trap design and melee combat in perfect harmony. The definitive Orcs Must Die.'},
+  {id:2000070,name:'Dungeons 4',genre:'Strategy',plats:["PC", "PS5", "PS4", "Xbox"],price:39.99,was:null,disc:0,rating:4.3,badge:"new",tagline:"Build an underground dungeon kingdom. Dungeon Keeper's comedic spiritual successor."},
+  {id:2000071,name:'They Are Billions',genre:'Real-Time Strategy',plats:["PC", "PS4", "Xbox"],price:19.99,was:34.99,disc:43,rating:4.5,badge:"sale",tagline:'Build a steampunk colony against billion-zombie hoards. Campaign mode is methodically brilliant.'},
+  {id:2000072,name:'Northgard',genre:'Strategy',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:19.99,was:29.99,disc:33,rating:4.5,badge:"sale",tagline:'Norse myths meet age-of-empires strategy. Clan choices fundamentally change gameplay.'},
+  {id:2000073,name:'Catan Universe',genre:'Strategy',plats:["PC", "Mobile"],price:4.99,was:null,disc:0,rating:4.0,badge:null,tagline:'The classic board game in digital form. Online multiplayer with all major expansions.'},
+  {id:2000074,name:'Wingspan',genre:'Strategy',plats:["PC", "Mobile", "Switch"],price:12.99,was:null,disc:0,rating:4.6,badge:"pick",tagline:'The beloved bird-collecting board game, digitised. Elegant engine-building with gorgeous art.'},
+  {id:2000075,name:'Ticket to Ride',genre:'Strategy',plats:["PC", "Mobile", "Switch"],price:6.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Connect train routes across continents. One of the most beloved board games in digital form.'},
+  {id:2000076,name:'Gloomhaven',genre:'Tactical RPG',plats:["PC"],price:27.99,was:null,disc:0,rating:4.5,badge:null,tagline:'The complex dungeon-crawling board game made digital. Tactical depth unlike any other.'},
+  {id:2000077,name:'Slay the Spire Mods',genre:'Roguelike',plats:["PC"],price:2.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Community-made character packs expanding the definitive deckbuilder with new mechanics.'},
+  {id:2000078,name:'Dome Keeper',genre:'Roguelike',plats:["PC", "Switch"],price:14.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Mine resources and defend your dome from waves of aliens. Elegant dual-loop design.'},
+  {id:2000079,name:'30XX',genre:'Platformer Roguelike',plats:["PC", "Switch"],price:19.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Mega Man meets roguelike. Procedural Mega Man levels with permanent character progression.'},
+  {id:2000080,name:'Shovel Knight Dig',genre:'Roguelike Platformer',plats:["PC", "Switch", "Mobile"],price:16.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Shovel Knight goes downward in a Downwell-inspired roguelite. Bright, fast, and surprising.'},
+  {id:2000081,name:'Spelunky 2',genre:'Roguelike Platformer',plats:["PC", "PS4", "Xbox", "Switch"],price:17.99,was:null,disc:0,rating:4.7,badge:"pick",tagline:'The most systemic platformer ever made. Every object interacts with every other. Endless discovery.'},
+  {id:2000082,name:'Spelunky Classic',genre:'Roguelike Platformer',plats:["PC"],price:0.0,was:null,disc:0,rating:4.5,badge:null,tagline:'The original Spelunky, free. The foundation of an entire subgenre of systemics.'},
+  {id:2000083,name:'Just Shapes & Beats',genre:'Rhythm / Bullet Hell',plats:["PC", "PS4", "Switch"],price:14.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Pink shapes dodge pink shapes to the beat of excellent electronic music. A pure sensory experience.'},
+  {id:2000084,name:'BPM: Bullets Per Minute',genre:'Rhythm FPS',plats:["PC", "PS5", "Xbox"],price:17.99,was:null,disc:0,rating:4.4,badge:null,tagline:'A first-person shooter where every action is synced to the beat. Heavy metal fury.'},
+  {id:2000085,name:'Evospace',genre:'Exploration',plats:["PC"],price:9.99,was:null,disc:0,rating:4.1,badge:"new",tagline:'An avant-garde space exploration experience. Meditative journey between procedural star systems.'},
+  {id:2000086,name:'Firmament',genre:'Puzzle Adventure',plats:["PC", "PS5"],price:29.99,was:null,disc:0,rating:4.2,badge:null,tagline:'A new world of mechanical mystery from the makers of Myst. Beautiful, strange, and wondrous.'},
+  {id:2000087,name:'Quern: Undying Thoughts',genre:'Puzzle Adventure',plats:["PC"],price:14.99,was:null,disc:0,rating:4.5,badge:null,tagline:'A Myst-like first-person puzzle adventure on a mysterious island. Exceptional atmosphere.'},
+  {id:2000088,name:'Obduction',genre:'Puzzle Adventure',plats:["PC", "PS4"],price:24.99,was:null,disc:0,rating:4.3,badge:null,tagline:'From Cyan Worlds — abducted to an alien world, solve it to return home. Myst-lineage adventure.'},
+  {id:2000089,name:'The Witness',genre:'Puzzle',plats:["PC", "PS4", "Xbox", "Mobile"],price:34.99,was:null,disc:0,rating:4.6,badge:"pick",tagline:"1000 puzzles on an island. The moment it clicks is one of gaming's finest experiences."},
+  {id:2000090,name:'Antichamber',genre:'Puzzle',plats:["PC"],price:14.99,was:null,disc:0,rating:4.6,badge:null,tagline:'A maze that breaks the rules of space and geometry. Walk back and find a different room.'},
+  {id:2000091,name:'Q.U.B.E. 2',genre:'Puzzle',plats:["PC", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.4,badge:null,tagline:'A Portal-adjacent first-person puzzler with colour-coded cubes and atmospheric storytelling.'},
+  {id:2000092,name:'The Room VR',genre:'Puzzle',plats:["PC VR"],price:29.99,was:null,disc:0,rating:4.6,badge:"new",tagline:'The definitive The Room experience in VR. Physical puzzle manipulation that feels extraordinary.'},
+  {id:2000093,name:'Keep Talking and Nobody Explodes',genre:'Party',plats:["PC", "PS4", "Xbox", "Switch", "Mobile"],price:14.99,was:null,disc:0,rating:4.8,badge:"pick",tagline:'Defuse a bomb with a friend holding the manual. The finest party game concept in a decade.'},
+  {id:2000094,name:'Overcooked! All You Can Eat',genre:'Co-op',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:27.99,was:null,disc:0,rating:4.6,badge:null,tagline:'Cook in chaotic kitchens with up to four friends. The definitive co-op party game.'},
+  {id:2000095,name:'Moving Out',genre:'Co-op',plats:["PC", "PS4", "Xbox", "Switch"],price:24.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Move furniture with physics destruction and no spatial awareness. Overcooked but for movers.'},
+  {id:2000096,name:'Lovers in a Dangerous Spacetime',genre:'Co-op',plats:["PC", "PS4", "Xbox", "Switch"],price:14.99,was:null,disc:0,rating:4.5,badge:null,tagline:'Pilot a spaceship together, each controlling different ship systems. The warmest co-op adventure.'},
+  {id:2000097,name:'It Takes Two',genre:'Co-op',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:29.99,was:39.99,disc:25,rating:4.9,badge:"pick",tagline:"Josef Fares' masterpiece. The best co-op game ever made. Every level is a complete genre change."},
+  {id:2000098,name:'A Way Out',genre:'Co-op',plats:["PC", "PS4", "Xbox"],price:24.99,was:34.99,disc:29,rating:4.6,badge:"sale",tagline:"Two prisoners escape together. Fares' first game — shorter, but equally committed to shared play."},
+  {id:2000099,name:'Phogs!',genre:'Co-op Puzzle',plats:["PC", "PS4", "Xbox", "Switch"],price:19.99,was:null,disc:0,rating:4.4,badge:null,tagline:'A two-headed dog stretched across a world. Each player controls one head. Joyful co-op puzzling.'},
+  {id:2000100,name:'Trine 5: A Clockwork Conspiracy',genre:'Puzzle Platformer',plats:["PC", "PS5", "PS4", "Xbox", "Switch"],price:24.99,was:null,disc:0,rating:4.4,badge:null,tagline:'Beautiful 2.5D puzzle-platforming for up to four players. Physics-based magic at its most polished.'}
+];
+
+/* ══════════════════════════════════════════════════════════════
+   SHARED STORAGE KEYS  (same as collections.html)
+══════════════════════════════════════════════════════════════ */
+const WISH_KEY   = 'gn_wish';
+const CART_KEY   = 'gn_cart';
+const RATING_KEY = 'gn_ratings_v1';
+
+const wishlist    = new Set(JSON.parse(localStorage.getItem(WISH_KEY) || '[]'));
+const userRatings = JSON.parse(localStorage.getItem(RATING_KEY) || '{}');
+function saveWish()    { localStorage.setItem(WISH_KEY,   JSON.stringify([...wishlist])); }
+function saveRatings() { localStorage.setItem(RATING_KEY, JSON.stringify(userRatings)); }
+
+/* ══════════════════════════════════════════════════════════════
+   CART
+══════════════════════════════════════════════════════════════ */
+class Cart {
+  constructor(){
+    this.items = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+    this.render();
+  }
+  add(g, q=1){
+    const e = this.items.find(i => i.id === g.id);
+    if (e) e.qty = Math.min(e.qty + q, 9);
+    else   this.items.push({id:g.id, name:g.name, price:g.price, cover:coverUrl(g.id), qty:q});
+    this.save(); this.render();
+  }
+  remove(id){ this.items = this.items.filter(i => i.id !== id); this.save(); this.render(); }
+  upQty(id, q){
+    const it = this.items.find(i => i.id === id);
+    if (it){ if(q < 1){this.remove(id);return;} it.qty = Math.min(q,9); }
+    this.save(); this.render();
+  }
+  get total(){ return this.items.reduce((s,i) => s + i.price * i.qty, 0); }
+  get count(){ return this.items.reduce((s,i) => s + i.qty, 0); }
+  save(){ localStorage.setItem(CART_KEY, JSON.stringify(this.items)); }
+  render(){
+    const badge = document.getElementById('cartBadge');
+    const n = this.count;
+    if (n > 0){ badge.textContent = n; badge.classList.add('show'); }
+    else badge.classList.remove('show');
+    document.getElementById('csCount').textContent = `${n} item${n!==1?'s':''}`;
+    const list = document.getElementById('csList');
+    if (!this.items.length){
+      list.innerHTML = `<div class="cs-empty">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6l1.6-8.4H6"/></svg>
+        <h3>Cart is empty</h3>
+        <p>Browse the collections and add what catches your eye.</p>
+        <button class="cs-empty-shop" onclick="window.location.href='collections.html'">Browse Games</button>
+      </div>`;
+      document.getElementById('csFoot').style.display = 'none'; return;
+    }
+    document.getElementById('csFoot').style.display = 'block';
+    list.innerHTML = this.items.map(i => `
+      <div class="ci">
+        <div class="ci-cover"><img src="${i.cover}" alt="${i.name}" onerror="this.style.opacity=0"/></div>
+        <div class="ci-body">
+          <div class="ci-name">${i.name}</div>
+          <div class="ci-price">£${(i.price * i.qty).toFixed(2)}</div>
+          <div class="ci-controls">
+            <button class="ci-qbtn" onclick="CART.upQty(${i.id},${i.qty-1})">&#x2212;</button>
+            <span class="ci-qv">${i.qty}</span>
+            <button class="ci-qbtn" onclick="CART.upQty(${i.id},${i.qty+1})">&#x2B;</button>
+          </div>
+        </div>
+        <button class="ci-rm" onclick="CART.remove(${i.id})" title="Remove">&#x2715;</button>
+      </div>`).join('');
+    const sub = this.total, del = sub >= 30 ? 0 : 2.99, tot = sub + del;
+    document.getElementById('csRows').innerHTML = `
+      <div class="cs-row"><span>Subtotal</span><span>£${sub.toFixed(2)}</span></div>
+      <div class="cs-row"><span>Delivery</span><span>${del === 0 ? '<span style="color:var(--green)">FREE</span>' : '£' + del.toFixed(2)}</span></div>
+      <div class="cs-row total"><span>Total</span><span>£${tot.toFixed(2)}</span></div>`;
+    const note = document.getElementById('deliveryNote');
+    if (del === 0){
+      note.textContent = 'Free delivery on this order';
+      note.className = 'cs-delivery-note free';
+    } else {
+      note.textContent = `Spend £${(30 - sub).toFixed(2)} more for free delivery`;
+      note.className = 'cs-delivery-note';
+    }
+  }
+}
+const CART = new Cart();
+
+/* ══════════════════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════════════════ */
+const platKey   = {PC:'pc',PS5:'ps',PS4:'ps',PS3:'ps',Xbox:'xbox','Xbox Series X':'xbox','Xbox One':'xbox',Switch:'ns','Wii U':'ns',Mobile:'mobile'};
+const platLabel = {pc:'PC',ps:'PS',xbox:'XBOX',ns:'SWITCH',mobile:'MOBILE'};
+
+function coverUrl(id){
+  if (!id || id < 0 || id > 3000000) return '';
+  return `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/library_600x900.jpg`;
+}
+function fallUrl(id){
+  if (!id || id < 0 || id > 3000000) return '';
+  return `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/capsule_616x353.jpg`;
+}
+function genrePlaceholderBg(genre){
+  const map = {
+    'Action RPG':'linear-gradient(145deg,#0d1f30,#1a0d30)',
+    'Souls-like':'linear-gradient(145deg,#1a0808,#0d0d1a)',
+    'RPG':'linear-gradient(145deg,#0d1a2e,#1a0d2e)',
+    'FPS':'linear-gradient(145deg,#0d1a0d,#1a1a0d)',
+    'Platformer':'linear-gradient(145deg,#1a150d,#0d1a1a)',
+    'Roguelike':'linear-gradient(145deg,#1a0d1a,#0d1a0d)',
+    'Horror':'linear-gradient(145deg,#1a0000,#0d0d0d)',
+    'Strategy':'linear-gradient(145deg,#0d200d,#1a1a0d)',
+  };
+  const g = genre.split('/')[0].trim();
+  for (const [k,v] of Object.entries(map)){
+    if (g.toLowerCase().includes(k.toLowerCase().split(' ')[0])) return v;
+  }
+  return 'linear-gradient(145deg,#0b1825,#0d2030)';
+}
+function starStr(r){
+  let s='';
+  for(let i=1;i<=5;i++) s += r>=i ? '★' : (r>=i-.5 ? '⭑' : '☆');
+  return s;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   WISHLIST PAGE RENDER — shows only saved games
+══════════════════════════════════════════════════════════════ */
+function renderWishlist(){
+  const grid = document.getElementById('gamesGrid');
+  const ids  = [...wishlist];
+  const games = ids.map(id => GAMES.find(g => g.id === id)).filter(Boolean);
+
+  document.getElementById('wishCount').textContent = games.length;
+  updateWishBadge();
+
+  grid.innerHTML = '';
+  if (!games.length){
+    grid.innerHTML = `
+      <div class="rg-empty">
+        <div class="rg-empty-heart">♡</div>
+        <h3>Your wishlist is empty</h3>
+        <p>Browse the full catalogue and tap the heart on any game to save it here.</p>
+        <a class="rg-empty-cta" href="collections.html">Browse Collections</a>
+      </div>`;
+    return;
+  }
+  games.forEach((g, idx) => grid.appendChild(buildCard(g, idx)));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BUILD CARD
+══════════════════════════════════════════════════════════════ */
+function buildCard(g, idx){
+  const card = document.createElement('div');
+  card.className = 'gc';
+  card.id = 'card-' + g.id;
+  card.style.animationDelay = `${Math.min(idx * .03, .5)}s`;
+
+  const badgeCls = {sale:'badge-sale',new:'badge-new',pick:'badge-pick',exc:'badge-exc'}[g.badge] || '';
+  const badgeTxt = {sale:'SALE',new:'NEW',pick:"EDITOR'S PICK",exc:'EXCLUSIVE'}[g.badge] || '';
+  const platKeys = [...new Set(g.plats.map(p => platKey[p] || 'pc'))].slice(0,5);
+  const platHTML = platKeys.map(p => `<span class="gc-h-plat plat-${p}">${platLabel[p]||p.toUpperCase()}</span>`).join('');
+  const discBadge = g.disc ? `<span class="gc-h-disc">-${g.disc}%</span>` : '';
+  const priceWas  = g.was  ? `<div class="gc-h-was">£${g.was.toFixed(2)}</div>` : '';
+  const hasCover  = g.id > 0 && g.id < 3000000;
+  const imgHtml   = hasCover
+    ? `<img class="gc-img" src="${coverUrl(g.id)}" alt="${g.name}" loading="lazy"
+         onerror="this.onerror=null;this.src='${fallUrl(g.id)}';if(this.naturalWidth===0)this.style.display='none';">`
+    : '';
+  const placeholderStyle = `background:${genrePlaceholderBg(g.genre)};`;
+  const basePriceStr = g.price === 0
+    ? `<span class="gc-base-price free">FREE</span>`
+    : `<span class="gc-base-price${g.disc?' disc':''}">${'£'+g.price.toFixed(2)}</span>`;
+  const priceStr = g.price === 0
+    ? `<div class="gc-h-price free-price">FREE</div>`
+    : `<div class="gc-h-price">£${g.price.toFixed(2)}${discBadge}</div>`;
+
+  card.innerHTML = `
+    <div class="gc-img-placeholder" style="${placeholderStyle}">${!hasCover?`<span style="opacity:.3;font-family:var(--f1);font-size:.55rem">${g.genre.toUpperCase()}</span>`:''}</div>
+    ${imgHtml}
+    <div class="gc-base">
+      <div class="gc-base-name">${g.name}</div>
+      <div class="gc-base-foot">
+        <span class="gc-base-genre">${g.genre.toUpperCase()}</span>
+        ${basePriceStr}
+      </div>
+    </div>
+    ${g.badge?`<div class="gc-badge ${badgeCls}">${badgeTxt}</div>`:''}
+    <!-- Heart = remove from wishlist on this page -->
+    <button class="gc-wish active" id="wish-${g.id}"
+      onclick="removeFromWishlist(event,${g.id})" title="Remove from Wishlist">
+      <svg class="wish-heart" viewBox="0 0 24 24">
+        <path class="hp" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </button>
+    <div class="gc-hover">
+      <div class="gc-h-top">
+        <span class="gc-h-genre">${g.genre.toUpperCase()}</span>
+        <span class="gc-h-rating">
+          <span class="gc-h-stars">${starStr(g.rating)}</span>
+          <span class="gc-h-rval">${g.rating.toFixed(1)}</span>
+        </span>
+      </div>
+      <div class="gc-h-mid">
+        <div class="gc-h-name">${g.name}</div>
+        <div class="gc-h-tagline">${g.tagline}</div>
+        <div class="gc-h-plats">${platHTML}</div>
+      </div>
+      <div class="gc-h-bot">
+        <div class="gc-h-price-wrap">
+          ${priceStr}
+          ${priceWas}
+        </div>
+        ${g.price === 0
+          ? `<button class="gc-add" onclick="showToast('This title is free to play!','info')">Get Free</button>`
+          : `<button class="gc-add" id="add-${g.id}" onclick="handleAdd(event,${g.id})">&#x2B; Add to Cart</button>`
+        }
+      </div>
+    </div>`;
+  return card;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   REMOVE FROM WISHLIST (with card exit animation)
+══════════════════════════════════════════════════════════════ */
+function removeFromWishlist(e, id){
+  e.stopPropagation();
+  wishlist.delete(id);
+  saveWish();
+  const card = document.getElementById('card-' + id);
+  if (card){
+    card.classList.add('removing');
+    setTimeout(() => {
+      card.remove();
+      document.getElementById('wishCount').textContent = wishlist.size;
+      updateWishBadge();
+      if (!wishlist.size) renderWishlist(); // show empty state
+    }, 320);
+  }
+  showToast('Removed from wishlist', 'wish');
+}
+
+function clearWishlist(){
+  if (!wishlist.size){ showToast('Wishlist is already empty', 'info'); return; }
+  wishlist.clear();
+  saveWish();
+  renderWishlist();
+  showToast('Wishlist cleared', 'wish');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ADD TO CART
+══════════════════════════════════════════════════════════════ */
+function handleAdd(e, id){
+  e.stopPropagation();
+  const g = GAMES.find(x => x.id === id);
+  if (!g) return;
+  CART.add(g);
+  const btn = document.getElementById('add-' + id);
+  if (btn){
+    btn.textContent = '✓ Added!';
+    btn.classList.add('added');
+    setTimeout(() => { btn.innerHTML = '&#x2B; Add to Cart'; btn.classList.remove('added'); }, 2000);
+  }
+  showToast(`"${g.name}" added to cart`, 'ok');
+  openCart();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   WISHLIST NAV BADGE
+══════════════════════════════════════════════════════════════ */
+function updateWishBadge(){
+  const n = wishlist.size;
+  const b = document.getElementById('wishNavBadge');
+  if (!b) return;
+  b.textContent = n;
+  n > 0 ? b.classList.add('show') : b.classList.remove('show');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CART SIDEBAR
+══════════════════════════════════════════════════════════════ */
+function openCart(){
+  document.getElementById('cartDimmer').classList.add('open');
+  document.getElementById('cartSide').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart(){
+  document.getElementById('cartDimmer').classList.remove('open');
+  document.getElementById('cartSide').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function goCheckout(){
+  if (!CART.items.length){ showToast('Your cart is empty!','info'); return; }
+  window.location.href = 'checkout.html';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════════════ */
+let _tt = null;
+function showToast(msg, type='info'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type + ' show';
+  clearTimeout(_tt);
+  _tt = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   NAV
+══════════════════════════════════════════════════════════════ */
+addEventListener('scroll', () => {
+  document.getElementById('NAV').classList.toggle('lit', scrollY > 60);
+});
+document.getElementById('HBG').addEventListener('click', () => {
+  const l = document.querySelector('.nav-links'); if(!l) return;
+  const open = l.style.display === 'flex';
+  Object.assign(l.style, {
+    display: open ? '' : 'flex', flexDirection:'column', position:'absolute',
+    top:'62px', right:'5vw', background:'rgba(2,6,9,.97)',
+    border:'1px solid rgba(0,229,255,.15)', borderRadius:'12px', padding:'.75rem', zIndex:'999'
+  });
+  if (open) l.style.display = '';
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
+
+/* ══════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════ */
+renderWishlist();
+</script>
+</body>
+</html>

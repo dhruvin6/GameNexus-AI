@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GameNexus — Checkout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#020609;--card:#0b1825;--b:rgba(0,229,255,.13);
+  --cyan:#00e5ff;--green:#00ff88;--purple:#a855f7;
+  --gold:#ffd700;--red:#ff3d3d;--pink:#ff4d6a;
+  --t1:#ddeef5;--t2:#5a8ba8;--t3:#1e3d52;
+  --f1:'Orbitron',monospace;--f2:'Rajdhani',sans-serif;--f3:'Share Tech Mono',monospace;
+  --r:12px;--ease:cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:var(--f2);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;font-family:var(--f2);border:none;outline:none;background:none;}
+input,select{font-family:var(--f2);}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.2);border-radius:3px;}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);}
+
+/* NAV */
+.nav{position:fixed;inset:0 0 auto 0;z-index:900;display:flex;align-items:center;gap:1rem;
+  padding:.82rem 5vw;background:rgba(2,6,9,.96);backdrop-filter:blur(22px);border-bottom:1px solid var(--b);}
+.brand{display:flex;align-items:center;gap:.45rem;font-family:var(--f1);font-size:1.05rem;font-weight:900;letter-spacing:.08em;color:var(--t1);}
+.c{color:var(--cyan);}
+.nav-links{display:flex;gap:0;list-style:none;margin-left:auto;}
+.nav-links a{padding:.38rem .72rem;border-radius:var(--r);font-size:.84rem;color:var(--t2);transition:color .2s;}
+.nav-links a:hover{color:var(--cyan);}
+.back-link{display:flex;align-items:center;gap:.4rem;font-family:var(--f3);font-size:.68rem;letter-spacing:.06em;color:var(--t2);transition:color .2s;padding:.38rem .72rem;}
+.back-link:hover{color:var(--cyan);}
+.back-link svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+
+/* PROGRESS */
+.progress-wrap{padding:5.5rem 5vw 0;max-width:1100px;margin:0 auto;position:relative;z-index:10;}
+.progress{display:flex;align-items:center;padding-bottom:2rem;border-bottom:1px solid var(--b);}
+.ps{display:flex;flex-direction:column;align-items:center;gap:.35rem;flex:1;position:relative;}
+.ps:not(:last-child)::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:1px;background:var(--b);z-index:-1;}
+.ps.done:not(:last-child)::after{background:rgba(0,229,255,.35);}
+.ps-dot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--t3);display:flex;align-items:center;justify-content:center;font-family:var(--f1);font-size:.6rem;background:var(--bg);transition:all .3s;color:var(--t3);}
+.ps.done .ps-dot{border-color:var(--cyan);background:rgba(0,229,255,.1);color:var(--cyan);}
+.ps.active .ps-dot{border-color:var(--cyan);background:var(--cyan);color:var(--bg);box-shadow:0 0 14px rgba(0,229,255,.4);}
+.ps-label{font-family:var(--f3);font-size:.56rem;letter-spacing:.06em;color:var(--t3);}
+.ps.done .ps-label{color:var(--t2);}
+.ps.active .ps-label{color:var(--cyan);}
+
+/* MAIN */
+.main{max-width:1100px;margin:0 auto;padding:2.5rem 5vw 6rem;display:grid;grid-template-columns:1fr 380px;gap:2.5rem;align-items:start;}
+
+/* SECTION BOX */
+.section-box{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:1.6rem 1.8rem;margin-bottom:1.5rem;}
+.sb-head{display:flex;align-items:center;gap:.55rem;margin-bottom:1.4rem;}
+.sb-num{width:24px;height:24px;border-radius:50%;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);display:flex;align-items:center;justify-content:center;font-family:var(--f3);font-size:.6rem;color:var(--cyan);flex-shrink:0;}
+.sb-title{font-family:var(--f1);font-size:.78rem;font-weight:700;letter-spacing:.08em;color:var(--t1);}
+.sb-badge{padding:.12rem .45rem;border-radius:4px;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);font-family:var(--f3);font-size:.55rem;color:var(--green);letter-spacing:.05em;margin-left:auto;}
+
+/* FORM FIELDS */
+.row{display:grid;gap:.85rem;margin-bottom:.85rem;}
+.row-2{grid-template-columns:1fr 1fr;}
+.row-3{grid-template-columns:1fr 1fr 1fr;}
+.row-1{grid-template-columns:1fr;}
+.row-post{grid-template-columns:1fr auto;}
+
+.field{display:flex;flex-direction:column;gap:.3rem;position:relative;}
+.field label{font-family:var(--f3);font-size:.58rem;letter-spacing:.1em;color:var(--t2);display:flex;align-items:center;gap:.35rem;}
+.req{color:var(--pink);font-size:.65rem;}
+.field input,.field select{
+  padding:.65rem .9rem;background:rgba(255,255,255,.03);
+  border:1.5px solid rgba(255,255,255,.07);border-radius:9px;
+  color:var(--t1);font-size:.9rem;transition:border-color .22s,background .22s,box-shadow .22s;
+  outline:none;width:100%;
+}
+.field input::placeholder{color:rgba(90,139,168,.45);}
+.field input:focus,.field select:focus{border-color:rgba(0,229,255,.45);background:rgba(0,229,255,.03);}
+.field select option{background:#0b1825;color:var(--t1);}
+
+/* Validation states */
+.field input.valid,.field select.valid{border-color:rgba(0,255,136,.45)!important;background:rgba(0,255,136,.03)!important;}
+.field input.invalid,.field select.invalid{border-color:rgba(255,61,61,.5)!important;background:rgba(255,61,61,.04)!important;}
+.field-status{position:absolute;right:.75rem;top:50%;transform:translateY(50%);font-size:.85rem;pointer-events:none;}
+.field-msg{font-family:var(--f3);font-size:.58rem;min-height:.85rem;transition:color .2s;padding-top:.1rem;}
+.field-msg.ok{color:rgba(0,255,136,.7);}
+.field-msg.err{color:rgba(255,61,61,.85);}
+.field-msg.hint{color:var(--t3);}
+
+/* Postcode lookup */
+.post-lookup-btn{
+  padding:.65rem 1rem;border-radius:9px;border:1px solid rgba(0,229,255,.3);
+  color:var(--cyan);font-family:var(--f3);font-size:.65rem;letter-spacing:.07em;
+  white-space:nowrap;transition:all .22s;background:rgba(0,229,255,.05);
+  display:flex;align-items:center;gap:.35rem;
+}
+.post-lookup-btn:hover{background:rgba(0,229,255,.12);border-color:rgba(0,229,255,.55);}
+.post-lookup-btn:disabled{opacity:.4;cursor:not-allowed;}
+.post-lookup-btn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+.lookup-result{margin-top:.6rem;padding:.65rem .85rem;border-radius:8px;
+  background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);
+  font-family:var(--f3);font-size:.65rem;color:var(--green);display:none;line-height:1.6;}
+
+/* UK badge */
+.uk-locked{display:flex;align-items:center;gap:.6rem;padding:.62rem .9rem;
+  border-radius:9px;border:1.5px solid rgba(0,229,255,.2);
+  background:rgba(0,229,255,.03);color:var(--t2);font-size:.88rem;}
+.uk-flag{font-size:1.1rem;}
+.uk-label{font-family:var(--f3);font-size:.62rem;letter-spacing:.07em;}
+.uk-only-badge{margin-left:auto;padding:.12rem .45rem;border-radius:4px;background:rgba(0,229,255,.1);
+  border:1px solid rgba(0,229,255,.25);font-family:var(--f3);font-size:.54rem;color:var(--cyan);}
+
+/* Delivery options */
+.del-option{display:flex;align-items:center;gap:.85rem;padding:.9rem 1.1rem;
+  border:1.5px solid rgba(255,255,255,.07);border-radius:10px;cursor:pointer;
+  transition:all .25s;margin-bottom:.6rem;}
+.del-option:hover{border-color:rgba(0,229,255,.25);}
+.del-option.selected{border-color:rgba(0,229,255,.45);background:rgba(0,229,255,.04);}
+.del-option input[type=radio]{accent-color:var(--cyan);width:16px;height:16px;flex-shrink:0;}
+.del-info{flex:1;}
+.del-name{font-family:var(--f1);font-size:.7rem;font-weight:700;color:var(--t1);margin-bottom:.15rem;}
+.del-desc{font-family:var(--f3);font-size:.58rem;color:var(--t2);}
+.del-price{font-family:var(--f3);font-size:.75rem;font-weight:700;white-space:nowrap;}
+.del-price.free{color:var(--green);}
+.del-price.paid{color:var(--t2);}
+
+/* ORDER SUMMARY */
+.summary-panel{position:sticky;top:88px;display:flex;flex-direction:column;gap:1rem;}
+.sum-box{background:var(--card);border:1px solid var(--b);border-radius:16px;overflow:hidden;}
+.sum-head{padding:1.1rem 1.4rem;border-bottom:1px solid var(--b);font-family:var(--f1);font-size:.73rem;font-weight:700;letter-spacing:.07em;color:var(--t1);display:flex;align-items:center;justify-content:space-between;}
+.sum-cnt{font-family:var(--f3);font-size:.58rem;color:var(--t2);}
+.sum-items{max-height:310px;overflow-y:auto;padding:.7rem .95rem;display:flex;flex-direction:column;gap:.52rem;}
+.sum-items::-webkit-scrollbar{width:3px;}
+.sum-items::-webkit-scrollbar-thumb{background:rgba(0,229,255,.15);}
+.si{display:flex;gap:.7rem;align-items:center;padding:.55rem .6rem;background:rgba(255,255,255,.024);border:1px solid rgba(255,255,255,.06);border-radius:9px;}
+.si-cover{width:38px;height:52px;border-radius:5px;overflow:hidden;flex-shrink:0;background:#0a1a28;}
+.si-cover img{width:100%;height:100%;object-fit:cover;object-position:center top;}
+.si-info{flex:1;min-width:0;}
+.si-name{font-family:var(--f1);font-size:.61rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t1);}
+.si-qty{font-family:var(--f3);font-size:.57rem;color:var(--t3);margin-top:.14rem;}
+.si-price{font-family:var(--f3);font-size:.68rem;color:var(--green);white-space:nowrap;margin-left:auto;}
+.sum-totals{padding:.9rem 1.4rem;border-top:1px solid var(--b);display:flex;flex-direction:column;gap:.3rem;}
+.st-row{display:flex;justify-content:space-between;font-size:.84rem;color:var(--t2);}
+.st-row span:last-child{font-family:var(--f3);}
+.st-row.total{font-family:var(--f1);font-size:1.05rem;color:var(--t1);font-weight:700;padding-top:.65rem;margin-top:.35rem;border-top:1px solid var(--b);}
+.st-row.total span:last-child{color:var(--green);}
+.st-row .free-del{color:var(--green);}
+.promo-row{padding:.85rem 1.4rem;border-top:1px solid var(--b);display:flex;gap:.5rem;}
+.promo-row input{flex:1;padding:.52rem .75rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;color:var(--t1);font-family:var(--f3);font-size:.72rem;outline:none;transition:border-color .2s;}
+.promo-row input:focus{border-color:rgba(0,229,255,.35);}
+.promo-row input::placeholder{color:var(--t3);}
+.promo-btn{padding:.52rem 1rem;border-radius:8px;border:1px solid rgba(0,229,255,.25);color:var(--cyan);font-family:var(--f3);font-size:.65rem;letter-spacing:.05em;white-space:nowrap;transition:all .2s;}
+.promo-btn:hover{background:rgba(0,229,255,.07);border-color:rgba(0,229,255,.4);}
+.cta-wrap{padding:1.1rem 1.4rem;border-top:1px solid var(--b);}
+.btn-proceed{width:100%;padding:.88rem;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--cyan),#0088bb);color:var(--bg);
+  font-family:var(--f1);font-weight:700;font-size:.8rem;letter-spacing:.1em;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  transition:transform .22s,box-shadow .22s;
+}
+.btn-proceed:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,229,255,.35);}
+.btn-proceed:disabled{opacity:.4;transform:none;cursor:not-allowed;}
+.btn-proceed svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;}
+.secure-note{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.65rem;font-family:var(--f3);font-size:.58rem;color:var(--t3);letter-spacing:.04em;}
+.secure-note svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2;}
+
+/* PAYMENT CARDS */
+.pay-cards{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:.9rem 1.2rem;}
+.pc-label{font-family:var(--f3);font-size:.57rem;color:var(--t3);letter-spacing:.06em;margin-bottom:.65rem;}
+.pc-list{display:flex;gap:.5rem;flex-wrap:wrap;}
+.pc-badge{padding:.22rem .65rem;border-radius:5px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);font-family:var(--f3);font-size:.56rem;letter-spacing:.05em;color:var(--t2);}
+
+/* EMPTY STATE */
+.empty-wrap{text-align:center;padding:5rem 2rem;max-width:400px;margin:6rem auto;}
+.empty-icon{font-size:3rem;opacity:.1;margin-bottom:1rem;}
+.empty-title{font-family:var(--f1);font-size:1rem;margin-bottom:.5rem;}
+.empty-sub{font-size:.88rem;color:var(--t2);line-height:1.6;margin-bottom:1.5rem;}
+.btn-browse{display:inline-block;padding:.72rem 1.8rem;border-radius:50px;background:linear-gradient(135deg,var(--cyan),#0088bb);color:var(--bg);font-family:var(--f1);font-weight:700;font-size:.75rem;letter-spacing:.08em;transition:transform .2s,box-shadow .2s;}
+.btn-browse:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,229,255,.3);}
+
+/* FORM PROGRESS INDICATOR */
+.form-progress{display:flex;gap:.35rem;margin-bottom:2rem;}
+.fp-dot{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.07);transition:background .3s;}
+.fp-dot.done{background:rgba(0,229,255,.5);}
+.fp-dot.active{background:var(--cyan);}
+
+/* TOAST */
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);z-index:99999;padding:.65rem 1.3rem;border-radius:var(--r);font-family:var(--f3);font-size:.78rem;backdrop-filter:blur(14px);display:none;white-space:nowrap;max-width:90vw;}
+#toast.ok{background:rgba(0,255,136,.11);border:1px solid rgba(0,255,136,.32);color:var(--green);}
+#toast.err{background:rgba(255,61,61,.1);border:1px solid rgba(255,61,61,.3);color:var(--red);}
+#toast.info{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.32);color:var(--cyan);}
+#toast.show{display:block;animation:tIn .3s var(--ease);}
+@keyframes tIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* FOOTER */
+footer{border-top:1px solid var(--b);padding:2rem 5vw 1.5rem;}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;max-width:1100px;margin:0 auto 1.5rem;}
+.ftb{font-family:var(--f1);font-size:.95rem;font-weight:900;margin-bottom:.35rem;}
+.ftb-s{color:var(--t2);font-size:.78rem;max-width:200px;line-height:1.5;}
+.fg h4{font-family:var(--f1);font-size:.68rem;letter-spacing:.1em;color:var(--t1);margin-bottom:.5rem;}
+.fg a{display:block;font-size:.78rem;color:var(--t2);margin-bottom:.25rem;transition:color .2s;}
+.fg a:hover{color:var(--cyan);}
+.ft-bot{display:flex;justify-content:space-between;align-items:center;padding-top:1rem;border-top:1px solid var(--b);font-size:.72rem;color:var(--t2);max-width:1100px;margin:0 auto;flex-wrap:wrap;gap:.5rem;}
+
+@media(max-width:960px){.main{grid-template-columns:1fr;}.summary-panel{position:static;order:-1;}}
+@media(max-width:640px){.row-2,.row-3{grid-template-columns:1fr;}.ft{grid-template-columns:1fr 1fr;}}
+
+/* ── USER DROPDOWN (shared across all pages) ── */
+.nav-user{position:relative;}
+.nav-avatar-btn{width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--f1);font-size:.68rem;font-weight:900;color:var(--bg);
+  border:2px solid rgba(0,229,255,.28);cursor:pointer;
+  transition:border-color .22s,box-shadow .22s;flex-shrink:0;letter-spacing:0;}
+.nav-avatar-btn:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,.35);}
+.user-dropdown{position:absolute;top:calc(100% + .6rem);right:0;width:262px;
+  background:rgba(5,13,22,.98);backdrop-filter:blur(28px);
+  border:1px solid rgba(0,229,255,.18);border-radius:16px;
+  box-shadow:0 20px 55px rgba(0,0,0,.75);
+  opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);pointer-events:none;
+  transition:opacity .22s cubic-bezier(.4,0,.2,1),transform .22s cubic-bezier(.4,0,.2,1),visibility .22s;
+  z-index:9999;}
+.user-dropdown.open{opacity:1;visibility:visible;transform:translateY(0) scale(1);pointer-events:auto;}
+.dd-head{padding:1rem 1.15rem .95rem;border-bottom:1px solid rgba(0,229,255,.1);display:flex;align-items:center;gap:.75rem;}
+.dd-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;font-family:var(--f1);
+  font-size:.74rem;font-weight:900;color:var(--bg);flex-shrink:0;}
+.dd-uname{font-family:var(--f1);font-size:.7rem;font-weight:700;color:var(--t1);margin-bottom:.1rem;}
+.dd-uemail{font-family:var(--f3);font-size:.58rem;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dd-stats{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid rgba(0,229,255,.1);}
+.dd-stat{text-align:center;padding:.6rem .3rem;border-right:1px solid rgba(0,229,255,.1);}
+.dd-stat:last-child{border-right:none;}
+.dd-stat-n{font-family:var(--f1);font-size:.9rem;font-weight:900;color:var(--cyan);line-height:1;}
+.dd-stat-n.gr{color:var(--green);}
+.dd-stat-n.pu{color:var(--purple);}
+.dd-stat-l{font-family:var(--f3);font-size:.48rem;color:var(--t3);margin-top:.15rem;letter-spacing:.05em;}
+.dd-menu{padding:.38rem .42rem;}
+.dd-item{display:flex;align-items:center;gap:.6rem;padding:.52rem .75rem;border-radius:9px;
+  color:var(--t2);font-size:.85rem;font-weight:500;transition:all .18s;width:100%;cursor:pointer;text-align:left;}
+.dd-item:hover{color:var(--t1);background:rgba(255,255,255,.05);}
+.dd-item svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0;}
+.dd-badge{margin-left:auto;min-width:18px;height:17px;padding:0 4px;border-radius:8px;
+  background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.18);
+  font-family:var(--f1);font-size:.5rem;color:var(--cyan);display:flex;align-items:center;justify-content:center;}
+.dd-sep{border:none;border-top:1px solid rgba(0,229,255,.08);margin:.28rem .42rem;}
+.dd-signout{display:flex;align-items:center;gap:.6rem;padding:.52rem .75rem;border-radius:9px;
+  color:var(--pink);font-size:.85rem;font-weight:500;transition:all .18s;width:100%;cursor:pointer;}
+.dd-signout:hover{background:rgba(255,77,106,.07);}
+.dd-signout svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="brand">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><polygon points="12 2 22 7 22 17 12 22 2 17 2 7 12 2" stroke="#00e5ff" stroke-width="1.8" fill="rgba(0,229,255,.08)"/></svg>
+    Game<span class="c">Nexus</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="wishlist.html">Wishlist</a></li>
+    <li><a href="ai-engine.html">AI Engine</a></li>
+  </ul>
+  <a class="back-link" href="wishlist.html">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Back to Wishlist
+  </a>
+</nav>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress">
+    <div class="ps done"><div class="ps-dot">✓</div><span class="ps-label">COLLECTIONS</span></div>
+    <div class="ps done"><div class="ps-dot">✓</div><span class="ps-label">WISHLIST</span></div>
+    <div class="ps active"><div class="ps-dot">3</div><span class="ps-label">CHECKOUT</span></div>
+    <div class="ps"><div class="ps-dot">4</div><span class="ps-label">PAYMENT</span></div>
+  </div>
+</div>
+
+<!-- EMPTY STATE -->
+<div id="emptyState" style="display:none">
+  <div class="empty-wrap">
+    <div class="empty-icon">🛒</div>
+    <div class="empty-title">Your cart is empty</div>
+    <div class="empty-sub">Add games from the Collections to your cart before checking out.</div>
+    <a class="btn-browse" href="collections.html">Browse Collections</a>
+  </div>
+</div>
+
+<!-- MAIN CHECKOUT GRID -->
+<div class="main" id="mainContent" style="display:none">
+
+  <!-- ══ LEFT: FORM ══ -->
+  <div>
+    <!-- Section 1: Contact -->
+    <div class="section-box">
+      <div class="sb-head">
+        <span class="sb-num">1</span>
+        <span class="sb-title">CONTACT DETAILS</span>
+      </div>
+      <div class="row row-2">
+        <div class="field" id="f-first">
+          <label>FIRST NAME <span class="req">*</span></label>
+          <input type="text" id="fFirst" placeholder="John" autocomplete="given-name"
+            oninput="liveVal('fFirst')" onblur="validateField('fFirst')"/>
+          <span class="field-msg hint" id="msg-fFirst">Letters only, minimum 2 characters</span>
+        </div>
+        <div class="field" id="f-last">
+          <label>LAST NAME <span class="req">*</span></label>
+          <input type="text" id="fLast" placeholder="Smith" autocomplete="family-name"
+            oninput="liveVal('fLast')" onblur="validateField('fLast')"/>
+          <span class="field-msg hint" id="msg-fLast">Letters only, minimum 2 characters</span>
+        </div>
+      </div>
+      <div class="row row-1">
+        <div class="field" id="f-email">
+          <label>EMAIL ADDRESS <span class="req">*</span></label>
+          <input type="email" id="fEmail" placeholder="john.smith@example.co.uk" autocomplete="email"
+            oninput="liveVal('fEmail')" onblur="validateField('fEmail')"/>
+          <span class="field-msg hint" id="msg-fEmail">Order confirmation will be sent here</span>
+        </div>
+      </div>
+      <div class="row row-1">
+        <div class="field" id="f-phone">
+          <label>UK PHONE NUMBER <span class="req">*</span></label>
+          <input type="tel" id="fPhone" placeholder="07700 900000" autocomplete="tel"
+            oninput="formatPhone(this)" onblur="validateField('fPhone')"/>
+          <span class="field-msg hint" id="msg-fPhone">UK mobile (07xxx) or landline (01xxx / 02xxx / 03xxx)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Delivery Address -->
+    <div class="section-box">
+      <div class="sb-head">
+        <span class="sb-num">2</span>
+        <span class="sb-title">UK DELIVERY ADDRESS</span>
+        <span class="sb-badge">🇬🇧 UK ONLY</span>
+      </div>
+
+      <!-- Country locked to UK -->
+      <div class="row row-1" style="margin-bottom:.85rem">
+        <div class="uk-locked">
+          <span class="uk-flag">🇬🇧</span>
+          <span style="font-size:.88rem;color:var(--t1)">United Kingdom</span>
+          <span class="uk-label">— England, Scotland, Wales, Northern Ireland</span>
+          <span class="uk-only-badge">LOCKED</span>
+        </div>
+      </div>
+
+      <div class="row row-1">
+        <div class="field" id="f-addr1">
+          <label>ADDRESS LINE 1 <span class="req">*</span></label>
+          <input type="text" id="fAddr1" placeholder="12 Baker Street" autocomplete="address-line1"
+            oninput="liveVal('fAddr1')" onblur="validateField('fAddr1')"/>
+          <span class="field-msg hint" id="msg-fAddr1">House number and street name</span>
+        </div>
+      </div>
+      <div class="row row-1" style="margin-top:.85rem">
+        <div class="field">
+          <label>ADDRESS LINE 2 <span style="color:var(--t3);font-size:.58rem">(OPTIONAL)</span></label>
+          <input type="text" id="fAddr2" placeholder="Flat 3B, Marylebone" autocomplete="address-line2"/>
+        </div>
+      </div>
+      <div class="row row-2" style="margin-top:.85rem">
+        <div class="field" id="f-city">
+          <label>TOWN / CITY <span class="req">*</span></label>
+          <input type="text" id="fCity" placeholder="London" autocomplete="address-level2"
+            oninput="liveVal('fCity')" onblur="validateField('fCity')"/>
+          <span class="field-msg hint" id="msg-fCity">UK town or city</span>
+        </div>
+        <div class="field" id="f-county">
+          <label>COUNTY <span style="color:var(--t3);font-size:.58rem">(OPTIONAL)</span></label>
+          <select id="fCounty" autocomplete="address-level1">
+            <option value="">— Select County —</option>
+            <option>Avon</option><option>Bedfordshire</option><option>Berkshire</option>
+            <option>Buckinghamshire</option><option>Cambridgeshire</option><option>Cheshire</option>
+            <option>Cleveland</option><option>Cornwall</option><option>Cumbria</option>
+            <option>Derbyshire</option><option>Devon</option><option>Dorset</option>
+            <option>Durham</option><option>East Sussex</option><option>Essex</option>
+            <option>Gloucestershire</option><option>Greater London</option>
+            <option>Greater Manchester</option><option>Hampshire</option><option>Herefordshire</option>
+            <option>Hertfordshire</option><option>Isle of Wight</option><option>Kent</option>
+            <option>Lancashire</option><option>Leicestershire</option><option>Lincolnshire</option>
+            <option>Merseyside</option><option>Middlesex</option><option>Norfolk</option>
+            <option>North Yorkshire</option><option>Northamptonshire</option>
+            <option>Northumberland</option><option>Nottinghamshire</option><option>Oxfordshire</option>
+            <option>Shropshire</option><option>Somerset</option><option>South Yorkshire</option>
+            <option>Staffordshire</option><option>Suffolk</option><option>Surrey</option>
+            <option>Tyne and Wear</option><option>Warwickshire</option><option>West Midlands</option>
+            <option>West Sussex</option><option>West Yorkshire</option><option>Wiltshire</option>
+            <option>Worcestershire</option>
+            <option>Aberdeen City</option><option>Aberdeenshire</option><option>Angus</option>
+            <option>Argyll and Bute</option><option>Clackmannanshire</option>
+            <option>Dumfries and Galloway</option><option>Dundee City</option>
+            <option>East Ayrshire</option><option>Edinburgh</option><option>Glasgow City</option>
+            <option>Highland</option><option>Perth and Kinross</option><option>Stirling</option>
+            <option>Blaenau Gwent</option><option>Cardiff</option><option>Carmarthenshire</option>
+            <option>Ceredigion</option><option>Gwynedd</option><option>Swansea</option>
+            <option>Antrim and Newtownabbey</option><option>Belfast</option>
+            <option>Causeway Coast and Glens</option><option>Derry City and Strabane</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Postcode with lookup -->
+      <div class="row row-post" style="margin-top:.85rem;align-items:flex-start">
+        <div class="field" id="f-post">
+          <label>UK POSTCODE <span class="req">*</span></label>
+          <input type="text" id="fPost" placeholder="SW1A 1AA" autocomplete="postal-code"
+            maxlength="8" oninput="formatPostcode(this)" onblur="validateField('fPost')"/>
+          <span class="field-msg hint" id="msg-fPost">Format: AA1 1AA · A1 1AA · AA11 1AA</span>
+        </div>
+        <button class="post-lookup-btn" id="lookupBtn" onclick="lookupPostcode()" title="Verify postcode">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Verify
+        </button>
+      </div>
+      <div class="lookup-result" id="lookupResult"></div>
+    </div>
+
+    <!-- Section 3: Delivery Method -->
+    <div class="section-box">
+      <div class="sb-head">
+        <span class="sb-num">3</span>
+        <span class="sb-title">DELIVERY METHOD</span>
+      </div>
+      <label class="del-option selected" id="del-std">
+        <input type="radio" name="delivery" value="standard" checked onchange="selectDelivery(this.closest('label'))"/>
+        <div class="del-info">
+          <div class="del-name">Standard Delivery</div>
+          <div class="del-desc">Royal Mail 1st Class · 1–3 working days</div>
+        </div>
+        <span class="del-price free" id="stdPriceLabel">FREE</span>
+      </label>
+      <label class="del-option" id="del-exp">
+        <input type="radio" name="delivery" value="express" onchange="selectDelivery(this.closest('label'))"/>
+        <div class="del-info">
+          <div class="del-name">Express Next Day</div>
+          <div class="del-desc">DPD Next Working Day · Order by 2pm · Mon–Fri</div>
+        </div>
+        <span class="del-price paid">£4.99</span>
+      </label>
+      <label class="del-option" id="del-dig">
+        <input type="radio" name="delivery" value="digital" onchange="selectDelivery(this.closest('label'))"/>
+        <div class="del-info">
+          <div class="del-name">Digital Download</div>
+          <div class="del-desc">Instant · Licence keys emailed within 60 seconds</div>
+        </div>
+        <span class="del-price free">FREE</span>
+      </label>
+    </div>
+  </div><!-- /left -->
+
+  <!-- ══ RIGHT: SUMMARY ══ -->
+  <div class="summary-panel">
+    <div class="sum-box">
+      <div class="sum-head">
+        ORDER SUMMARY
+        <span class="sum-cnt" id="sumCnt">0 items</span>
+      </div>
+      <div class="sum-items" id="sumItems"></div>
+      <div class="sum-totals" id="sumTotals"></div>
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Promo code (e.g. NEXUS10)"/>
+        <button class="promo-btn" onclick="applyPromo()">Apply</button>
+      </div>
+      <div class="cta-wrap">
+        <button class="btn-proceed" id="btnProceed" onclick="proceedToPayment()">
+          Continue to Payment
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+        <div class="secure-note">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          SECURE · SSL · 256-BIT ENCRYPTION
+        </div>
+      </div>
+    </div>
+
+    <!-- Accepted payments -->
+    <div class="pay-cards">
+      <div class="pc-label">ACCEPTED PAYMENT METHODS</div>
+      <div class="pc-list">
+        <span class="pc-badge">VISA</span>
+        <span class="pc-badge">MASTERCARD</span>
+        <span class="pc-badge">AMEX</span>
+        <span class="pc-badge">PAYPAL</span>
+        <span class="pc-badge">APPLE PAY</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div id="toast"></div>
+
+<footer>
+  <div class="ft">
+    <div>
+      <div class="ftb">Game<span class="c">Nexus</span></div>
+      <div class="ftb-s">The UK's intelligent gaming marketplace. Multi-platform, AI-powered.</div>
+    </div>
+    <div class="fg"><h4>Browse</h4><a href="collections.html">Collections</a><a href="wishlist.html">Wishlist</a></div>
+    <div class="fg"><h4>AI Tools</h4><a href="ai-recommendation.html">AI Picks</a><a href="ai-engine.html">AI Engine</a></div>
+    <div class="fg"><h4>Help</h4><a href="#">Returns</a><a href="#">Contact</a><a href="#">Privacy</a></div>
+  </div>
+  <div class="ft-bot">
+    <span>&copy; 2025 GameNexus. All rights reserved.</span>
+    <span style="color:var(--cyan);font-family:var(--f3);font-size:.65rem">🇬🇧 UK ORDERS ONLY · SECURE CHECKOUT</span>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════════════ */
+const CART_KEY = 'gn_cart_v2';
+let cartItems  = [];
+let discount   = 0;
+let expressAdd = 0;
+
+try { cartItems = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch(e){ cartItems = []; }
+
+/* ════════════════════════════════════════════════════
+   UK VALIDATION RULES
+════════════════════════════════════════════════════ */
+
+/* Official UK postcode regex (Royal Mail PAF spec) */
+const UK_POST_RE = /^[A-Z]{1,2}[0-9][0-9A-Z]?\s?[0-9][ABD-HJLNP-UW-Z]{2}$/i;
+
+/* UK phone: mobile 07xxx, landline 01xxx/02xxx/03xxx, or +44 variant */
+const UK_PHONE_RE = /^(\+44\s?|0044\s?)?(\(?0?[1-9]\d{1,4}\)?\s?\d{3,4}\s?\d{3,4}|\(?07\d{3}\)?\s?\d{3}\s?\d{3})$/;
+
+/* Known invalid UK postcodes (Royal Mail reserved / non-geographic) */
+const RESERVED_AREAS = ['BS98','BT99','CF99','CR90','DA1 1','DE99','DH98','DH99',
+  'E77','EC50','EH99','EN77','GIR','GU95','HU99','IP98','JE1','KW15','L30 4',
+  'LS88','LS99','M60','N81','NG80','NG99','NW26','RH77','SE1P','SW1A 0','SW99'];
+
+/* Name: letters, spaces, hyphens, apostrophes — no numbers */
+const NAME_RE = /^[A-Za-z\u00C0-\u024F'\-\s]{2,50}$/;
+
+/* City: letters, spaces, hyphens */
+const CITY_RE = /^[A-Za-z\u00C0-\u024F'\-\s]{2,60}$/;
+
+/* Address line 1: must have at least one digit (house/flat number) and letters */
+const ADDR_RE = /^(?=.*[0-9])(?=.*[A-Za-z]).{5,}$/;
+
+/* Email */
+const EMAIL_RE = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+
+/* ─────────────────────────────────────────────── */
+/*  VALIDATOR MAP — each field → {fn, messages}   */
+/* ─────────────────────────────────────────────── */
+const VALIDATORS = {
+  fFirst: {
+    fn: v => NAME_RE.test(v.trim()),
+    ok: 'Looks good',
+    err: 'Letters only, no numbers — minimum 2 characters'
+  },
+  fLast: {
+    fn: v => NAME_RE.test(v.trim()),
+    ok: 'Looks good',
+    err: 'Letters only, no numbers — minimum 2 characters'
+  },
+  fEmail: {
+    fn: v => EMAIL_RE.test(v.trim()),
+    ok: 'Valid email address',
+    err: 'Enter a valid email — e.g. name@example.co.uk'
+  },
+  fPhone: {
+    fn: v => {
+      const clean = v.replace(/[\s\-\(\)]/g,'');
+      return UK_PHONE_RE.test(v) || /^(\+44|0044)?0?[1-9]\d{9,10}$/.test(clean);
+    },
+    ok: 'Valid UK number',
+    err: 'Enter a valid UK number — e.g. 07700 900000 or 020 7946 0000'
+  },
+  fAddr1: {
+    fn: v => v.trim().length >= 5 && /[0-9]/.test(v) && /[A-Za-z]/.test(v),
+    ok: 'Address line accepted',
+    err: 'Include a house/flat number and street name (min 5 characters)'
+  },
+  fCity: {
+    fn: v => CITY_RE.test(v.trim()) && v.trim().length >= 2,
+    ok: 'Town/city accepted',
+    err: 'Enter a valid UK town or city — letters only'
+  },
+  fPost: {
+    fn: v => {
+      const norm = v.trim().toUpperCase().replace(/\s+/g,' ');
+      if (!UK_POST_RE.test(norm)) return false;
+      // Check not a reserved/non-delivery area
+      return !RESERVED_AREAS.some(r => norm.startsWith(r));
+    },
+    ok: 'Valid UK postcode',
+    err: 'Enter a valid UK postcode — e.g. SW1A 1AA, M1 1AE, EH1 1BB'
+  }
+};
+
+/* ════════════════════════════════════════════════════
+   REAL-TIME & BLUR VALIDATION
+════════════════════════════════════════════════════ */
+function liveVal(id){
+  const el  = document.getElementById(id);
+  const msg = document.getElementById('msg-' + id);
+  if (!el || !msg) return;
+  const v = el.value;
+  if (!v) {
+    el.classList.remove('valid','invalid');
+    msg.textContent = VALIDATORS[id] ? getHintText(id) : '';
+    msg.className = 'field-msg hint';
+    return;
+  }
+  const ok = VALIDATORS[id]?.fn(v);
+  el.classList.toggle('valid', !!ok);
+  el.classList.toggle('invalid', !ok);
+  msg.textContent = ok ? '✓ ' + VALIDATORS[id].ok : VALIDATORS[id].err;
+  msg.className = 'field-msg ' + (ok ? 'ok' : 'err');
+}
+
+function validateField(id){
+  liveVal(id);
+  const el = document.getElementById(id);
+  if (!el || !el.value.trim()) {
+    el?.classList.add('invalid');
+    el?.classList.remove('valid');
+    const msg = document.getElementById('msg-' + id);
+    if (msg){ msg.textContent = 'This field is required'; msg.className = 'field-msg err'; }
+    return false;
+  }
+  return VALIDATORS[id]?.fn(el.value) ?? true;
+}
+
+function getHintText(id){
+  const hints = {
+    fFirst: 'Letters only, minimum 2 characters',
+    fLast:  'Letters only, minimum 2 characters',
+    fEmail: 'Order confirmation will be sent here',
+    fPhone: 'UK mobile (07xxx) or landline (01xxx / 02xxx / 03xxx)',
+    fAddr1: 'House number and street name',
+    fCity:  'UK town or city',
+    fPost:  'Format: AA1 1AA · A1 1AA · AA11 1AA'
+  };
+  return hints[id] || '';
+}
+
+/* ════════════════════════════════════════════════════
+   FORMATTERS
+════════════════════════════════════════════════════ */
+function formatPostcode(el){
+  let v = el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  /* Insert space before the inward code (last 3 chars) if 5+ chars */
+  if (v.length > 3) v = v.slice(0, v.length-3) + ' ' + v.slice(v.length-3);
+  el.value = v.slice(0, 8);
+  liveVal('fPost');
+}
+
+function formatPhone(el){
+  /* Strip non-digits/+ then reformat loosely */
+  let v = el.value.replace(/[^\d+\s]/g,'');
+  el.value = v;
+  liveVal('fPhone');
+}
+
+/* ════════════════════════════════════════════════════
+   POSTCODE LOOKUP (Royal Mail PAF simulation)
+   In production: call postcodes.io or Royal Mail PAF API
+════════════════════════════════════════════════════ */
+function lookupPostcode(){
+  const postEl = document.getElementById('fPost');
+  const post   = (postEl.value || '').trim().toUpperCase().replace(/\s+/,' ');
+  const result = document.getElementById('lookupResult');
+  const btn    = document.getElementById('lookupBtn');
+
+  if (!UK_POST_RE.test(post)){
+    result.style.display = 'block';
+    result.style.background = 'rgba(255,61,61,.05)';
+    result.style.borderColor = 'rgba(255,61,61,.25)';
+    result.style.color = 'var(--red)';
+    result.innerHTML = '&#x26A0;&#xFE0F; &nbsp;Invalid postcode format. Please check and try again.';
+    postEl.classList.add('invalid'); postEl.classList.remove('valid');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg> Checking…`;
+
+  /* Simulate API lookup (200ms delay) */
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Verify`;
+
+    /* Build a region map from postcode area */
+    const area = post.match(/^[A-Z]{1,2}/)[0];
+    const regionMap = {
+      'SW':'South West London','SE':'South East London','NW':'North West London',
+      'NE':'North East London','EC':'East Central London','WC':'West Central London',
+      'W':'West London','N':'North London','E':'East London','S':'Sheffield / South Yorkshire',
+      'M':'Manchester','B':'Birmingham','L':'Liverpool','G':'Glasgow','E1':'Edinburgh',
+      'EH':'Edinburgh','CF':'Cardiff','BT':'Belfast','LS':'Leeds','BS':'Bristol',
+      'CB':'Cambridge','OX':'Oxford','NG':'Nottingham','CV':'Coventry / Warwickshire',
+      'IP':'Ipswich / Suffolk','NR':'Norwich / Norfolk','SO':'Southampton / Hampshire',
+      'PO':'Portsmouth / Hampshire','BN':'Brighton / East Sussex','TN':'Tonbridge / Kent',
+      'BR':'Bromley','CR':'Croydon','SM':'Sutton / Surrey','KT':'Kingston upon Thames',
+      'RH':'Redhill / Surrey','GU':'Guildford / Surrey','SL':'Slough / Berkshire',
+      'RG':'Reading / Berkshire','HP':'Hemel Hempstead / Hertfordshire',
+      'MK':'Milton Keynes','NN':'Northampton','PE':'Peterborough','LN':'Lincoln',
+      'DE':'Derby','ST':'Stoke-on-Trent','WS':'Walsall','DY':'Dudley',
+      'WV':'Wolverhampton','WR':'Worcester','HR':'Hereford','GL':'Gloucester',
+      'BA':'Bath','TA':'Taunton / Somerset','EX':'Exeter / Devon','PL':'Plymouth / Devon',
+      'TR':'Truro / Cornwall','DT':'Dorset','SP':'Salisbury','SN':'Swindon',
+      'SY':'Shrewsbury','TF':'Telford','WA':'Warrington','CH':'Chester',
+      'CW':'Crewe','SK':'Stockport','BL':'Bolton','OL':'Oldham','HD':'Huddersfield',
+      'HX':'Halifax','BD':'Bradford','HG':'Harrogate','YO':'York','DN':'Doncaster',
+      'HU':'Hull','LN':'Lincoln','NG':'Nottingham','LE':'Leicester','CV':'Coventry',
+      'AB':'Aberdeen','DD':'Dundee','KY':'Kirkcaldy / Fife','PH':'Perth',
+      'FK':'Falkirk','PA':'Paisley','KA':'Kilmarnock','DG':'Dumfries',
+      'TD':'Tweeddale / Borders','LL':'Llandudno / North Wales','SY':'Shrewsbury / Mid Wales',
+      'SA':'Swansea','NP':'Newport / South Wales','LD':'Llandrindod Wells'
+    };
+
+    const region = regionMap[area] || regionMap[area.slice(0,1)] || 'United Kingdom';
+
+    if (RESERVED_AREAS.some(r => post.startsWith(r))){
+      result.style.display = 'block';
+      result.style.background = 'rgba(255,61,61,.05)';
+      result.style.borderColor = 'rgba(255,61,61,.25)';
+      result.style.color = 'var(--red)';
+      result.innerHTML = '&#x26A0;&#xFE0F; &nbsp;This postcode area does not receive mail delivery.';
+      postEl.classList.add('invalid'); postEl.classList.remove('valid');
+    } else {
+      result.style.display = 'block';
+      result.style.background = 'rgba(0,255,136,.05)';
+      result.style.borderColor = 'rgba(0,255,136,.2)';
+      result.style.color = 'var(--green)';
+      result.innerHTML = `&#x2713; &nbsp;<strong>${post}</strong> — ${region}<br/>
+        <span style="color:var(--t2);font-size:.58rem">Royal Mail PAF verified · Delivery available to this postcode</span>`;
+      postEl.classList.add('valid'); postEl.classList.remove('invalid');
+      const msgEl = document.getElementById('msg-fPost');
+      if (msgEl){ msgEl.textContent = '✓ Postcode verified'; msgEl.className = 'field-msg ok'; }
+    }
+  }, 280);
+}
+
+/* ════════════════════════════════════════════════════
+   DELIVERY SELECTION
+════════════════════════════════════════════════════ */
+function selectDelivery(label){
+  document.querySelectorAll('.del-option').forEach(l => l.classList.remove('selected'));
+  label.classList.add('selected');
+  const val = label.querySelector('input').value;
+  expressAdd = val === 'express' ? 4.99 : 0;
+  renderSummary();
+}
+
+/* ════════════════════════════════════════════════════
+   ORDER SUMMARY RENDER
+════════════════════════════════════════════════════ */
+function subtotal(){ return cartItems.reduce((s,i) => s + i.price * i.qty, 0); }
+function deliveryCost(){
+  const sub = subtotal() * (1 - discount/100);
+  return expressAdd > 0 ? 4.99 : (sub >= 30 ? 0 : 2.99);
+}
+function orderTotal(){ return subtotal() * (1 - discount/100) + deliveryCost(); }
+
+function renderSummary(){
+  const n = cartItems.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('sumCnt').textContent = n + ' item' + (n!==1?'s':'');
+
+  document.getElementById('sumItems').innerHTML = cartItems.map(i => `
+    <div class="si">
+      <div class="si-cover"><img src="${i.cover||''}" alt="${i.name}" onerror="this.style.opacity=0"/></div>
+      <div class="si-info">
+        <div class="si-name">${i.name}</div>
+        <div class="si-qty">Qty: ${i.qty}</div>
+      </div>
+      <span class="si-price">£${(i.price*i.qty).toFixed(2)}</span>
+    </div>`).join('');
+
+  const sub  = subtotal();
+  const disc = discount ? sub * (discount/100) : 0;
+  const del  = deliveryCost();
+  const tot  = orderTotal();
+  let rows = `<div class="st-row"><span>Subtotal</span><span>£${sub.toFixed(2)}</span></div>`;
+  if (disc) rows += `<div class="st-row" style="color:var(--green)"><span>Promo (${discount}% off)</span><span>-£${disc.toFixed(2)}</span></div>`;
+  rows += `<div class="st-row"><span>Delivery</span><span ${del===0?'class="free-del"':''}>${del===0?'FREE':'£'+del.toFixed(2)}</span></div>`;
+  rows += `<div class="st-row total"><span>Total</span><span>£${tot.toFixed(2)}</span></div>`;
+  document.getElementById('sumTotals').innerHTML = rows;
+
+  const stdLbl = document.getElementById('stdPriceLabel');
+  if (stdLbl) stdLbl.textContent = sub >= 30 ? 'FREE' : '£2.99';
+}
+
+/* ════════════════════════════════════════════════════
+   PROMO CODES
+════════════════════════════════════════════════════ */
+const PROMOS = { 'NEXUS10':10, 'GAMER20':20, 'SAVE15':15, 'UK2025':12 };
+function applyPromo(){
+  const code = (document.getElementById('promoInput').value || '').toUpperCase().trim();
+  if (!code){ showToast('Please enter a promo code', 'err'); return; }
+  if (PROMOS[code]){
+    discount = PROMOS[code];
+    renderSummary();
+    showToast(`✓ Promo applied — ${discount}% off your order!`, 'ok');
+    document.getElementById('promoInput').value = '';
+  } else {
+    showToast('Invalid promo code. Try NEXUS10', 'err');
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   FULL FORM VALIDATION BEFORE PROCEEDING
+════════════════════════════════════════════════════ */
+const REQUIRED_FIELDS = ['fFirst','fLast','fEmail','fPhone','fAddr1','fCity','fPost'];
+
+function validateAll(){
+  let firstFailed = null;
+  let allOk = true;
+
+  REQUIRED_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const val  = (el.value || '').trim();
+    const rule = VALIDATORS[id];
+    const msgEl = document.getElementById('msg-' + id);
+    let ok;
+
+    if (!val){
+      ok = false;
+      if (msgEl){ msgEl.textContent = 'This field is required'; msgEl.className = 'field-msg err'; }
+    } else if (rule) {
+      ok = rule.fn(val);
+      if (msgEl){
+        msgEl.textContent = ok ? '✓ ' + rule.ok : rule.err;
+        msgEl.className = 'field-msg ' + (ok ? 'ok' : 'err');
+      }
+    } else { ok = val.length >= 2; }
+
+    el.classList.toggle('valid',   !!ok);
+    el.classList.toggle('invalid', !ok);
+    if (!ok){ allOk = false; if (!firstFailed) firstFailed = el; }
+  });
+
+  if (!allOk && firstFailed){
+    firstFailed.scrollIntoView({ behavior:'smooth', block:'center' });
+    firstFailed.focus();
+  }
+  return allOk;
+}
+
+/* ════════════════════════════════════════════════════
+   PROCEED TO PAYMENT
+════════════════════════════════════════════════════ */
+function proceedToPayment(){
+  if (!validateAll()){
+    showToast('Please fix all highlighted errors before continuing', 'err'); return;
+  }
+
+  /* Save checkout data to sessionStorage for payment page */
+  const deliveryVal = document.querySelector('input[name=delivery]:checked')?.value || 'standard';
+  const data = {
+    firstName:  document.getElementById('fFirst').value.trim(),
+    lastName:   document.getElementById('fLast').value.trim(),
+    name:       document.getElementById('fFirst').value.trim() + ' ' + document.getElementById('fLast').value.trim(),
+    email:      document.getElementById('fEmail').value.trim(),
+    phone:      document.getElementById('fPhone').value.trim(),
+    addr1:      document.getElementById('fAddr1').value.trim(),
+    addr2:      document.getElementById('fAddr2').value.trim(),
+    city:       document.getElementById('fCity').value.trim(),
+    county:     document.getElementById('fCounty').value,
+    postcode:   document.getElementById('fPost').value.trim().toUpperCase(),
+    country:    'GB',
+    countryName:'United Kingdom',
+    delivery:   deliveryVal,
+    discount:   discount,
+    subtotal:   subtotal().toFixed(2),
+    delCost:    deliveryCost().toFixed(2),
+    total:      orderTotal().toFixed(2),
+  };
+  sessionStorage.setItem('gn_checkout', JSON.stringify(data));
+  window.location.href = 'payment.html';
+}
+
+/* ════════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════════ */
+let _tt;
+function showToast(msg, type='info'){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = type + ' show';
+  clearTimeout(_tt); _tt = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════ */
+if (!cartItems.length){
+  document.getElementById('emptyState').style.display = 'block';
+} else {
+  document.getElementById('mainContent').style.display = 'grid';
+  renderSummary();
+}
+
+/* Nav scroll */
+addEventListener('scroll', () => {
+  document.querySelector('.nav').style.boxShadow = scrollY > 40 ? '0 4px 40px rgba(0,229,255,.06)' : '';
+});
+</script>
+<script>
+/* ================================================================
+   NAV USER DROPDOWN — shared across all GameNexus pages
+   Reads from the same localStorage keys as profile.html
+================================================================ */
+(function(){
+  var WISH_KEY = 'gn_wish_v2', CART_KEY = 'gn_cart_v2',
+      RATINGS_KEY = 'gn_ratings_v1', ORDERS_KEY = 'gn_orders',
+      SESS_KEY = 'gnUser';
+
+  function gls(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+  function setEl(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; }
+
+  function syncDropdown(){
+    var user = null;
+    try{ user = JSON.parse(sessionStorage.getItem(SESS_KEY)||'null'); }catch(e){}
+    var wish   = gls(WISH_KEY)    || [];
+    var cart   = gls(CART_KEY)    || [];
+    var orders = gls(ORDERS_KEY)  || [];
+    var ratings= gls(RATINGS_KEY) || {};
+    var cartN  = cart.reduce(function(s,i){ return s+(i.qty||1); }, 0);
+    var ratingN= Object.keys(ratings).length;
+
+    /* Wishlist badge */
+    var wb = document.getElementById('wishNavBadge');
+    if(wb){ wb.textContent = wish.length; wb.classList.toggle('show', wish.length>0); }
+    if(wish.length > 0){
+      var wbtn = document.getElementById('wishNavBtn');
+      if(wbtn){ wbtn.style.color='var(--pink)'; wbtn.style.borderColor='rgba(255,77,106,.45)'; }
+    }
+
+    /* Cart badge */
+    var cb = document.getElementById('cartBadge');
+    if(cb){ cb.textContent = cartN; cb.classList.toggle('show', cartN>0); }
+
+    /* Dropdown stats */
+    setEl('ddStatW', wish.length);
+    setEl('ddStatO', orders.length);
+    setEl('ddStatR', ratingN);
+    setEl('ddBadgeW', wish.length);
+    setEl('ddBadgeO', orders.length);
+
+    /* Avatar + name */
+    var btn = document.getElementById('navAvatarBtn');
+    var av  = document.getElementById('ddAvInit');
+    var nm  = document.getElementById('ddUName');
+    var em  = document.getElementById('ddUEmail');
+    if(user && user.name){
+      var init = (user.initials || (user.name.split(' ').map(function(w){return w[0]||'';}).join(''))).toUpperCase().slice(0,2);
+      if(btn){ btn.textContent = init; btn.style.background = 'linear-gradient(135deg,var(--cyan),var(--purple))'; }
+      if(av)  av.textContent  = init;
+      if(nm)  nm.textContent  = user.name;
+      if(em)  em.textContent  = user.email || '';
+    } else {
+      if(btn){ btn.textContent = '?'; }
+      if(nm)  nm.textContent = 'Guest';
+      if(em)  em.textContent = 'Sign in to your account';
+    }
+  }
+
+  window.toggleNavDD = function(){
+    document.getElementById('navUserDD').classList.toggle('open');
+  };
+  window.navSignOut = function(){
+    sessionStorage.removeItem(SESS_KEY);
+    var t = document.getElementById('toast');
+    if(t){ t.textContent='Signed out!'; t.className='info show'; setTimeout(function(){t.classList.remove('show');},2500); }
+    setTimeout(function(){ window.location.href='index.html'; }, 1000);
+  };
+
+  document.addEventListener('click', function(e){
+    var wrap = document.getElementById('navUserWrap');
+    var dd   = document.getElementById('navUserDD');
+    if(dd && wrap && !wrap.contains(e.target)) dd.classList.remove('open');
+  });
+
+  syncDropdown();
+  setInterval(syncDropdown, 1500);
+  window.addEventListener('storage', syncDropdown);
+})();
+</script>
+</body>
+</html>

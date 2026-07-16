@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GameNexus — Payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#020609;--card:#0b1825;--b:rgba(0,229,255,.13);
+  --cyan:#00e5ff;--green:#00ff88;--purple:#a855f7;
+  --gold:#ffd700;--red:#ff3d3d;--pink:#ff4d6a;
+  --t1:#ddeef5;--t2:#5a8ba8;--t3:#1e3d52;
+  --f1:'Orbitron',monospace;--f2:'Rajdhani',sans-serif;--f3:'Share Tech Mono',monospace;
+  --r:12px;--ease:cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:var(--f2);min-height:100vh;overflow-x:hidden;}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;font-family:var(--f2);border:none;outline:none;background:none;}
+input,select{font-family:var(--f2);}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.2);border-radius:3px;}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);}
+
+/* NAV */
+.nav{position:fixed;inset:0 0 auto 0;z-index:900;display:flex;align-items:center;gap:1rem;
+  padding:.82rem 5vw;background:rgba(2,6,9,.96);backdrop-filter:blur(22px);border-bottom:1px solid var(--b);}
+.brand{display:flex;align-items:center;gap:.45rem;font-family:var(--f1);font-size:1.05rem;font-weight:900;letter-spacing:.08em;}
+.c{color:var(--cyan);}
+.nav-links{display:flex;gap:0;list-style:none;margin-left:auto;}
+.nav-links a{padding:.38rem .72rem;border-radius:var(--r);font-size:.84rem;color:var(--t2);transition:color .2s;}
+.nav-links a:hover{color:var(--cyan);}
+.back-link{display:flex;align-items:center;gap:.4rem;font-family:var(--f3);font-size:.68rem;letter-spacing:.06em;color:var(--t2);transition:color .2s;padding:.38rem .72rem;}
+.back-link:hover{color:var(--cyan);}
+.back-link svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+
+/* PROGRESS */
+.progress-wrap{padding:5.5rem 5vw 0;max-width:1000px;margin:0 auto;position:relative;z-index:10;}
+.progress{display:flex;align-items:center;padding-bottom:2rem;border-bottom:1px solid var(--b);}
+.ps{display:flex;flex-direction:column;align-items:center;gap:.35rem;flex:1;position:relative;}
+.ps:not(:last-child)::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:1px;background:var(--b);z-index:-1;}
+.ps.done:not(:last-child)::after{background:rgba(0,229,255,.35);}
+.ps-dot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--t3);display:flex;align-items:center;justify-content:center;font-family:var(--f1);font-size:.6rem;background:var(--bg);transition:all .3s;color:var(--t3);}
+.ps.done .ps-dot{border-color:var(--cyan);background:rgba(0,229,255,.1);color:var(--cyan);}
+.ps.active .ps-dot{border-color:var(--green);background:var(--green);color:var(--bg);box-shadow:0 0 14px rgba(0,255,136,.4);}
+.ps-label{font-family:var(--f3);font-size:.56rem;letter-spacing:.06em;color:var(--t3);}
+.ps.done .ps-label{color:var(--t2);}
+.ps.active .ps-label{color:var(--green);}
+
+/* MAIN */
+.main{max-width:1000px;margin:0 auto;padding:2.5rem 5vw 6rem;display:grid;grid-template-columns:1fr 330px;gap:2.5rem;align-items:start;}
+
+/* SECTION BOX */
+.section-box{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:1.5rem 1.7rem;margin-bottom:1.5rem;}
+.sb-head{display:flex;align-items:center;gap:.55rem;margin-bottom:1.2rem;}
+.sb-num{width:22px;height:22px;border-radius:50%;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);display:flex;align-items:center;justify-content:center;font-family:var(--f3);font-size:.6rem;color:var(--cyan);flex-shrink:0;}
+.sb-title{font-family:var(--f1);font-size:.76rem;font-weight:700;letter-spacing:.08em;}
+
+/* PAYMENT METHOD TABS */
+.pm-tabs{display:flex;gap:.45rem;margin-bottom:1.3rem;flex-wrap:wrap;}
+.pm-tab{padding:.44rem 1.05rem;border-radius:8px;border:1.5px solid rgba(255,255,255,.08);
+  color:var(--t2);font-family:var(--f3);font-size:.62rem;letter-spacing:.05em;
+  transition:all .22s;cursor:pointer;display:flex;align-items:center;gap:.4rem;}
+.pm-tab:hover{border-color:rgba(0,229,255,.25);color:var(--t1);}
+.pm-tab.active{border-color:rgba(0,229,255,.5);color:var(--cyan);background:rgba(0,229,255,.07);}
+.pm-tab svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;}
+
+/* CARD FORM */
+.row{display:grid;gap:.82rem;margin-bottom:.82rem;}
+.row-1{grid-template-columns:1fr;}
+.row-2{grid-template-columns:1fr 1fr;}
+.row-3{grid-template-columns:1fr 1fr 1fr;}
+
+.field{display:flex;flex-direction:column;gap:.32rem;position:relative;}
+.field label{font-family:var(--f3);font-size:.58rem;letter-spacing:.1em;color:var(--t2);display:flex;align-items:center;gap:.35rem;}
+.req{color:var(--pink);font-size:.65rem;}
+.field input{
+  padding:.65rem .9rem;background:rgba(255,255,255,.03);
+  border:1.5px solid rgba(255,255,255,.07);border-radius:9px;
+  color:var(--t1);font-size:.9rem;
+  transition:border-color .22s,background .22s;outline:none;width:100%;
+}
+.field input::placeholder{color:rgba(90,139,168,.4);}
+.field input:focus{border-color:rgba(0,229,255,.45);background:rgba(0,229,255,.03);}
+.field input.valid{border-color:rgba(0,255,136,.5)!important;background:rgba(0,255,136,.03)!important;}
+.field input.invalid{border-color:rgba(255,61,61,.5)!important;background:rgba(255,61,61,.04)!important;}
+.field-msg{font-family:var(--f3);font-size:.58rem;min-height:.8rem;padding-top:.08rem;}
+.field-msg.ok{color:rgba(0,255,136,.75);}
+.field-msg.err{color:rgba(255,61,61,.9);}
+
+/* Card number wrap with brand icon */
+.card-wrap{position:relative;}
+.card-wrap input{padding-right:4.5rem;font-family:var(--f3);letter-spacing:.1em;font-size:.92rem;}
+.card-brand{position:absolute;right:.85rem;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:.3rem;pointer-events:none;}
+.brand-chip{padding:.14rem .42rem;border-radius:4px;font-family:var(--f3);font-size:.55rem;
+  font-weight:700;letter-spacing:.05em;transition:all .3s;}
+.brand-visa{background:rgba(77,166,255,.15);border:1px solid rgba(77,166,255,.3);color:#4da6ff;}
+.brand-mc{background:rgba(255,102,0,.15);border:1px solid rgba(255,102,0,.3);color:#ff9944;}
+.brand-amex{background:rgba(0,166,80,.15);border:1px solid rgba(0,166,80,.3);color:#00cc66;}
+.brand-maestro{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:var(--purple);}
+.brand-none{display:none;}
+
+/* Card flip preview */
+.card-preview{
+  width:100%;max-width:340px;height:195px;border-radius:14px;
+  background:linear-gradient(135deg,#0d2038 0%,#081525 50%,#0d2038 100%);
+  border:1px solid rgba(0,229,255,.2);padding:1.2rem 1.4rem;
+  position:relative;overflow:hidden;margin-bottom:1.4rem;
+  box-shadow:0 12px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.card-preview::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,229,255,.04),transparent 60%);
+}
+.cp-chip{width:36px;height:28px;border-radius:5px;background:linear-gradient(135deg,#d4af37,#f5d060,#b8860b);position:absolute;top:1.1rem;left:1.3rem;box-shadow:0 2px 8px rgba(0,0,0,.4);}
+.cp-contactless{position:absolute;top:1rem;right:1.3rem;opacity:.35;}
+.cp-contactless svg{width:22px;height:22px;fill:none;stroke:var(--t1);stroke-width:1.2;}
+.cp-number{position:absolute;bottom:3.5rem;left:1.4rem;font-family:var(--f3);font-size:.88rem;letter-spacing:.18em;color:rgba(220,240,255,.85);word-spacing:.2em;}
+.cp-name{position:absolute;bottom:1.3rem;left:1.4rem;font-family:var(--f3);font-size:.62rem;letter-spacing:.1em;color:rgba(180,210,230,.7);text-transform:uppercase;}
+.cp-expiry{position:absolute;bottom:1.3rem;right:1.4rem;font-family:var(--f3);font-size:.62rem;letter-spacing:.08em;color:rgba(180,210,230,.7);}
+.cp-brand-name{position:absolute;top:1rem;right:3.8rem;font-family:var(--f3);font-size:.65rem;letter-spacing:.06em;color:rgba(200,220,240,.5);text-transform:uppercase;}
+
+/* Billing address section */
+.billing-toggle{display:flex;align-items:center;gap:.6rem;cursor:pointer;font-size:.88rem;color:var(--t2);margin-bottom:1rem;}
+.billing-toggle input{accent-color:var(--cyan);width:15px;height:15px;}
+.billing-form{display:none;}
+.billing-form .row{margin-bottom:.75rem;}
+.billing-form .field input{padding:.58rem .82rem;font-size:.85rem;}
+
+/* PayPal panel */
+.alt-pay-panel{padding:1.6rem;text-align:center;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);}
+.alt-pay-icon{font-size:2.5rem;margin-bottom:.7rem;}
+.alt-pay-title{font-family:var(--f1);font-size:.85rem;color:var(--t1);margin-bottom:.45rem;}
+.alt-pay-desc{font-size:.85rem;color:var(--t2);line-height:1.6;margin-bottom:.85rem;}
+.alt-pay-note{font-family:var(--f3);font-size:.6rem;color:var(--t3);letter-spacing:.05em;}
+
+/* ORDER TOTAL PANEL */
+.total-panel{position:sticky;top:88px;}
+.total-box{background:var(--card);border:1px solid var(--b);border-radius:16px;overflow:hidden;}
+.tb-head{padding:1.1rem 1.4rem;border-bottom:1px solid var(--b);font-family:var(--f1);font-size:.72rem;font-weight:700;letter-spacing:.07em;color:var(--t1);}
+.tb-items{max-height:200px;overflow-y:auto;padding:.65rem .95rem;display:flex;flex-direction:column;gap:.45rem;}
+.tb-items::-webkit-scrollbar{width:3px;}
+.tb-si{display:flex;gap:.6rem;align-items:center;}
+.tb-si-cover{width:32px;height:44px;border-radius:5px;overflow:hidden;flex-shrink:0;background:#0a1a28;}
+.tb-si-cover img{width:100%;height:100%;object-fit:cover;object-position:center top;}
+.tb-si-name{flex:1;font-family:var(--f1);font-size:.58rem;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-si-price{font-family:var(--f3);font-size:.62rem;color:var(--green);white-space:nowrap;}
+.tb-rows{padding:.85rem 1.4rem;border-top:1px solid var(--b);display:flex;flex-direction:column;gap:.28rem;}
+.tb-row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--t2);}
+.tb-row span:last-child{font-family:var(--f3);}
+.tb-row.total{font-family:var(--f1);font-size:1.05rem;color:var(--t1);font-weight:700;padding-top:.6rem;margin-top:.3rem;border-top:1px solid var(--b);}
+.tb-row.total span:last-child{color:var(--green);}
+.free-del{color:var(--green)!important;}
+.tb-delivery-to{padding:.65rem 1.4rem;border-top:1px solid var(--b);font-family:var(--f3);font-size:.59rem;color:var(--t3);line-height:1.7;}
+.tb-delivery-to span{color:var(--t2);}
+/* Pay now CTA */
+.pay-cta{padding:1.1rem 1.4rem;border-top:1px solid var(--b);}
+.btn-pay-now{
+  width:100%;padding:.92rem;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--green),#009944);
+  color:#001a08;font-family:var(--f1);font-weight:900;font-size:.84rem;letter-spacing:.12em;
+  display:flex;align-items:center;justify-content:center;gap:.55rem;
+  transition:transform .22s,box-shadow .22s;position:relative;overflow:hidden;
+}
+.btn-pay-now::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);opacity:0;transition:opacity .22s;}
+.btn-pay-now:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,255,136,.4);}
+.btn-pay-now:hover::before{opacity:1;}
+.btn-pay-now:disabled{opacity:.45;transform:none;cursor:not-allowed;}
+.btn-pay-now svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;}
+.lock-row{display:flex;align-items:center;justify-content:center;gap:.45rem;margin-top:.65rem;font-family:var(--f3);font-size:.57rem;color:var(--t3);letter-spacing:.04em;}
+.lock-row svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2;}
+/* Trust badges */
+.trust-row{display:flex;gap:.4rem;justify-content:center;margin-top:.7rem;flex-wrap:wrap;}
+.trust-badge{padding:.14rem .5rem;border-radius:4px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);font-family:var(--f3);font-size:.52rem;letter-spacing:.05em;color:var(--t3);}
+
+/* PROCESSING OVERLAY */
+.proc-overlay{position:fixed;inset:0;z-index:9999;background:rgba(2,6,9,.92);backdrop-filter:blur(20px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;}
+.proc-overlay.show{display:flex;}
+.proc-ring{width:56px;height:56px;border-radius:50%;border:3px solid rgba(0,229,255,.12);border-top-color:var(--cyan);animation:spin .85s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.proc-steps{display:flex;flex-direction:column;gap:.55rem;align-items:center;}
+.proc-step{display:flex;align-items:center;gap:.55rem;font-family:var(--f3);font-size:.68rem;letter-spacing:.06em;transition:all .4s;}
+.proc-step.waiting{color:var(--t3);}
+.proc-step.doing{color:var(--cyan);}
+.proc-step.done{color:var(--green);}
+.proc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:currentColor;}
+.proc-step.doing .proc-dot{animation:dotPulse .8s ease-in-out infinite;}
+@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* SUCCESS STATE */
+.success-state{position:fixed;inset:0;z-index:10000;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;}
+.success-state.show{display:flex;animation:fadeUp .55s var(--ease);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.success-ring{width:90px;height:90px;border-radius:50%;background:rgba(0,255,136,.08);border:2px solid rgba(0,255,136,.3);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;animation:ringIn .5s .15s var(--ease) both;}
+@keyframes ringIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.success-check{font-size:2.8rem;animation:checkIn .35s .55s var(--ease) both;display:inline-block;}
+@keyframes checkIn{from{transform:scale(0) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.success-title{font-family:var(--f1);font-size:clamp(1.3rem,4vw,2rem);font-weight:900;color:var(--green);margin-bottom:.55rem;letter-spacing:.04em;}
+.success-sub{font-size:.95rem;color:var(--t2);line-height:1.65;max-width:400px;margin-bottom:.6rem;}
+.success-order{display:inline-block;padding:.3rem .9rem;border-radius:50px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25);font-family:var(--f3);font-size:.7rem;color:var(--cyan);letter-spacing:.07em;margin-bottom:.4rem;}
+.success-email{font-family:var(--f3);font-size:.65rem;color:var(--t3);margin-bottom:1.8rem;}
+.success-delivery{font-family:var(--f3);font-size:.62rem;color:var(--t2);margin-bottom:1.8rem;line-height:1.6;}
+.success-actions{display:flex;gap:.85rem;flex-wrap:wrap;justify-content:center;}
+.btn-s-primary{padding:.78rem 2rem;border-radius:50px;background:linear-gradient(135deg,var(--cyan),#0088bb);color:var(--bg);font-family:var(--f1);font-weight:700;font-size:.76rem;letter-spacing:.08em;transition:transform .2s,box-shadow .2s;}
+.btn-s-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,229,255,.35);}
+.btn-s-sec{padding:.78rem 2rem;border-radius:50px;border:1px solid var(--b);color:var(--t2);font-family:var(--f1);font-size:.76rem;letter-spacing:.08em;transition:all .2s;}
+.btn-s-sec:hover{border-color:rgba(0,229,255,.3);color:var(--cyan);}
+/* Confetti */
+.confetti-dot{position:fixed;width:7px;height:7px;border-radius:50%;animation:cFall var(--d,1.5s) var(--del,0s) ease-out both;pointer-events:none;}
+@keyframes cFall{0%{transform:translate(var(--sx),var(--sy)) rotate(0deg) scale(1);opacity:1}100%{transform:translate(calc(var(--sx) + var(--dx)),calc(var(--sy) + 380px)) rotate(720deg) scale(0);opacity:0}}
+
+/* TOAST */
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);z-index:99999;padding:.65rem 1.3rem;border-radius:var(--r);font-family:var(--f3);font-size:.78rem;backdrop-filter:blur(14px);display:none;white-space:nowrap;max-width:90vw;text-align:center;}
+#toast.ok{background:rgba(0,255,136,.11);border:1px solid rgba(0,255,136,.32);color:var(--green);}
+#toast.err{background:rgba(255,61,61,.1);border:1px solid rgba(255,61,61,.3);color:var(--red);}
+#toast.info{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.32);color:var(--cyan);}
+#toast.show{display:block;animation:tIn .3s var(--ease);}
+@keyframes tIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* FOOTER */
+footer{border-top:1px solid var(--b);padding:2rem 5vw 1.5rem;}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;max-width:1000px;margin:0 auto 1.5rem;}
+.ftb{font-family:var(--f1);font-size:.95rem;font-weight:900;margin-bottom:.35rem;}
+.ftb-s{color:var(--t2);font-size:.78rem;max-width:200px;line-height:1.5;}
+.fg h4{font-family:var(--f1);font-size:.68rem;letter-spacing:.1em;color:var(--t1);margin-bottom:.5rem;}
+.fg a{display:block;font-size:.78rem;color:var(--t2);margin-bottom:.25rem;transition:color .2s;}
+.fg a:hover{color:var(--cyan);}
+.ft-bot{display:flex;justify-content:space-between;align-items:center;padding-top:1rem;border-top:1px solid var(--b);font-size:.72rem;color:var(--t2);max-width:1000px;margin:0 auto;flex-wrap:wrap;gap:.5rem;}
+
+@media(max-width:860px){.main{grid-template-columns:1fr;}.total-panel{position:static;order:-1;}}
+@media(max-width:600px){.row-2,.row-3{grid-template-columns:1fr;}.ft{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+
+<nav class="nav">
+  <a href="index.html" class="brand">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><polygon points="12 2 22 7 22 17 12 22 2 17 2 7 12 2" stroke="#00e5ff" stroke-width="1.8" fill="rgba(0,229,255,.08)"/></svg>
+    Game<span class="c">Nexus</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="wishlist.html">Wishlist</a></li>
+  </ul>
+  <a class="back-link" href="checkout.html">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Back to Checkout
+  </a>
+</nav>
+
+<div class="progress-wrap">
+  <div class="progress">
+    <div class="ps done"><div class="ps-dot">✓</div><span class="ps-label">COLLECTIONS</span></div>
+    <div class="ps done"><div class="ps-dot">✓</div><span class="ps-label">WISHLIST</span></div>
+    <div class="ps done"><div class="ps-dot">✓</div><span class="ps-label">CHECKOUT</span></div>
+    <div class="ps active"><div class="ps-dot">4</div><span class="ps-label">PAYMENT</span></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ══ LEFT: PAYMENT FORM ══ -->
+  <div>
+    <div class="section-box">
+      <div class="sb-head"><span class="sb-num">1</span><span class="sb-title">SELECT PAYMENT METHOD</span></div>
+
+      <!-- Three tabs: Card / PayPal / Apple Pay -->
+      <div class="pm-tabs">
+        <button class="pm-tab active" id="tab-card" onclick="switchMethod('card')">
+          <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Card
+        </button>
+        <button class="pm-tab" id="tab-paypal" onclick="switchMethod('paypal')">
+          <svg viewBox="0 0 24 24"><path d="M7 11.5c0 0 .5 3 4 3h2c2 0 4-2 4-4s-2-4-4-4H8L6 18"/></svg>
+          PayPal
+        </button>
+        <button class="pm-tab" id="tab-apple" onclick="switchMethod('apple')">
+          <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-5 2.1C5.9 5.3 5 7.1 5 9c0 4.4 3.6 9 7 12 3.4-3 7-7.6 7-12 0-1.9-.9-3.7-2-4.9A7 7 0 0012 2z"/></svg>
+          Apple Pay
+        </button>
+      </div>
+
+      <!-- ── CARD PANEL ── -->
+      <div id="panel-card">
+        <!-- Live card preview -->
+        <div class="card-preview" id="cardPreview">
+          <div class="cp-chip"></div>
+          <div class="cp-contactless">
+            <svg viewBox="0 0 24 24"><path d="M12 1C6 5 6 19 12 23M17 4C21 8 21 16 17 20M7 4C3 8 3 16 7 20"/></svg>
+          </div>
+          <div class="cp-number" id="cpNumber">●●●●  ●●●●  ●●●●  ●●●●</div>
+          <div class="cp-name"   id="cpName">YOUR NAME</div>
+          <div class="cp-expiry" id="cpExpiry">MM/YY</div>
+          <div class="cp-brand-name" id="cpBrand"></div>
+        </div>
+
+        <div class="row row-1">
+          <div class="field">
+            <label>CARD NUMBER <span class="req">*</span></label>
+            <div class="card-wrap">
+              <input type="text" id="cardNum" placeholder="1234  5678  9012  3456"
+                maxlength="23" inputmode="numeric"
+                oninput="onCardNum(this)" onblur="validateCardNum()"/>
+              <div class="card-brand">
+                <span class="brand-chip brand-none" id="brandChip"></span>
+              </div>
+            </div>
+            <span class="field-msg" id="msg-cardNum"></span>
+          </div>
+        </div>
+
+        <div class="row row-3" style="margin-top:0">
+          <div class="field">
+            <label>EXPIRY DATE <span class="req">*</span></label>
+            <input type="text" id="cardExp" placeholder="MM / YY" maxlength="7"
+              inputmode="numeric" oninput="onExpiry(this)" onblur="validateExpiry()"/>
+            <span class="field-msg" id="msg-cardExp"></span>
+          </div>
+          <div class="field">
+            <label>CVV / CVC <span class="req">*</span></label>
+            <input type="text" id="cardCVV" placeholder="3 or 4 digits" maxlength="4"
+              inputmode="numeric" oninput="onCVV(this)" onblur="validateCVV()"/>
+            <span class="field-msg" id="msg-cardCVV"></span>
+          </div>
+          <div class="field">
+            <label>CARD TYPE</label>
+            <input type="text" id="cardType" placeholder="Auto-detected" readonly
+              style="color:var(--t3);cursor:default;font-family:var(--f3);font-size:.75rem"/>
+          </div>
+        </div>
+
+        <div class="row row-1" style="margin-top:0">
+          <div class="field">
+            <label>NAME ON CARD <span class="req">*</span></label>
+            <input type="text" id="cardName" placeholder="JOHN SMITH" maxlength="60"
+              style="text-transform:uppercase;letter-spacing:.04em"
+              oninput="onName(this)" onblur="validateName()"/>
+            <span class="field-msg" id="msg-cardName"></span>
+          </div>
+        </div>
+
+        <!-- Billing address -->
+        <div style="border-top:1px solid var(--b);margin-top:1rem;padding-top:1rem;">
+          <label class="billing-toggle" id="billingToggle">
+            <input type="checkbox" id="sameAddr" checked onchange="toggleBilling()"/>
+            <span>Billing address same as delivery address</span>
+          </label>
+          <div class="billing-form" id="billingForm">
+            <div class="row row-1 billing-form"><div class="field">
+              <label>BILLING ADDRESS LINE 1 <span class="req">*</span></label>
+              <input type="text" id="bAddr1" placeholder="12 Billing Street"/>
+            </div></div>
+            <div class="row row-2 billing-form">
+              <div class="field"><label>CITY <span class="req">*</span></label><input type="text" id="bCity" placeholder="London"/></div>
+              <div class="field"><label>UK POSTCODE <span class="req">*</span></label><input type="text" id="bPost" placeholder="SW1A 1AA" oninput="formatBillingPost(this)" maxlength="8"/></div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /panel-card -->
+
+      <!-- ── PAYPAL PANEL ── -->
+      <div id="panel-paypal" style="display:none">
+        <div class="alt-pay-panel">
+          <div class="alt-pay-icon">🅿️</div>
+          <div class="alt-pay-title">Pay with PayPal</div>
+          <div class="alt-pay-desc">
+            You'll be securely redirected to PayPal to complete your payment.
+            You can use your PayPal balance, bank account, or any card linked to your account.
+          </div>
+          <div class="alt-pay-note">BUYER PROTECTION ON ALL ELIGIBLE PURCHASES</div>
+        </div>
+      </div>
+
+      <!-- ── APPLE PAY PANEL ── -->
+      <div id="panel-apple" style="display:none">
+        <div class="alt-pay-panel">
+          <div class="alt-pay-icon">🍎</div>
+          <div class="alt-pay-title">Apple Pay</div>
+          <div class="alt-pay-desc">
+            Use Face ID, Touch ID, or your passcode to pay instantly.
+            Your card details are never shared with GameNexus.
+          </div>
+          <div class="alt-pay-note">AVAILABLE ON SAFARI · IPHONE · IPAD · MAC</div>
+        </div>
+      </div>
+
+    </div><!-- /section-box -->
+  </div><!-- /left -->
+
+  <!-- ══ RIGHT: TOTAL ══ -->
+  <div class="total-panel">
+    <div class="total-box">
+      <div class="tb-head">YOUR ORDER</div>
+      <div class="tb-items" id="tbItems"></div>
+      <div class="tb-rows" id="tbRows"></div>
+      <div class="tb-delivery-to" id="tbDelivery"></div>
+      <div class="pay-cta">
+        <button class="btn-pay-now" id="btnPayNow" onclick="processPayment()">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Pay <span id="btnAmt">£0.00</span> Securely
+        </button>
+        <div class="lock-row">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          PCI DSS LEVEL 1 · 3D SECURE · SSL 256-BIT
+        </div>
+        <div class="trust-row">
+          <span class="trust-badge">VISA VERIFIED</span>
+          <span class="trust-badge">MC SECURECODE</span>
+          <span class="trust-badge">AMEX SAFEKEY</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- PROCESSING -->
+<div class="proc-overlay" id="procOverlay">
+  <div class="proc-ring"></div>
+  <div class="proc-steps">
+    <div class="proc-step waiting" id="step1"><span class="proc-dot"></span>Verifying card details</div>
+    <div class="proc-step waiting" id="step2"><span class="proc-dot"></span>Authorising with bank</div>
+    <div class="proc-step waiting" id="step3"><span class="proc-dot"></span>Securing your order</div>
+    <div class="proc-step waiting" id="step4"><span class="proc-dot"></span>Confirming payment</div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-state" id="successState">
+  <div class="success-ring"><span class="success-check">✓</span></div>
+  <h1 class="success-title">Payment Confirmed!</h1>
+  <p class="success-sub">Your order has been placed successfully. We've got your games ready.</p>
+  <span class="success-order" id="successOrder">ORDER #GN-000000</span><br/>
+  <p class="success-email" id="successEmail">Confirmation sent to your email.</p>
+  <p class="success-delivery" id="successDelivery"></p>
+  <div class="success-actions">
+    <a class="btn-s-primary" href="collections.html">Continue Shopping</a>
+    <a class="btn-s-sec"     href="wishlist.html">View Wishlist</a>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<footer>
+  <div class="ft">
+    <div><div class="ftb">Game<span class="c">Nexus</span></div><div class="ftb-s">The UK's intelligent gaming marketplace.</div></div>
+    <div class="fg"><h4>Browse</h4><a href="collections.html">Collections</a><a href="wishlist.html">Wishlist</a></div>
+    <div class="fg"><h4>AI Tools</h4><a href="ai-recommendation.html">AI Picks</a><a href="ai-engine.html">AI Engine</a></div>
+    <div class="fg"><h4>Help</h4><a href="#">Returns</a><a href="#">Contact</a><a href="#">Privacy</a></div>
+  </div>
+  <div class="ft-bot">
+    <span>&copy; 2025 GameNexus. All rights reserved.</span>
+    <span style="color:var(--green);font-family:var(--f3);font-size:.65rem">🔒 SECURE PAYMENT GATEWAY</span>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════
+   DATA LOAD
+══════════════════════════════════════════════ */
+const CART_KEY     = 'gn_cart_v2';
+const CHECKOUT_KEY = 'gn_checkout';
+let cart     = [];
+let checkout = {};
+let activeMethod = 'card';
+let billingPostValid = true; // if same address, skip
+
+try { cart     = JSON.parse(localStorage.getItem(CART_KEY)     || '[]'); } catch(e){ cart = []; }
+try { checkout = JSON.parse(sessionStorage.getItem(CHECKOUT_KEY) || '{}'); } catch(e){ checkout = {}; }
+
+/* ══════════════════════════════════════════════
+   LUHN ALGORITHM (card number verification)
+══════════════════════════════════════════════ */
+function luhn(num){
+  const digits = num.replace(/\D/g,'');
+  let sum = 0, alt = false;
+  for (let i = digits.length - 1; i >= 0; i--){
+    let n = parseInt(digits[i], 10);
+    if (alt){ n *= 2; if (n > 9) n -= 9; }
+    sum += n; alt = !alt;
+  }
+  return sum % 10 === 0;
+}
+
+/* ══════════════════════════════════════════════
+   CARD BRAND DETECTION
+══════════════════════════════════════════════ */
+function detectBrand(num){
+  const n = num.replace(/\D/g,'');
+  if (/^4/.test(n))                                return {name:'VISA',      cls:'brand-visa',    len:[13,16],    cvv:3};
+  if (/^5[1-5]|^2[2-7]/.test(n))                  return {name:'MASTERCARD',cls:'brand-mc',      len:[16],       cvv:3};
+  if (/^3[47]/.test(n))                            return {name:'AMEX',      cls:'brand-amex',    len:[15],       cvv:4};
+  if (/^6(011|22[1-9]|5|4[4-9])/.test(n))         return {name:'DISCOVER',  cls:'brand-none',    len:[16],       cvv:3};
+  if (/^(6304|6759|6761|6762|6763)/.test(n))      return {name:'MAESTRO',   cls:'brand-maestro', len:[12,13,19], cvv:3};
+  return null;
+}
+
+/* ══════════════════════════════════════════════
+   CARD NUMBER INPUT
+══════════════════════════════════════════════ */
+function onCardNum(el){
+  const raw = el.value.replace(/\D/g,'');
+  const brand = detectBrand(raw);
+  /* Format: groups of 4, except AMEX (4-6-5) */
+  let formatted;
+  if (brand?.name === 'AMEX'){
+    formatted = raw.slice(0,4) + (raw.length > 4 ? '  ' + raw.slice(4,10) : '') + (raw.length > 10 ? '  ' + raw.slice(10,15) : '');
+  } else {
+    formatted = raw.replace(/(.{4})/g,'$1  ').trim();
+  }
+  el.value = formatted.slice(0, brand?.name === 'AMEX' ? 17 : 23);
+
+  /* Brand chip */
+  const chip = document.getElementById('brandChip');
+  const type = document.getElementById('cardType');
+  chip.className = 'brand-chip';
+  if (brand){ chip.className += ' ' + brand.cls; chip.textContent = brand.name; type.value = brand.name; }
+  else { chip.className += ' brand-none'; chip.textContent = ''; type.value = ''; }
+
+  /* Live card preview */
+  const displayNum = raw.replace(/(.{4})/g,'$1 ').trim().padEnd(19,'●').replace(/(.{5})/g,'$1');
+  document.getElementById('cpNumber').textContent = raw
+    ? raw.slice(0,4).padEnd(4,'●') + '  ' + raw.slice(4,8).padEnd(4,'●').replace(/\d/g,'●') + '  ' + raw.slice(8,12).padEnd(4,'●').replace(/\d/g,'●') + '  ' + raw.slice(12,16).padEnd(4,'●')
+    : '●●●●  ●●●●  ●●●●  ●●●●';
+  document.getElementById('cpBrand').textContent = brand?.name || '';
+  el.classList.remove('valid','invalid');
+  document.getElementById('msg-cardNum').textContent = '';
+}
+
+function validateCardNum(){
+  const el   = document.getElementById('cardNum');
+  const raw  = el.value.replace(/\D/g,'');
+  const msg  = document.getElementById('msg-cardNum');
+  const brand = detectBrand(raw);
+
+  if (!raw){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent='Card number is required'; return false; }
+  if (!brand){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent='Unrecognised card type — we accept Visa, Mastercard, Amex, and Maestro'; return false; }
+  const validLen = brand.len.includes(raw.length);
+  if (!validLen){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent=`${brand.name} card number must be ${brand.len.join(' or ')} digits`; return false; }
+  if (!luhn(raw)){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent='Card number is invalid — please double-check the digits'; return false; }
+
+  el.classList.remove('invalid'); el.classList.add('valid');
+  msg.className='field-msg ok'; msg.textContent='✓ Valid ' + brand.name + ' card';
+  return true;
+}
+
+/* ══════════════════════════════════════════════
+   EXPIRY INPUT
+══════════════════════════════════════════════ */
+function onExpiry(el){
+  let v = el.value.replace(/\D/g,'').slice(0,4);
+  if (v.length >= 2) v = v.slice(0,2) + ' / ' + v.slice(2);
+  el.value = v;
+  document.getElementById('cpExpiry').textContent = v || 'MM/YY';
+}
+
+function validateExpiry(){
+  const el  = document.getElementById('cardExp');
+  const msg = document.getElementById('msg-cardExp');
+  const raw = el.value.replace(/\D/g,'');
+  if (raw.length < 4){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent='Enter expiry as MM/YY'; return false; }
+  const month = parseInt(raw.slice(0,2), 10);
+  const year  = parseInt('20' + raw.slice(2,4), 10);
+  if (month < 1 || month > 12){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent='Month must be between 01 and 12'; return false; }
+  const now   = new Date();
+  const expDate = new Date(year, month); /* First day of the month AFTER expiry */
+  if (expDate <= now){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent='This card has expired'; return false; }
+  /* Warn if expiring within 1 month */
+  const soonExpDate = new Date(year, month - 1);
+  const diff = (soonExpDate - now) / (1000 * 60 * 60 * 24 * 30);
+  el.classList.remove('invalid'); el.classList.add('valid');
+  if (diff < 1){ msg.className='field-msg ok'; msg.textContent='⚠ Card expires very soon — ensure it is valid on delivery'; }
+  else { msg.className='field-msg ok'; msg.textContent='✓ Expiry date valid'; }
+  return true;
+}
+
+/* ══════════════════════════════════════════════
+   CVV INPUT
+══════════════════════════════════════════════ */
+function onCVV(el){
+  el.value = el.value.replace(/\D/g,'').slice(0,4);
+}
+
+function validateCVV(){
+  const el    = document.getElementById('cardCVV');
+  const msg   = document.getElementById('msg-cardCVV');
+  const raw   = el.value.replace(/\D/g,'');
+  const brand = detectBrand(document.getElementById('cardNum').value);
+  const req   = brand?.name === 'AMEX' ? 4 : 3;
+  if (raw.length < req){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent=`${brand?.name === 'AMEX' ? 'Amex' : 'Card'} CVV must be ${req} digits`; return false; }
+  el.classList.remove('invalid'); el.classList.add('valid');
+  msg.className='field-msg ok'; msg.textContent='✓ CVV accepted';
+  return true;
+}
+
+/* ══════════════════════════════════════════════
+   NAME INPUT
+══════════════════════════════════════════════ */
+function onName(el){
+  el.value = el.value.toUpperCase();
+  document.getElementById('cpName').textContent = el.value || 'YOUR NAME';
+}
+
+function validateName(){
+  const el  = document.getElementById('cardName');
+  const msg = document.getElementById('msg-cardName');
+  const v   = el.value.trim();
+  if (!v || v.length < 3){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent='Enter the name exactly as shown on your card'; return false; }
+  if (/[0-9]/.test(v)){ el.classList.add('invalid'); msg.className='field-msg err'; msg.textContent='Card name must contain letters only — no numbers'; return false; }
+  el.classList.remove('invalid'); el.classList.add('valid');
+  msg.className='field-msg ok'; msg.textContent='✓ Name accepted';
+  return true;
+}
+
+/* ══════════════════════════════════════════════
+   BILLING POSTCODE (if different)
+══════════════════════════════════════════════ */
+const UK_POST_RE = /^[A-Z]{1,2}[0-9][0-9A-Z]?\s?[0-9][ABD-HJLNP-UW-Z]{2}$/i;
+function formatBillingPost(el){
+  let v = el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if (v.length > 3) v = v.slice(0,v.length-3)+' '+v.slice(v.length-3);
+  el.value = v.slice(0,8);
+  billingPostValid = UK_POST_RE.test(el.value.trim());
+  el.classList.toggle('valid',   billingPostValid);
+  el.classList.toggle('invalid', !billingPostValid);
+}
+
+/* ══════════════════════════════════════════════
+   METHOD SWITCH
+══════════════════════════════════════════════ */
+function switchMethod(m){
+  activeMethod = m;
+  ['card','paypal','apple'].forEach(id => {
+    document.getElementById('tab-'+id).classList.toggle('active', id===m);
+    document.getElementById('panel-'+id).style.display = id===m ? 'block' : 'none';
+  });
+}
+
+function toggleBilling(){
+  const same = document.getElementById('sameAddr').checked;
+  document.getElementById('billingForm').style.display = same ? 'none' : 'block';
+  billingPostValid = same; /* if same address, no extra postcode needed */
+}
+
+/* ══════════════════════════════════════════════
+   FULL VALIDATION BEFORE PAY
+══════════════════════════════════════════════ */
+function validateCardForm(){
+  const n = validateCardNum();
+  const e = validateExpiry();
+  const c = validateCVV();
+  const nm= validateName();
+  /* Billing postcode if different address */
+  const same = document.getElementById('sameAddr').checked;
+  if (!same){
+    const bAddr = (document.getElementById('bAddr1')?.value || '').trim();
+    const bCity = (document.getElementById('bCity')?.value  || '').trim();
+    const bPost = (document.getElementById('bPost')?.value  || '').trim();
+    if (!bAddr || !bCity){ showToast('Please fill in all billing address fields', 'err'); return false; }
+    if (!UK_POST_RE.test(bPost)){ showToast('Billing postcode is not a valid UK postcode', 'err'); return false; }
+  }
+  return n && e && c && nm;
+}
+
+/* ══════════════════════════════════════════════
+   PROCESS PAYMENT
+══════════════════════════════════════════════ */
+function processPayment(){
+  if (activeMethod === 'card'){
+    if (!validateCardForm()){ showToast('Please fix all card errors before paying', 'err'); return; }
+  }
+  document.getElementById('btnPayNow').disabled = true;
+  document.getElementById('procOverlay').classList.add('show');
+
+  /* Step animation timings */
+  const steps = [
+    { id:'step1', t:200  },
+    { id:'step2', t:900  },
+    { id:'step3', t:1700 },
+    { id:'step4', t:2400 },
+  ];
+  steps.forEach(({id, t}) => {
+    setTimeout(() => {
+      /* Mark previous done */
+      const prev = document.getElementById(id).previousElementSibling;
+      if (prev && prev.classList.contains('proc-step')) { prev.className='proc-step done'; }
+      document.getElementById(id).className = 'proc-step doing';
+    }, t);
+  });
+
+  setTimeout(() => {
+    document.getElementById('step4').className = 'proc-step done';
+  }, 3100);
+
+  setTimeout(() => {
+    document.getElementById('procOverlay').classList.remove('show');
+    showSuccess();
+  }, 3400);
+}
+
+/* ══════════════════════════════════════════════
+   SUCCESS
+══════════════════════════════════════════════ */
+function showSuccess(){
+  localStorage.removeItem('gn_cart_v2');
+  sessionStorage.removeItem('gn_checkout');
+
+  const orderNum = 'GN-' + Math.random().toString(36).toUpperCase().slice(2,8);
+  document.getElementById('successOrder').textContent  = 'ORDER #' + orderNum;
+  document.getElementById('successEmail').textContent  = checkout.email
+    ? 'Confirmation sent to ' + checkout.email
+    : 'Check your email for order confirmation.';
+  const delMap = { standard:'Royal Mail 1st Class — 1–3 working days', express:'DPD Express — next working day', digital:'Digital keys emailed within 60 seconds' };
+  document.getElementById('successDelivery').textContent =
+    '📦 ' + (delMap[checkout.delivery] || 'Delivery details confirmed');
+
+  document.getElementById('successState').classList.add('show');
+  confetti();
+}
+
+function confetti(){
+  const cols = ['#00e5ff','#00ff88','#ffd700','#ff4d6a','#a855f7','#ffffff','#60dfff'];
+  for (let i = 0; i < 60; i++){
+    const d = document.createElement('div');
+    d.className = 'confetti-dot';
+    const sx = Math.random() * window.innerWidth;
+    const sy = -12;
+    const dx = (Math.random()-.5) * 450;
+    d.style.cssText = `left:${sx}px;top:${sy}px;background:${cols[i%cols.length]};--sx:0px;--sy:0px;--dx:${dx}px;--d:${1.1+Math.random()*1.2}s;--del:${Math.random()*.7}s;`;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 2200);
+  }
+}
+
+/* ══════════════════════════════════════════════
+   ORDER SUMMARY RENDER
+══════════════════════════════════════════════ */
+function renderOrder(){
+  /* Items */
+  document.getElementById('tbItems').innerHTML = cart.slice(0,5).map(i => `
+    <div class="tb-si">
+      <div class="tb-si-cover"><img src="${i.cover||''}" alt="${i.name}" onerror="this.style.opacity=0"/></div>
+      <div class="tb-si-name">${i.name}</div>
+      <span class="tb-si-price">£${(i.price*i.qty).toFixed(2)}</span>
+    </div>`).join('') + (cart.length > 5 ? `<div style="font-family:var(--f3);font-size:.58rem;color:var(--t3);text-align:center;padding:.3rem 0">+ ${cart.length-5} more item${cart.length-5!==1?'s':''}</div>` : '');
+
+  /* Totals */
+  const sub  = parseFloat(checkout.subtotal || 0);
+  const disc = checkout.discount ? sub*(checkout.discount/100) : 0;
+  const del  = parseFloat(checkout.delCost || 0);
+  const tot  = parseFloat(checkout.total   || 0);
+  let rows = `<div class="tb-row"><span>Subtotal</span><span>£${sub.toFixed(2)}</span></div>`;
+  if (disc) rows += `<div class="tb-row" style="color:var(--green)"><span>Discount</span><span>-£${disc.toFixed(2)}</span></div>`;
+  rows += `<div class="tb-row"><span>Delivery</span><span class="${del===0?'free-del':''}">${del===0?'FREE':'£'+del.toFixed(2)}</span></div>`;
+  rows += `<div class="tb-row total"><span>Total</span><span>£${tot.toFixed(2)}</span></div>`;
+  document.getElementById('tbRows').innerHTML = rows;
+  document.getElementById('btnAmt').textContent = '£' + tot.toFixed(2);
+
+  /* Delivery to */
+  const delTypeLbl = {standard:'Royal Mail 1st Class (1–3 days)', express:'DPD Express Next Day', digital:'Digital Download (instant)'}[checkout.delivery] || '';
+  if (checkout.name && checkout.postcode){
+    document.getElementById('tbDelivery').innerHTML =
+      `<span>Delivering to:</span><br/>${checkout.name}<br/>
+       ${checkout.addr1}${checkout.city ? ', ' + checkout.city : ''} ${checkout.postcode}<br/>
+       <span>${delTypeLbl}</span>`;
+  }
+}
+
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+let _tt;
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');t.textContent=msg;t.className=type+' show';
+  clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+renderOrder();
+if (!cart.length && !checkout.total){
+  setTimeout(() => window.location.href = 'collections.html', 100);
+}
+addEventListener('scroll', () => {
+  document.querySelector('.nav').style.boxShadow = scrollY > 40 ? '0 4px 40px rgba(0,229,255,.06)' : '';
+});
+</script>
+</body>
+</html>

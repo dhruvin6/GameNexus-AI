@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GameNexus &#8212; My Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#020609;--card:#0b1825;--card2:#0d2035;--b:rgba(0,229,255,.13);
+  --cyan:#00e5ff;--green:#00ff88;--purple:#a855f7;--gold:#ffd700;
+  --red:#ff3d3d;--pink:#ff4d6a;
+  --t1:#ddeef5;--t2:#5a8ba8;--t3:#1e3d52;
+  --f1:'Orbitron',monospace;--f2:'Rajdhani',sans-serif;--f3:'Share Tech Mono',monospace;
+  --r:12px;--ease:cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--t1);font-family:var(--f2);overflow-x:hidden;min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;font-family:var(--f2);border:none;outline:none;background:none;}
+img{display:block;max-width:100%;}
+input,select,textarea{font-family:var(--f2);}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:rgba(0,229,255,.2);border-radius:3px;}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);}
+
+/* NAV */
+.nav{position:fixed;inset:0 0 auto 0;z-index:900;display:flex;align-items:center;gap:1rem;
+  padding:.82rem 5vw;background:rgba(2,6,9,.96);backdrop-filter:blur(22px);
+  border-bottom:1px solid var(--b);transition:border-color .3s,box-shadow .3s;}
+.nav.lit{border-bottom-color:rgba(0,229,255,.28);box-shadow:0 4px 40px rgba(0,229,255,.06);}
+.brand{display:flex;align-items:center;gap:.45rem;font-family:var(--f1);font-size:1.05rem;font-weight:900;letter-spacing:.08em;}
+.c{color:var(--cyan);}
+.nav-links{display:flex;gap:0;list-style:none;margin-left:auto;}
+.nav-links a{padding:.38rem .75rem;border-radius:var(--r);font-size:.84rem;font-weight:500;color:var(--t2);transition:color .2s,background .2s;}
+.nav-links a:hover,.nav-links a.on{color:var(--cyan);background:rgba(0,229,255,.07);}
+.nav-right{display:flex;align-items:center;gap:.55rem;}
+.wish-nav{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--b);color:var(--t2);display:flex;align-items:center;justify-content:center;transition:all .22s;flex-shrink:0;}
+.wish-nav:hover{border-color:rgba(255,77,106,.4);color:var(--pink);background:rgba(255,77,106,.07);}
+.wish-nav svg,.cart-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+.cart-btn{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--b);color:var(--t1);display:flex;align-items:center;justify-content:center;transition:all .22s;flex-shrink:0;}
+.cart-btn:hover{border-color:rgba(0,229,255,.35);color:var(--cyan);background:rgba(0,229,255,.07);}
+.wn-badge,.cart-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;padding:0 4px;display:none;align-items:center;justify-content:center;font-family:var(--f1);font-size:.52rem;font-weight:900;pointer-events:none;}
+.wn-badge{background:var(--pink);color:#fff;}
+.cart-badge{background:var(--cyan);color:var(--bg);}
+.wn-badge.show,.cart-badge.show{display:flex;animation:badgePop .3s var(--ease);}
+@keyframes badgePop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.nav-avatar-btn{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-family:var(--f1);font-size:.7rem;font-weight:900;color:var(--bg);border:2px solid rgba(0,229,255,.3);cursor:pointer;transition:border-color .22s,box-shadow .22s;flex-shrink:0;}
+.nav-avatar-btn:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.35);}
+.nav-cta{padding:.42rem 1rem;background:linear-gradient(135deg,var(--cyan),#0088aa);color:var(--bg);font-weight:700;font-size:.8rem;letter-spacing:.06em;border-radius:var(--r);transition:transform .22s,box-shadow .22s;white-space:nowrap;}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,229,255,.4);}
+.hbg{display:none;flex-direction:column;gap:5px;padding:.3rem;flex-shrink:0;}
+.hbg span{display:block;width:22px;height:2px;background:var(--cyan);}
+.nav-user{position:relative;}
+
+/* DROPDOWN */
+.user-dropdown{position:absolute;top:calc(100% + .6rem);right:0;width:268px;background:rgba(6,15,24,.98);backdrop-filter:blur(28px);border:1px solid rgba(0,229,255,.18);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.75);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);pointer-events:none;transition:opacity .24s var(--ease),transform .24s var(--ease),visibility .24s;z-index:9999;}
+.user-dropdown.open{opacity:1;visibility:visible;transform:translateY(0) scale(1);pointer-events:auto;}
+.dd-head{padding:1.1rem 1.2rem 1rem;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:.8rem;}
+.dd-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-family:var(--f1);font-size:.78rem;font-weight:900;color:var(--bg);flex-shrink:0;}
+.dd-name{font-family:var(--f1);font-size:.72rem;font-weight:700;color:var(--t1);margin-bottom:.1rem;}
+.dd-email{font-family:var(--f3);font-size:.6rem;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dd-stats{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--b);}
+.dd-stat{text-align:center;padding:.65rem .4rem;border-right:1px solid var(--b);}
+.dd-stat:last-child{border-right:none;}
+.dd-stat-n{font-family:var(--f1);font-size:.95rem;font-weight:900;color:var(--cyan);line-height:1;}
+.dd-stat-n.gr{color:var(--green);}
+.dd-stat-n.pu{color:var(--purple);}
+.dd-stat-l{font-family:var(--f3);font-size:.5rem;color:var(--t3);margin-top:.18rem;letter-spacing:.05em;}
+.dd-menu{padding:.4rem .45rem;}
+.dd-item{display:flex;align-items:center;gap:.65rem;padding:.58rem .8rem;border-radius:10px;color:var(--t2);font-size:.86rem;font-weight:500;transition:all .18s;width:100%;cursor:pointer;text-align:left;}
+.dd-item:hover{color:var(--t1);background:rgba(255,255,255,.05);}
+.dd-item svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0;}
+.dd-item .dd-badge{margin-left:auto;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.2);font-family:var(--f1);font-size:.52rem;color:var(--cyan);display:flex;align-items:center;justify-content:center;}
+.dd-sep{border:none;border-top:1px solid var(--b);margin:.3rem .45rem;}
+.dd-signout{display:flex;align-items:center;gap:.65rem;padding:.58rem .8rem;border-radius:10px;color:var(--pink);font-size:.86rem;font-weight:500;transition:all .18s;width:100%;cursor:pointer;}
+.dd-signout:hover{background:rgba(255,77,106,.07);}
+.dd-signout svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+
+/* HERO */
+.acct-hero{position:relative;z-index:10;padding:5.5rem 5vw 2rem;overflow:hidden;border-bottom:1px solid var(--b);}
+.hero-bg{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse 90% 90% at 15% 50%,black 20%,transparent 100%);}
+.hero-row{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:2rem;flex-wrap:wrap;}
+.big-av-wrap{position:relative;flex-shrink:0;}
+.big-av{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-family:var(--f1);font-size:1.7rem;font-weight:900;color:var(--bg);position:relative;z-index:2;}
+.av-ring{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--cyan),var(--purple),var(--green),var(--cyan));animation:spinRing 6s linear infinite;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),black calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),black calc(100% - 3px));}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+.av-status{position:absolute;bottom:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--green);border:2.5px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:.56rem;z-index:3;box-shadow:0 0 8px var(--green);}
+.hero-info{flex:1;min-width:0;}
+.hero-eye{font-family:var(--f3);font-size:.65rem;color:var(--cyan);letter-spacing:.16em;opacity:.75;margin-bottom:.28rem;}
+.hero-name{font-family:var(--f1);font-size:clamp(1.5rem,4vw,2.4rem);font-weight:900;letter-spacing:.03em;line-height:1;margin-bottom:.25rem;}
+.hero-email{font-family:var(--f3);font-size:.72rem;color:var(--t2);margin-bottom:.8rem;}
+.hero-chips{display:flex;gap:.4rem;flex-wrap:wrap;}
+.hchip{padding:.18rem .6rem;border-radius:50px;font-family:var(--f3);font-size:.58rem;letter-spacing:.05em;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.18);color:var(--cyan);}
+.hchip.pu{background:rgba(168,85,247,.07);border-color:rgba(168,85,247,.2);color:var(--purple);}
+.hchip.gr{background:rgba(0,255,136,.07);border-color:rgba(0,255,136,.2);color:var(--green);}
+.hero-stats{display:flex;gap:2rem;margin-left:auto;flex-wrap:wrap;}
+.hs{text-align:center;}
+.hs-n{font-family:var(--f1);font-size:1.45rem;font-weight:900;line-height:1;}
+.hs-n.cy{color:var(--cyan);}
+.hs-n.gr{color:var(--green);}
+.hs-n.pu{color:var(--purple);}
+.hs-n.go{color:var(--gold);}
+.hs-l{font-family:var(--f3);font-size:.54rem;color:var(--t3);letter-spacing:.06em;margin-top:.2rem;}
+
+/* LAYOUT */
+.main-layout{max-width:1200px;margin:0 auto;padding:2rem 5vw 6rem;display:grid;grid-template-columns:220px 1fr;gap:2.5rem;align-items:start;}
+
+/* SIDEBAR */
+.sidebar{position:sticky;top:86px;}
+.sb-label{font-family:var(--f3);font-size:.55rem;color:var(--t3);letter-spacing:.1em;padding:.6rem .85rem .25rem;display:block;}
+.sb-btn{display:flex;align-items:center;gap:.65rem;padding:.62rem .85rem;border-radius:10px;color:var(--t2);font-size:.88rem;font-weight:500;transition:all .2s;cursor:pointer;width:100%;text-align:left;}
+.sb-btn:hover{color:var(--t1);background:rgba(255,255,255,.04);}
+.sb-btn.active{color:var(--cyan);background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.13);}
+.sb-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0;}
+.sb-count{margin-left:auto;min-width:20px;height:18px;padding:0 5px;border-radius:9px;font-family:var(--f1);font-size:.52rem;display:flex;align-items:center;justify-content:center;background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.18);color:var(--cyan);}
+.sb-divider{border:none;border-top:1px solid var(--b);margin:.5rem .85rem;}
+.sb-signout{display:flex;align-items:center;gap:.65rem;padding:.62rem .85rem;border-radius:10px;color:var(--pink);font-size:.88rem;font-weight:500;transition:all .2s;cursor:pointer;width:100%;border:1px solid rgba(255,77,106,.08);margin-top:.35rem;}
+.sb-signout:hover{background:rgba(255,77,106,.07);border-color:rgba(255,77,106,.2);}
+.sb-signout svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+
+/* PANELS */
+.content-area{min-height:60vh;}
+.panel{display:none;animation:panelIn .3s var(--ease);}
+.panel.active{display:block;}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel-title{font-family:var(--f1);font-size:.88rem;font-weight:700;letter-spacing:.07em;color:var(--t1);margin-bottom:1.4rem;display:flex;align-items:center;gap:.65rem;}
+.panel-title svg{width:18px;height:18px;fill:none;stroke:var(--cyan);stroke-width:2;stroke-linecap:round;}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--b);border-radius:16px;overflow:hidden;margin-bottom:1.2rem;}
+.card-head{padding:.95rem 1.35rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;}
+.card-head h3{font-family:var(--f1);font-size:.75rem;font-weight:700;letter-spacing:.06em;color:var(--t1);}
+.card-body{padding:1.35rem;}
+.card-body.np{padding:0;}
+.btn-edit{padding:.28rem .78rem;border-radius:8px;border:1px solid rgba(0,229,255,.25);color:var(--cyan);font-family:var(--f3);font-size:.6rem;letter-spacing:.05em;transition:all .2s;}
+.btn-edit:hover{background:rgba(0,229,255,.08);}
+
+/* PROFILE FIELDS */
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:.95rem;}
+.f-label{font-family:var(--f3);font-size:.58rem;letter-spacing:.08em;color:var(--t3);margin-bottom:.28rem;}
+.f-val{font-size:.9rem;color:var(--t1);font-weight:500;}
+.f-input{width:100%;padding:.6rem .88rem;background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.07);border-radius:9px;color:var(--t1);font-size:.88rem;outline:none;transition:border-color .2s;}
+.f-input:focus{border-color:rgba(0,229,255,.4);background:rgba(0,229,255,.025);}
+.btn-save{width:100%;margin-top:.75rem;padding:.75rem;border-radius:var(--r);background:linear-gradient(135deg,var(--cyan),#0088aa);color:var(--bg);font-family:var(--f1);font-weight:700;font-size:.78rem;letter-spacing:.08em;transition:transform .22s,box-shadow .22s;}
+.btn-save:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,229,255,.35);}
+.stat-boxes{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;}
+.sbox{text-align:center;padding:.9rem;border-radius:12px;border:1px solid;}
+.sbox.cy{background:rgba(0,229,255,.04);border-color:rgba(0,229,255,.13);}
+.sbox.gr{background:rgba(0,255,136,.04);border-color:rgba(0,255,136,.13);}
+.sbox.pu{background:rgba(168,85,247,.04);border-color:rgba(168,85,247,.13);}
+.sbox.go{background:rgba(255,215,0,.04);border-color:rgba(255,215,0,.13);}
+.sbox-n{font-family:var(--f1);font-size:1.45rem;font-weight:900;line-height:1;}
+.sbox.cy .sbox-n{color:var(--cyan);}
+.sbox.gr .sbox-n{color:var(--green);}
+.sbox.pu .sbox-n{color:var(--purple);}
+.sbox.go .sbox-n{color:var(--gold);}
+.sbox-l{font-family:var(--f3);font-size:.58rem;color:var(--t3);margin-top:.2rem;letter-spacing:.06em;}
+.genre-chips{display:flex;gap:.4rem;flex-wrap:wrap;}
+.gchip{padding:.2rem .62rem;border-radius:50px;font-family:var(--f3);font-size:.6rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.22);color:var(--purple);}
+
+/* ORDERS */
+.order-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:.8rem;transition:border-color .2s;}
+.order-card:hover{border-color:rgba(0,229,255,.2);}
+.oc-meta{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem;flex-wrap:wrap;}
+.oc-ref{font-family:var(--f3);font-size:.65rem;color:var(--cyan);letter-spacing:.07em;}
+.oc-date{font-family:var(--f3);font-size:.6rem;color:var(--t3);margin-left:auto;}
+.oc-status{padding:.14rem .55rem;border-radius:50px;font-family:var(--f3);font-size:.58rem;letter-spacing:.05em;}
+.oc-status.done{background:rgba(0,255,136,.09);border:1px solid rgba(0,255,136,.25);color:var(--green);}
+.oc-status.pending{background:rgba(255,215,0,.09);border:1px solid rgba(255,215,0,.25);color:var(--gold);}
+.oc-items{display:flex;flex-direction:column;gap:.45rem;}
+.oi{display:flex;align-items:center;gap:.75rem;}
+.oi-cover{width:38px;height:52px;border-radius:6px;overflow:hidden;background:#0a1a28;flex-shrink:0;}
+.oi-cover img{width:100%;height:100%;object-fit:cover;object-position:center top;}
+.oi-name{font-family:var(--f1);font-size:.66rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.oi-qty{font-family:var(--f3);font-size:.58rem;color:var(--t2);margin-top:.1rem;}
+.oi-price{font-family:var(--f3);font-size:.7rem;color:var(--green);margin-left:auto;white-space:nowrap;}
+.oc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:.9rem;padding-top:.75rem;border-top:1px solid var(--b);}
+.oc-total{font-family:var(--f1);font-size:.78rem;font-weight:700;}
+.oc-total span{color:var(--green);}
+.btn-reorder{padding:.36rem .9rem;border-radius:8px;border:1px solid rgba(0,229,255,.25);color:var(--cyan);font-family:var(--f3);font-size:.62rem;transition:all .2s;}
+.btn-reorder:hover{background:rgba(0,229,255,.07);}
+
+/* WISHLIST */
+.wish-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.wg-card{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--card2);border:1px solid rgba(255,255,255,.06);transition:border-color .3s,transform .3s;}
+.wg-card:hover{border-color:rgba(0,229,255,.3);transform:translateY(-4px);}
+.wg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform .5s;}
+.wg-card:hover .wg-img{transform:scale(1.06);}
+.wg-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(2,6,9,.96) 0%,rgba(2,6,9,.35) 55%,transparent 100%);}
+.wg-body{position:absolute;bottom:0;left:0;right:0;padding:.75rem .8rem;}
+.wg-name{font-family:var(--f1);font-size:.64rem;font-weight:700;color:var(--t1);line-height:1.2;margin-bottom:.22rem;}
+.wg-price{font-family:var(--f3);font-size:.62rem;color:var(--green);}
+.wg-rm{position:absolute;top:.5rem;right:.5rem;width:26px;height:26px;border-radius:50%;background:rgba(255,77,106,.2);border:1px solid rgba(255,77,106,.4);color:var(--pink);display:flex;align-items:center;justify-content:center;font-size:.72rem;transition:all .2s;cursor:pointer;}
+.wg-rm:hover{background:rgba(255,77,106,.4);transform:scale(1.1);}
+.wg-cart{position:absolute;top:.5rem;left:.5rem;width:26px;height:26px;border-radius:50%;background:rgba(0,229,255,.15);border:1px solid rgba(0,229,255,.3);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-size:.72rem;transition:all .2s;cursor:pointer;}
+.wg-cart:hover{background:rgba(0,229,255,.3);}
+
+/* RATINGS */
+.rating-row{display:flex;align-items:center;gap:.85rem;padding:.8rem .9rem;background:rgba(255,255,255,.024);border:1px solid rgba(255,255,255,.06);border-radius:10px;margin-bottom:.5rem;transition:border-color .2s;}
+.rating-row:hover{border-color:rgba(0,229,255,.15);}
+.rr-rank{font-family:var(--f1);font-size:.6rem;color:var(--t3);width:18px;text-align:center;flex-shrink:0;}
+.rr-cover{width:38px;height:52px;border-radius:6px;overflow:hidden;background:#0a1a28;flex-shrink:0;}
+.rr-cover img{width:100%;height:100%;object-fit:cover;object-position:center top;}
+.rr-info{flex:1;min-width:0;}
+.rr-name{font-family:var(--f1);font-size:.7rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rr-sub{font-family:var(--f3);font-size:.58rem;color:var(--t2);margin-top:.1rem;}
+.stars{display:flex;gap:.1rem;align-items:center;}
+.star{font-size:.88rem;color:var(--gold);}
+.star.off{color:var(--t3);}
+.rr-score{font-family:var(--f1);font-size:.76rem;font-weight:700;color:var(--gold);margin-left:.35rem;}
+.btn-del{color:var(--t3);font-size:.72rem;padding:.2rem .4rem;transition:color .2s;cursor:pointer;margin-left:.2rem;}
+.btn-del:hover{color:var(--red);}
+
+/* ACTIVITY */
+.act-list{display:flex;flex-direction:column;}
+.act-row{display:flex;gap:.9rem;padding:.8rem 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.act-row:last-child{border-bottom:none;}
+.act-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:.28rem;}
+.act-dot.cy{background:var(--cyan);box-shadow:0 0 6px var(--cyan);}
+.act-dot.gr{background:var(--green);box-shadow:0 0 6px var(--green);}
+.act-dot.pi{background:var(--pink);box-shadow:0 0 6px var(--pink);}
+.act-dot.pu{background:var(--purple);box-shadow:0 0 6px var(--purple);}
+.act-dot.go{background:var(--gold);box-shadow:0 0 6px var(--gold);}
+.act-title{font-size:.88rem;color:var(--t1);font-weight:500;margin-bottom:.1rem;}
+.act-sub{font-family:var(--f3);font-size:.6rem;color:var(--t3);}
+
+/* SETTINGS */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:.88rem 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.setting-row:last-child{border-bottom:none;}
+.setting-info h4{font-size:.9rem;color:var(--t1);font-weight:600;margin-bottom:.15rem;}
+.setting-info p{font-size:.8rem;color:var(--t2);}
+.tog{position:relative;width:44px;height:24px;flex-shrink:0;}
+.tog input{opacity:0;position:absolute;width:0;height:0;}
+.tog-slider{position:absolute;inset:0;border-radius:12px;background:rgba(255,255,255,.1);cursor:pointer;transition:background .2s;}
+.tog-slider::before{content:'';position:absolute;width:18px;height:18px;border-radius:50%;top:3px;left:3px;background:#fff;transition:transform .22s,box-shadow .22s;}
+.tog input:checked ~ .tog-slider{background:var(--cyan);}
+.tog input:checked ~ .tog-slider::before{transform:translateX(20px);box-shadow:0 0 8px rgba(0,229,255,.4);}
+.danger-zone{background:rgba(255,61,61,.03);border:1px solid rgba(255,61,61,.13);border-radius:12px;padding:1.2rem 1.35rem;margin-top:1.2rem;}
+.danger-title{font-family:var(--f1);font-size:.7rem;color:var(--red);letter-spacing:.08em;margin-bottom:.8rem;}
+.danger-btns{display:flex;gap:.6rem;flex-wrap:wrap;}
+.btn-danger{padding:.5rem 1.1rem;border-radius:9px;border:1px solid rgba(255,61,61,.28);color:var(--red);font-family:var(--f3);font-size:.64rem;letter-spacing:.04em;transition:all .2s;}
+.btn-danger:hover{background:rgba(255,61,61,.09);border-color:rgba(255,61,61,.5);}
+
+/* HELP */
+.faq-item{border:1px solid var(--b);border-radius:12px;overflow:hidden;margin-bottom:.6rem;}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:.95rem 1.2rem;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--t1);transition:background .2s;}
+.faq-q:hover{background:rgba(255,255,255,.03);}
+.faq-q.open{color:var(--cyan);}
+.faq-chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:transform .28s var(--ease);flex-shrink:0;}
+.faq-q.open .faq-chev{transform:rotate(180deg);}
+.faq-ans{padding:0 1.2rem;max-height:0;overflow:hidden;transition:max-height .32s var(--ease),padding .32s;}
+.faq-ans.open{max-height:320px;padding:.1rem 1.2rem 1rem;}
+.faq-ans p{font-size:.88rem;color:var(--t2);line-height:1.72;}
+.faq-ans code{font-family:var(--f3);color:var(--cyan);font-size:.82rem;}
+.faq-ans a{color:var(--cyan);}
+.help-quick{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.5rem;}
+.help-card{display:flex;align-items:center;gap:.75rem;padding:.9rem 1.1rem;background:rgba(255,255,255,.025);border:1px solid var(--b);border-radius:12px;color:var(--t1);font-size:.88rem;transition:border-color .2s,background .2s;}
+.help-card:hover{border-color:rgba(0,229,255,.25);background:rgba(0,229,255,.03);}
+.help-card svg{width:18px;height:18px;fill:none;stroke:var(--cyan);stroke-width:2;stroke-linecap:round;flex-shrink:0;}
+
+/* EMPTY STATES */
+.empty{text-align:center;padding:3rem 1.5rem;}
+.empty-icon{font-size:2.8rem;opacity:.12;margin-bottom:.9rem;}
+.empty-title{font-family:var(--f1);font-size:.9rem;color:var(--t1);margin-bottom:.4rem;}
+.empty-sub{font-size:.86rem;color:var(--t2);line-height:1.6;margin-bottom:1.2rem;}
+.btn-goto{display:inline-block;padding:.65rem 1.6rem;border-radius:50px;background:linear-gradient(135deg,var(--cyan),#0088bb);color:var(--bg);font-family:var(--f1);font-weight:700;font-size:.75rem;letter-spacing:.07em;transition:transform .2s,box-shadow .2s;}
+.btn-goto:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,229,255,.35);}
+.btn-goto.pink{background:linear-gradient(135deg,var(--pink),#cc2244);}
+.btn-goto.pink:hover{box-shadow:0 8px 24px rgba(255,77,106,.35);}
+
+/* GUEST */
+.guest-wall{display:none;text-align:center;padding:10rem 2rem;max-width:420px;margin:0 auto;}
+.gw-icon{font-size:3.5rem;opacity:.1;margin-bottom:1.3rem;}
+.gw-title{font-family:var(--f1);font-size:1.15rem;color:var(--t1);margin-bottom:.5rem;}
+.gw-sub{font-size:.9rem;color:var(--t2);line-height:1.65;margin-bottom:1.6rem;}
+
+/* TOAST */
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);z-index:9999;padding:.65rem 1.3rem;border-radius:var(--r);font-family:var(--f3);font-size:.78rem;backdrop-filter:blur(14px);display:none;white-space:nowrap;max-width:90vw;}
+#toast.ok{background:rgba(0,255,136,.11);border:1px solid rgba(0,255,136,.32);color:var(--green);}
+#toast.err{background:rgba(255,61,61,.1);border:1px solid rgba(255,61,61,.3);color:var(--red);}
+#toast.info{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.32);color:var(--cyan);}
+#toast.show{display:block;animation:tIn .3s var(--ease);}
+@keyframes tIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* FOOTER */
+footer{border-top:1px solid var(--b);padding:2rem 5vw 1.5rem;}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;max-width:1200px;margin:0 auto 1.5rem;}
+.ftb{font-family:var(--f1);font-size:.95rem;font-weight:900;margin-bottom:.35rem;}
+.ftb-s{color:var(--t2);font-size:.78rem;max-width:200px;line-height:1.5;}
+.fg h4{font-family:var(--f1);font-size:.68rem;letter-spacing:.1em;color:var(--t1);margin-bottom:.5rem;}
+.fg a{display:block;font-size:.78rem;color:var(--t2);margin-bottom:.25rem;transition:color .2s;}
+.fg a:hover{color:var(--cyan);}
+.ft-bot{display:flex;justify-content:space-between;align-items:center;padding-top:1rem;border-top:1px solid var(--b);font-size:.72rem;color:var(--t2);max-width:1200px;margin:0 auto;flex-wrap:wrap;gap:.5rem;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .main-layout{grid-template-columns:1fr;}
+  .sidebar{position:static;display:flex;flex-direction:row;flex-wrap:wrap;gap:.35rem;padding:.75rem 0;border-bottom:1px solid var(--b);margin-bottom:.5rem;}
+  .sb-label{display:none;}
+  .sb-btn{padding:.45rem .75rem;font-size:.8rem;}
+  .sb-divider{display:none;}
+  .wish-grid{grid-template-columns:repeat(3,1fr);}
+  .hero-stats{display:none;}
+  .ft{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:640px){
+  .wish-grid{grid-template-columns:repeat(2,1fr);}
+  .field-grid{grid-template-columns:1fr;}
+  .help-quick{grid-template-columns:1fr;}
+  .stat-boxes{grid-template-columns:1fr 1fr;}
+  .nav-links{display:none;}
+  .hbg{display:flex;}
+}
+</style>
+
+</head>
+<body>
+<div class="scan"></div>
+
+<!-- NAV -->
+<nav class="nav" id="NAV">
+  <a href="index.html" class="brand">&#x2B21;&nbsp;Game<span class="c">Nexus</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="collections.html">Collections</a></li>
+    <li><a href="ai-engine.html">AI Engine</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a class="wish-nav" href="wishlist.html" id="wishNavBtn" title="My Wishlist">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <span class="wn-badge" id="wishNavBadge"></span>
+    </a>
+    <a class="cart-btn" href="checkout.html" id="cartNavBtn" title="Cart">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6l1.6-8.4H6"/></svg>
+      <span class="cart-badge" id="cartBadge"></span>
+    </a>
+    <div class="nav-user" id="navUser">
+      <button class="nav-avatar-btn" id="navAvatarBtn" onclick="toggleDD()" aria-label="Account">?</button>
+      <div class="user-dropdown" id="userDD">
+        <div class="dd-head">
+          <div class="dd-av" id="ddAv">?</div>
+          <div style="min-width:0">
+            <div class="dd-name" id="ddName">Loading&hellip;</div>
+            <div class="dd-email" id="ddEmail"></div>
+          </div>
+        </div>
+        <div class="dd-stats">
+          <div class="dd-stat"><div class="dd-stat-n" id="ddW">0</div><div class="dd-stat-l">WISHLIST</div></div>
+          <div class="dd-stat"><div class="dd-stat-n gr" id="ddO">0</div><div class="dd-stat-l">ORDERS</div></div>
+          <div class="dd-stat"><div class="dd-stat-n pu" id="ddR">0</div><div class="dd-stat-l">RATED</div></div>
+        </div>
+        <div class="dd-menu">
+          <a href="profile.html" class="dd-item">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>My Profile
+          </a>
+          <button class="dd-item" onclick="goTab('orders')">
+            <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            Order History<span class="dd-badge" id="ddOBadge">0</span>
+          </button>
+          <a href="wishlist.html" class="dd-item">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            Wishlist<span class="dd-badge" id="ddWBadge">0</span>
+          </a>
+          <button class="dd-item" onclick="goTab('help')">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Help &amp; Support
+          </button>
+          <button class="dd-item" onclick="goTab('settings')">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
+          </button>
+          <hr class="dd-sep"/>
+          <button class="dd-signout" onclick="signOut()">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+    <a href="ai-engine.html" class="nav-cta">AI Engine</a>
+  </div>
+  <button class="hbg" id="HBG"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- GUEST WALL -->
+<div class="guest-wall" id="guestWall">
+  <div class="gw-icon">&#x1F512;</div>
+  <div class="gw-title">Sign In to View Your Account</div>
+  <p class="gw-sub">Your profile, orders, wishlist, and ratings are all stored securely in your browser. Create an account on the AI Engine to get started.</p>
+  <a href="ai-engine.html" class="btn-goto">Go to AI Engine &#x2192;</a>
+</div>
+
+<!-- ACCOUNT CONTENT -->
+<div id="acctContent" style="display:none">
+
+  <!-- HERO -->
+  <div class="acct-hero">
+    <div class="hero-bg"></div>
+    <div class="hero-row">
+      <div class="big-av-wrap">
+        <div class="big-av" id="bigAv">?</div>
+        <div class="av-ring"></div>
+        <div class="av-status">&#x2713;</div>
+      </div>
+      <div class="hero-info">
+        <p class="hero-eye">// MY ACCOUNT</p>
+        <h1 class="hero-name" id="heroName">Loading&hellip;</h1>
+        <p class="hero-email" id="heroEmail"></p>
+        <div class="hero-chips" id="heroChips"></div>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><div class="hs-n cy" id="hsW">0</div><div class="hs-l">WISHLIST</div></div>
+        <div class="hs"><div class="hs-n gr" id="hsO">0</div><div class="hs-l">ORDERS</div></div>
+        <div class="hs"><div class="hs-n pu" id="hsR">0</div><div class="hs-l">RATED</div></div>
+        <div class="hs"><div class="hs-n go" id="hsS">1</div><div class="hs-l">SESSIONS</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <span class="sb-label">ACCOUNT</span>
+      <button class="sb-btn active" id="sbProfile" onclick="switchTab('profile',this)">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
+      </button>
+      <button class="sb-btn" id="sbOrders" onclick="switchTab('orders',this)">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Orders<span class="sb-count" id="sbOC">0</span>
+      </button>
+      <button class="sb-btn" id="sbWishlist" onclick="switchTab('wishlist',this)">
+        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Wishlist<span class="sb-count" id="sbWC">0</span>
+      </button>
+      <button class="sb-btn" id="sbRatings" onclick="switchTab('ratings',this)">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>My Ratings<span class="sb-count" id="sbRC">0</span>
+      </button>
+      <span class="sb-label">MORE</span>
+      <button class="sb-btn" id="sbActivity" onclick="switchTab('activity',this)">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Activity
+      </button>
+      <button class="sb-btn" id="sbSettings" onclick="switchTab('settings',this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
+      </button>
+      <button class="sb-btn" id="sbHelp" onclick="switchTab('help',this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Help
+      </button>
+      <hr class="sb-divider"/>
+      <button class="sb-signout" onclick="signOut()">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out
+      </button>
+    </aside>
+
+    <!-- CONTENT -->
+    <div class="content-area">
+
+      <!-- PROFILE PANEL -->
+      <div class="panel active" id="panel-profile">
+        <div class="panel-title"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>My Profile</div>
+        <div class="card">
+          <div class="card-head"><h3>Personal Information</h3><button class="btn-edit" id="editBtn" onclick="toggleEdit()">Edit Profile</button></div>
+          <div class="card-body">
+            <div id="viewMode" class="field-grid">
+              <div><div class="f-label">FIRST NAME</div><div class="f-val" id="vFirst">&mdash;</div></div>
+              <div><div class="f-label">LAST NAME</div><div class="f-val" id="vLast">&mdash;</div></div>
+              <div style="grid-column:1/-1"><div class="f-label">EMAIL ADDRESS</div><div class="f-val" id="vEmail">&mdash;</div></div>
+              <div><div class="f-label">MEMBER SINCE</div><div class="f-val" id="vSince">&mdash;</div></div>
+              <div><div class="f-label">ACCOUNT TYPE</div><div class="f-val" id="vType">&mdash;</div></div>
+            </div>
+            <div id="editMode" style="display:none" class="field-grid">
+              <div><div class="f-label">FIRST NAME</div><input class="f-input" id="eFirst" placeholder="John"/></div>
+              <div><div class="f-label">LAST NAME</div><input class="f-input" id="eLast" placeholder="Smith"/></div>
+              <div style="grid-column:1/-1"><div class="f-label">EMAIL (read-only)</div><input class="f-input" id="eEmail" disabled style="opacity:.45;cursor:not-allowed"/></div>
+              <div style="grid-column:1/-1"><button class="btn-save" onclick="saveProfile()">Save Changes</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Gaming Preferences</h3></div>
+          <div class="card-body">
+            <p style="font-size:.84rem;color:var(--t2);margin-bottom:.75rem">Genres detected from your AI Engine conversations:</p>
+            <div class="genre-chips" id="genreChips"><span style="font-size:.82rem;color:var(--t3)">Use the AI Engine to build your taste profile.</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Account Stats</h3></div>
+          <div class="card-body">
+            <div class="stat-boxes">
+              <div class="sbox cy"><div class="sbox-n" id="sbxW">0</div><div class="sbox-l">SAVED GAMES</div></div>
+              <div class="sbox gr"><div class="sbox-n" id="sbxO">0</div><div class="sbox-l">ORDERS PLACED</div></div>
+              <div class="sbox pu"><div class="sbox-n" id="sbxR">0</div><div class="sbox-l">GAMES RATED</div></div>
+              <div class="sbox go"><div class="sbox-n" id="sbxS">1</div><div class="sbox-l">AI SESSIONS</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS PANEL -->
+      <div class="panel" id="panel-orders">
+        <div class="panel-title"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Order History</div>
+        <div id="ordersContainer"></div>
+      </div>
+
+      <!-- WISHLIST PANEL -->
+      <div class="panel" id="panel-wishlist">
+        <div class="panel-title"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>My Wishlist</div>
+        <div class="wish-grid" id="wishGrid"></div>
+      </div>
+
+      <!-- RATINGS PANEL -->
+      <div class="panel" id="panel-ratings">
+        <div class="panel-title"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>My Ratings</div>
+        <div class="card">
+          <div class="card-head"><h3>Games You've Rated</h3><span id="ratingsCount" style="font-family:var(--f3);font-size:.6rem;color:var(--t2)">0 games</span></div>
+          <div class="card-body np"><div id="ratingsContainer" style="padding:.6rem .9rem"></div></div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY PANEL -->
+      <div class="panel" id="panel-activity">
+        <div class="panel-title"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Activity Feed</div>
+        <div class="card"><div class="card-head"><h3>Recent Activity</h3></div><div class="card-body np"><div id="activityList" style="padding:.5rem 1.1rem"></div></div></div>
+      </div>
+
+      <!-- SETTINGS PANEL -->
+      <div class="panel" id="panel-settings">
+        <div class="panel-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</div>
+        <div class="card">
+          <div class="card-head"><h3>Notifications</h3></div>
+          <div class="card-body">
+            <div class="setting-row"><div class="setting-info"><h4>Email Notifications</h4><p>Order confirmations and account updates</p></div><label class="tog"><input type="checkbox" id="togEmail" checked onchange="saveSetting('email',this.checked)"/><span class="tog-slider"></span></label></div>
+            <div class="setting-row"><div class="setting-info"><h4>Wishlist Alerts</h4><p>Get notified when wishlisted games go on sale</p></div><label class="tog"><input type="checkbox" id="togWish" onchange="saveSetting('wish',this.checked)"/><span class="tog-slider"></span></label></div>
+            <div class="setting-row"><div class="setting-info"><h4>AI Engine Tips</h4><p>Personalised tips from Aurora based on your taste</p></div><label class="tog"><input type="checkbox" id="togAI" checked onchange="saveSetting('ai',this.checked)"/><span class="tog-slider"></span></label></div>
+            <div class="setting-row"><div class="setting-info"><h4>New Releases</h4><p>Games matching your detected genre preferences</p></div><label class="tog"><input type="checkbox" id="togNew" onchange="saveSetting('new',this.checked)"/><span class="tog-slider"></span></label></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Data &amp; Privacy</h3></div>
+          <div class="card-body">
+            <p style="font-size:.86rem;color:var(--t2);line-height:1.7;margin-bottom:1rem">All data lives in your browser's <code style="font-family:var(--f3);color:var(--cyan)">localStorage</code>. Nothing is sent to any GameNexus server.</p>
+            <div class="danger-zone">
+              <div class="danger-title">&#x26A0; DANGER ZONE</div>
+              <div class="danger-btns">
+                <button class="btn-danger" onclick="clearWishlist()">Clear Wishlist</button>
+                <button class="btn-danger" onclick="clearRatings()">Clear Ratings</button>
+                <button class="btn-danger" onclick="clearCartData()">Clear Cart</button>
+                <button class="btn-danger" onclick="clearAllData()">Reset All Data</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HELP PANEL -->
+      <div class="panel" id="panel-help">
+        <div class="panel-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Help &amp; Support</div>
+        <div class="help-quick">
+          <a href="collections.html" class="help-card"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Browse Collections</a>
+          <a href="wishlist.html" class="help-card"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>My Wishlist</a>
+          <a href="ai-engine.html" class="help-card"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>Launch AI Engine</a>
+          <a href="contact.html" class="help-card"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Contact Us</a>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Frequently Asked Questions</h3></div>
+          <div class="card-body np" style="padding:.4rem .8rem">
+            <div class="faq-item"><div class="faq-q" onclick="faq(this)">Is my data stored securely?<svg class="faq-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-ans"><p>Everything &mdash; cart, wishlist, ratings, and your profile &mdash; is stored in your browser&rsquo;s <code>localStorage</code>. Nothing leaves your device unless you use the AI Engine with your own Anthropic API key, in which case only your messages go directly to Anthropic&rsquo;s API. GameNexus never sees them.</p></div></div>
+            <div class="faq-item"><div class="faq-q" onclick="faq(this)">How does the AI recommendation engine work?<svg class="faq-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-ans"><p>The engine uses a hybrid approach: TF-IDF vectorisation scores every game in the catalogue against your spoken query using cosine similarity. A collaborative filtering layer adds community preference signals. With an Anthropic API key, Claude Sonnet interprets queries naturally and can search the web for current information &mdash; like Siri or Google Assistant.</p></div></div>
+            <div class="faq-item"><div class="faq-q" onclick="faq(this)">Can I use the AI Engine without an API key?<svg class="faq-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-ans"><p>Yes &mdash; the full ML pipeline (TF-IDF + collaborative filtering) runs entirely in your browser without any API key. The key unlocks Aurora AI with web search, more natural conversation, and live information such as sports scores or news.</p></div></div>
+            <div class="faq-item"><div class="faq-q" onclick="faq(this)">Why does my wishlist show 0 on some pages?<svg class="faq-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-ans"><p>All pages read from the shared <code>gn_wish_v2</code> localStorage key. The badge syncs every 1.5 seconds and on storage events. Make sure you&rsquo;re on the same browser profile and haven&rsquo;t cleared browser data.</p></div></div>
+            <div class="faq-item"><div class="faq-q" onclick="faq(this)">How do I reset my account data?<svg class="faq-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-ans"><p>Go to <a href="profile.html#settings">Settings &rarr; Danger Zone</a> and choose which data to clear. &ldquo;Reset All Data&rdquo; clears wishlist, cart, ratings, and orders. Your login details remain under <code>gnRegisteredUsersV1</code> until you clear all browser data.</p></div></div>
+            <div class="faq-item"><div class="faq-q" onclick="faq(this)">Which browsers are supported?<svg class="faq-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-ans"><p>GameNexus works best on <strong>Chrome</strong> and <strong>Edge</strong> which have full Web Speech API support for the voice orb. Firefox has partial support. Safari requires enabling speech recognition in system settings. All other pages work on any modern browser.</p></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </div><!-- /main-layout -->
+</div><!-- /acctContent -->
+
+<div id="toast"></div>
+
+<footer>
+  <div class="ft">
+    <div><div class="ftb">&#x2B21;&nbsp;Game<span class="c">Nexus</span></div><div class="ftb-s">The intelligent gaming marketplace. AI-powered, player-first. MSc 2025.</div></div>
+    <div class="fg"><h4>Platform</h4><a href="index.html">Home</a><a href="collections.html">Collections</a><a href="wishlist.html">Wishlist</a><a href="checkout.html">Checkout</a></div>
+    <div class="fg"><h4>AI</h4><a href="ai-recommendation.html">AI Picks</a><a href="ai-engine.html">AI Engine</a></div>
+    <div class="fg"><h4>Account</h4><a href="profile.html">My Profile</a><a href="about.html">About</a><a href="contact.html">Contact</a></div>
+  </div>
+  <div class="ft-bot"><span>&copy; 2025 GameNexus. MSc Final Project.</span><span>Stack: <span class="c">TF-IDF &middot; Claude &middot; TF.js</span></span></div>
+</footer>
+
+<script>
+'use strict';
+
+var K = {
+  WISH:'gn_wish_v2', CART:'gn_cart_v2', RATINGS:'gn_ratings_v1',
+  ORDERS:'gn_orders', USERS:'gnRegisteredUsersV1',
+  SETTINGS:'gn_settings', CONTACT:'gn_contact_msgs', SESS:'gnUser'
+};
+
+var USER = null;
+
+function ls(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
+function lsSet(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+function getWish(){    return ls(K.WISH)    || []; }
+function getCart(){    return ls(K.CART)    || []; }
+function getRatings(){ return ls(K.RATINGS) || {}; }
+function getOrders(){  return ls(K.ORDERS)  || []; }
+function getSettings(){ return ls(K.SETTINGS) || {}; }
+function setTxt(id,v){ var e=document.getElementById(id); if(e) e.textContent = v; }
+function coverUrl(id){
+  var n = parseInt(id);
+  if(n && n < 3000000) return 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + n + '/library_600x900.jpg';
+  return '';
+}
+function fmtPrice(p){
+  if(!p || p === 'Free' || p === 0) return 'FREE';
+  var n = parseFloat(String(p).replace(/[^0-9.]/g,''));
+  return isNaN(n) ? String(p) : '£' + n.toFixed(2);
+}
+
+/* ── BADGE SYNC ── */
+function syncBadges(){
+  var w = getWish(), c = getCart();
+  var cN = c.reduce(function(s,i){ return s + (i.qty||1); }, 0);
+  var wb = document.getElementById('wishNavBadge');
+  if(wb){ wb.textContent = w.length; wb.classList.toggle('show', w.length > 0); }
+  if(w.length > 0){
+    var wbtn = document.getElementById('wishNavBtn');
+    if(wbtn){ wbtn.style.color = 'var(--pink)'; wbtn.style.borderColor = 'rgba(255,77,106,.45)'; }
+  }
+  var cb = document.getElementById('cartBadge');
+  if(cb){ cb.textContent = cN; cb.classList.toggle('show', cN > 0); }
+  setTxt('ddWBadge', w.length);
+  setTxt('ddOBadge', getOrders().length);
+}
+
+/* ── INIT ── */
+function init(){
+  syncBadges();
+  try{ USER = JSON.parse(sessionStorage.getItem(K.SESS) || 'null'); }catch(e){}
+  if(!USER){
+    document.getElementById('guestWall').style.display = 'block';
+    return;
+  }
+  document.getElementById('acctContent').style.display = 'block';
+  buildAll();
+  var h = (location.hash || '').replace('#','');
+  var sbMap = {profile:'sbProfile',orders:'sbOrders',wishlist:'sbWishlist',
+               ratings:'sbRatings',activity:'sbActivity',settings:'sbSettings',help:'sbHelp'};
+  if(h && sbMap[h]) switchTab(h, document.getElementById(sbMap[h]));
+}
+
+/* ── BUILD ALL ── */
+function buildAll(){
+  var u = USER;
+  var parts = (u.name || '').split(' ');
+  var first = parts[0] || '', last = parts.slice(1).join(' ') || '';
+  var init = (u.initials || (first[0]||'') + (last[0]||'')).toUpperCase().slice(0,2) || '??';
+  var w = getWish(), c = getCart(), r = getRatings(), o = getOrders();
+  var cN = c.reduce(function(s,i){ return s + (i.qty||1); }, 0);
+  var rKeys = Object.keys(r);
+
+  /* Nav */
+  var navBtn = document.getElementById('navAvatarBtn'); if(navBtn) navBtn.textContent = init;
+  /* Dropdown */
+  setTxt('ddAv', init); setTxt('ddName', u.name||''); setTxt('ddEmail', u.email||'');
+  setTxt('ddW', w.length); setTxt('ddO', o.length); setTxt('ddR', rKeys.length);
+  setTxt('ddWBadge', w.length); setTxt('ddOBadge', o.length);
+  /* Hero */
+  setTxt('bigAv', init); setTxt('heroName', u.name||'User'); setTxt('heroEmail', u.email||'');
+  setTxt('hsW', w.length); setTxt('hsO', o.length); setTxt('hsR', rKeys.length); setTxt('hsS', u.sessionCount||1);
+  /* Hero chips */
+  var chips = document.getElementById('heroChips');
+  if(chips && (u.genres||[]).length){
+    chips.innerHTML = (u.genres||[]).slice(0,4).map(function(g,i){
+      var cls = ['','pu','gr',''][i%4];
+      return '<span class="hchip ' + cls + '">' + g + '</span>';
+    }).join('');
+  }
+  /* Sidebar counts */
+  setTxt('sbOC', o.length); setTxt('sbWC', w.length); setTxt('sbRC', rKeys.length);
+  /* Profile view */
+  setTxt('vFirst', first || '—'); setTxt('vLast', last || '—'); setTxt('vEmail', u.email || '—');
+  setTxt('vSince', (u.id||'').startsWith('demo_') ? 'Demo account' : 'GameNexus member');
+  setTxt('vType',  (u.id||'').startsWith('demo_') ? 'Demo Profile'  : 'Registered User');
+  /* Edit inputs */
+  var ef = document.getElementById('eFirst'); if(ef) ef.value = first;
+  var el = document.getElementById('eLast');  if(el) el.value = last;
+  var ee = document.getElementById('eEmail'); if(ee) ee.value = u.email || '';
+  /* Genre chips */
+  var gc = document.getElementById('genreChips');
+  if(gc && (u.genres||[]).length){
+    gc.innerHTML = (u.genres||[]).map(function(g){ return '<span class="gchip">' + g + '</span>'; }).join('');
+  }
+  /* Stat boxes */
+  setTxt('sbxW', w.length); setTxt('sbxO', o.length); setTxt('sbxR', rKeys.length); setTxt('sbxS', u.sessionCount||1);
+  /* Settings toggles */
+  var s = getSettings();
+  var te = document.getElementById('togEmail'); if(te) te.checked = s.email !== false;
+  var tw = document.getElementById('togWish');  if(tw) tw.checked = !!s.wish;
+  var ta = document.getElementById('togAI');    if(ta) ta.checked = s.ai !== false;
+  var tn = document.getElementById('togNew');   if(tn) tn.checked = !!s.new;
+  /* Render panels */
+  renderOrders(o, c);
+  renderWishlist(w);
+  renderRatings(r, rKeys);
+  renderActivity(u, w, o, r);
+}
+
+/* ── ORDERS ── */
+function renderOrders(o, c){
+  var el = document.getElementById('ordersContainer'); if(!el) return;
+  var all = o.slice();
+  if(c.length){
+    all.unshift({ ref:'CURRENT CART', date:new Date().toISOString(), status:'pending',
+      items:c, total:c.reduce(function(s,i){ return s + (i.price||0)*(i.qty||1); }, 0) });
+  }
+  if(!all.length){
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📦</div>'
+      + '<div class="empty-title">No orders yet</div>'
+      + '<p class="empty-sub">Add games to your cart and complete checkout to see your order history.</p>'
+      + '<a href="collections.html" class="btn-goto">Browse Games</a></div>';
+    return;
+  }
+  el.innerHTML = all.map(function(ord){
+    var items = (ord.items||[]).slice(0,4);
+    var extra = (ord.items||[]).length - 4;
+    var total = ord.total || (ord.items||[]).reduce(function(s,i){ return s + (i.price||0)*(i.qty||1); }, 0);
+    var date  = ord.date ? new Date(ord.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '';
+    var isPending = ord.status === 'pending';
+    return '<div class="order-card">'
+      + '<div class="oc-meta">'
+      + '<span class="oc-ref">' + (ord.ref||'ORDER') + '</span>'
+      + '<span class="oc-date">' + date + '</span>'
+      + '<span class="oc-status ' + (isPending?'pending':'done') + '">' + (isPending?'IN CART':'CONFIRMED') + '</span>'
+      + '</div>'
+      + '<div class="oc-items">'
+      + items.map(function(i){
+          return '<div class="oi">'
+            + '<div class="oi-cover"><img src="' + (i.cover||coverUrl(i.id)||'') + '" alt="" onerror="this.style.opacity=0"/></div>'
+            + '<div style="flex:1;min-width:0"><div class="oi-name">' + (i.name||'Game') + '</div>'
+            + '<div class="oi-qty">Qty: ' + (i.qty||1) + '</div></div>'
+            + '<span class="oi-price">' + fmtPrice((i.price||0)*(i.qty||1)) + '</span>'
+            + '</div>';
+        }).join('')
+      + (extra > 0 ? '<div style="font-family:var(--f3);font-size:.6rem;color:var(--t3);padding:.3rem 0">+' + extra + ' more items</div>' : '')
+      + '</div>'
+      + '<div class="oc-foot"><div class="oc-total">Total: <span>' + fmtPrice(total) + '</span></div>'
+      + (isPending ? '<a href="checkout.html" class="btn-reorder">Checkout →</a>' : '<button class="btn-reorder" onclick="reorderItems(this)" data-ref="' + (ord.ref||'') + '">Reorder</button>')
+      + '</div></div>';
+  }).join('');
+}
+
+function reorderItems(btn){
+  toast('Add items from the Collections page to reorder!', 'info');
+}
+
+/* ── WISHLIST ── */
+function renderWishlist(ids){
+  var el = document.getElementById('wishGrid'); if(!el) return;
+  if(!ids || !ids.length){
+    el.innerHTML = '<div style="grid-column:1/-1" class="empty"><div class="empty-icon">♡</div>'
+      + '<div class="empty-title">Wishlist is empty</div>'
+      + '<p class="empty-sub">Save games from the Collections page to see them here.</p>'
+      + '<a href="collections.html" class="btn-goto pink">Browse Games</a></div>';
+    return;
+  }
+  el.innerHTML = ids.map(function(id){
+    var cv = coverUrl(id);
+    return '<div class="wg-card">'
+      + (cv ? '<img class="wg-img" src="' + cv + '" alt="" loading="lazy" onerror="this.style.display=String.fromCharCode(39)+String.fromCharCode(39)"/>' : '')
+      + '<div class="wg-overlay"></div>'
+      + '<div class="wg-body"><div class="wg-name">Game #' + id + '</div><div class="wg-price">Wishlisted</div></div>'
+      + '<button class="wg-rm" onclick="removeWish(' + id + ',this)" title="Remove">&#x2715;</button>'
+      + '<button class="wg-cart" onclick="wishToCart(' + id + ')" title="Add to Cart">&#x1F6D2;</button>'
+      + '</div>';
+  }).join('');
+}
+
+function removeWish(id, btn){
+  var w = getWish().filter(function(x){ return x !== id; });
+  lsSet(K.WISH, w);
+  var card = btn.closest('.wg-card');
+  if(card){ card.style.opacity = '0'; card.style.transform = 'scale(.88)'; card.style.transition = 'all .3s'; }
+  setTimeout(function(){ renderWishlist(w); syncBadges(); setTxt('sbWC',w.length); setTxt('hsW',w.length); setTxt('sbxW',w.length); }, 310);
+  toast('Removed from wishlist', 'info');
+}
+
+function wishToCart(id){
+  var c = getCart();
+  var e = c.find(function(i){ return String(i.id) === String(id); });
+  if(e){ e.qty = Math.min((e.qty||1) + 1, 9); }
+  else { c.push({ id:id, name:'Game #' + id, price:0, cover:coverUrl(id), qty:1 }); }
+  lsSet(K.CART, c);
+  syncBadges();
+  toast('Added to cart!', 'ok');
+}
+
+/* ── RATINGS ── */
+function renderRatings(r, keys){
+  var el = document.getElementById('ratingsContainer');
+  var hc = document.getElementById('ratingsCount');
+  if(!el) return;
+  if(hc) hc.textContent = keys.length + ' game' + (keys.length !== 1 ? 's' : '');
+  setTxt('sbRC', keys.length);
+  if(!keys.length){
+    el.innerHTML = '<div class="empty"><div class="empty-icon">&#x2B50;</div>'
+      + '<div class="empty-title">No ratings yet</div>'
+      + '<p class="empty-sub">Hover game cards in Collections and click the stars to rate games.</p></div>';
+    return;
+  }
+  el.innerHTML = keys.slice().sort(function(a,b){ return (r[b]||0) - (r[a]||0); }).map(function(id, i){
+    var rv = r[id] || 0;
+    var stars = [1,2,3,4,5].map(function(s){
+      return '<span class="star' + (s <= rv ? '' : ' off') + '">&#9733;</span>';
+    }).join('');
+    return '<div class="rating-row">'
+      + '<span class="rr-rank">' + (i+1) + '</span>'
+      + '<div class="rr-cover"><img src="' + coverUrl(parseInt(id)) + '" alt="" onerror="this.style.opacity=0"/></div>'
+      + '<div class="rr-info"><div class="rr-name">Game #' + id + '</div><div class="rr-sub">Your rating</div></div>'
+      + '<div class="stars">' + stars + '<span class="rr-score">' + rv + '/5</span></div>'
+      + '<button class="btn-del" onclick="delRating(this.dataset.id)" data-id="' + id + '" title="Delete rating">&#x2715;</button>'
+      + '</div>';
+  }).join('');
+}
+
+function delRating(idOrEl){
+  var id = (typeof idOrEl === 'object' && idOrEl.dataset) ? idOrEl.dataset.id : idOrEl;
+  var r = getRatings(); delete r[id];
+  lsSet(K.RATINGS, r);
+  renderRatings(r, Object.keys(r));
+  toast('Rating removed', 'info');
+}
+
+/* ── ACTIVITY ── */
+function renderActivity(u, w, o, r){
+  var el = document.getElementById('activityList'); if(!el) return;
+  var events = [];
+  if(w.length) events.push({ dot:'cy', title: w.length + ' game' + (w.length!==1?'s':'') + ' in wishlist', sub:'Current wishlist' });
+  if(o.length) events.push({ dot:'gr', title: o.length + ' order' + (o.length!==1?'s':'') + ' placed', sub:'Order history' });
+  var rk = Object.keys(r);
+  if(rk.length) events.push({ dot:'go', title: rk.length + ' game' + (rk.length!==1?'s':'') + ' rated', sub:'My ratings' });
+  if((u.sessionCount||0) > 1) events.push({ dot:'pu', title:'AI Engine used ' + u.sessionCount + ' time' + (u.sessionCount!==1?'s':''), sub:'Sessions' });
+  try{
+    var msgs = ls(K.CONTACT) || [];
+    if(msgs.length) events.unshift({ dot:'pi', title: msgs.length + ' message' + (msgs.length!==1?'s':'') + ' sent to support', sub: msgs[0] && msgs[0].ts ? new Date(msgs[0].ts).toLocaleDateString('en-GB') : '' });
+  }catch(ex){}
+  events.push({ dot:'cy', title:'Account created for ' + (u.name||'user'), sub:'Welcome to GameNexus' });
+  if(!events.length){
+    el.innerHTML = '<div class="empty"><div class="empty-icon">&#x1F4CA;</div><div class="empty-title">No activity yet</div><p class="empty-sub">Your activity appears here as you use GameNexus.</p></div>';
+    return;
+  }
+  el.innerHTML = '<div class="act-list">' + events.map(function(e){
+    return '<div class="act-row"><div class="act-dot ' + e.dot + '"></div>'
+      + '<div><div class="act-title">' + e.title + '</div><div class="act-sub">' + e.sub + '</div></div></div>';
+  }).join('') + '</div>';
+}
+
+/* ── PROFILE EDIT ── */
+var _editing = false;
+function toggleEdit(){
+  _editing = !_editing;
+  document.getElementById('viewMode').style.display = _editing ? 'none' : 'grid';
+  document.getElementById('editMode').style.display = _editing ? 'grid' : 'none';
+  document.getElementById('editBtn').textContent = _editing ? 'Cancel' : 'Edit Profile';
+}
+
+function saveProfile(){
+  var f = (document.getElementById('eFirst').value || '').trim();
+  var l = (document.getElementById('eLast').value  || '').trim();
+  if(!f || !l){ toast('Please enter your full name', 'err'); return; }
+  USER.name     = f + ' ' + l;
+  USER.initials = ((f[0]||'') + (l[0]||'')).toUpperCase();
+  sessionStorage.setItem(K.SESS, JSON.stringify(USER));
+  if(!(USER.id||'').startsWith('demo_')){
+    try{
+      var users = ls(K.USERS) || {};
+      if(users[USER.id]){
+        users[USER.id].name     = USER.name;
+        users[USER.id].initials = USER.initials;
+        lsSet(K.USERS, users);
+      }
+    }catch(ex){}
+  }
+  buildAll(); toggleEdit(); toast('Profile updated!', 'ok');
+}
+
+/* ── SETTINGS ── */
+function saveSetting(k, v){
+  var s = getSettings(); s[k] = v;
+  lsSet(K.SETTINGS, s);
+  toast('Setting saved', 'ok');
+}
+
+/* ── DANGER ZONE ── */
+function clearWishlist(){ if(!confirm('Clear your entire wishlist?')) return; localStorage.removeItem(K.WISH); buildAll(); syncBadges(); toast('Wishlist cleared','info'); }
+function clearRatings(){  if(!confirm('Delete all ratings?')) return; localStorage.removeItem(K.RATINGS); buildAll(); toast('Ratings cleared','info'); }
+function clearCartData(){ if(!confirm('Clear your cart?')) return; localStorage.removeItem(K.CART); buildAll(); syncBadges(); toast('Cart cleared','info'); }
+function clearAllData(){
+  if(!confirm('Reset ALL data? Wishlist, cart, ratings, and orders will be cleared.')) return;
+  [K.WISH, K.CART, K.RATINGS, K.ORDERS, K.SETTINGS].forEach(function(k){ localStorage.removeItem(k); });
+  buildAll(); syncBadges(); toast('All data reset','info');
+}
+
+/* ── SIGN OUT ── */
+function signOut(){
+  sessionStorage.removeItem(K.SESS);
+  USER = null;
+  toast('Signed out. See you soon!', 'info');
+  setTimeout(function(){ window.location.href = 'index.html'; }, 1200);
+}
+
+/* ── DROPDOWN ── */
+function toggleDD(){ document.getElementById('userDD').classList.toggle('open'); }
+function goTab(tab){
+  document.getElementById('userDD').classList.remove('open');
+  var sbMap = { orders:'sbOrders', wishlist:'sbWishlist', help:'sbHelp', settings:'sbSettings' };
+  if(sbMap[tab]) switchTab(tab, document.getElementById(sbMap[tab]));
+}
+document.addEventListener('click', function(e){
+  var u = document.getElementById('navUser');
+  if(u && !u.contains(e.target)) document.getElementById('userDD').classList.remove('open');
+});
+
+/* ── TABS ── */
+function switchTab(name, btn){
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.sb-btn').forEach(function(b){ b.classList.remove('active'); });
+  var panel = document.getElementById('panel-' + name);
+  if(panel) panel.classList.add('active');
+  if(btn) btn.classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+  location.hash = name;
+}
+
+/* ── FAQ ── */
+function faq(btn){
+  var ans = btn.nextElementSibling;
+  var isOpen = btn.classList.contains('open');
+  document.querySelectorAll('.faq-q.open').forEach(function(b){ b.classList.remove('open'); b.nextElementSibling.classList.remove('open'); });
+  if(!isOpen){ btn.classList.add('open'); ans.classList.add('open'); }
+}
+
+/* ── NAV ── */
+addEventListener('scroll', function(){ document.getElementById('NAV').classList.toggle('lit', scrollY > 60); });
+document.getElementById('HBG').addEventListener('click', function(){
+  var l = document.querySelector('.nav-links'); if(!l) return;
+  var isOpen = l.style.display === 'flex';
+  Object.assign(l.style, { display:isOpen?'':'flex', flexDirection:'column', position:'absolute',
+    top:'62px', right:'5vw', background:'rgba(2,6,9,.97)', border:'1px solid rgba(0,229,255,.15)',
+    borderRadius:'12px', padding:'.75rem', zIndex:'999' });
+  if(isOpen) l.style.display = '';
+});
+
+/* ── TOAST ── */
+var _tt;
+function toast(msg, type){
+  type = type || 'ok';
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = type + ' show';
+  clearTimeout(_tt); _tt = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+
+/* ── SYNC & BOOT ── */
+setInterval(syncBadges, 1500);
+window.addEventListener('storage', function(e){ if(e.key===K.WISH||e.key===K.CART) syncBadges(); });
+init();
+
+</script>
+</body>
+</html>
